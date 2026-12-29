@@ -1,0 +1,220 @@
+class_name EnemyBrain
+extends Node
+
+## IA con estados Idle, Patrol, Alert, Chase, Telegraph, Attack, Recovery, Stagger, Retreat, Death.
+
+enum BrainState { IDLE, PATROL, ALERT, CHASE, TELEGRAPH, ATTACK, RECOVERY, STAGGER, RETREAT, DEATH, RETURN, INTRO }
+
+var host: EnemyBase
+var stats: EnemyStats
+var state: BrainState = BrainState.PATROL
+var timer: float = 0.0
+var pattern_index: int = 0
+var phase: int = 1
+var intro_done: bool = false
+
+
+func setup(owner_enemy: EnemyBase, owner_stats: EnemyStats) -> void:
+	host = owner_enemy
+	stats = owner_stats
+	if stats != null and stats.is_dummy:
+		state = BrainState.IDLE
+	elif stats != null and stats.is_miniboss:
+		state = BrainState.INTRO
+		timer = 1.15
+	else:
+		state = BrainState.PATROL
+
+
+func state_name() -> String:
+	return BrainState.keys()[state]
+
+
+func tick(delta: float) -> void:
+	if host == null or stats == null:
+		return
+	if stats.is_dummy:
+		state = BrainState.IDLE
+		host.movement.apply_gravity(delta)
+		host.movement.stop_horizontal()
+		return
+	if state == BrainState.DEATH:
+		host.movement.stop_horizontal()
+		return
+	if host.stun_timer > 0.0:
+		state = BrainState.STAGGER
+	timer = maxf(timer - delta, 0.0)
+	host.movement.apply_gravity(delta)
+	match state:
+		BrainState.INTRO:
+			host.movement.stop_horizontal()
+			if timer <= 0.0:
+				intro_done = true
+				_change_state(BrainState.IDLE)
+		BrainState.IDLE:
+			host.movement.stop_horizontal()
+			host.movement.hover(delta)
+			if host.sensors.in_detect_range():
+				_change_state(BrainState.ALERT, 0.28)
+			elif timer <= 0.0:
+				_change_state(BrainState.PATROL)
+		BrainState.PATROL:
+			host.movement.patrol(stats.move_speed, host.sensors)
+			host.movement.hover(delta)
+			if host.sensors.in_detect_range():
+				_change_state(BrainState.ALERT, 0.22)
+		BrainState.ALERT:
+			host.movement.stop_horizontal()
+			host.movement.facing = host.sensors.facing_to_target()
+			if not host.sensors.in_detect_range():
+				_change_state(BrainState.PATROL)
+			elif timer <= 0.0:
+				_change_state(BrainState.CHASE)
+		BrainState.CHASE:
+			_tick_chase(delta)
+		BrainState.TELEGRAPH:
+			host.movement.stop_horizontal()
+			host.combat.begin_telegraph()
+			if timer <= 0.0:
+				_begin_attack()
+		BrainState.ATTACK:
+			host.movement.stop_horizontal()
+			if timer <= 0.0 and host.combat._active_timer <= 0.0:
+				_after_attack()
+		BrainState.RECOVERY:
+			host.movement.stop_horizontal()
+			host.combat.vulnerable = true
+			if timer <= 0.0:
+				host.combat.vulnerable = false
+				_change_state(BrainState.CHASE if host.sensors.in_detect_range() else BrainState.RETURN)
+		BrainState.STAGGER:
+			host.velocity.x = move_toward(host.velocity.x, 0.0, 400.0 * delta)
+			host.combat.interrupt()
+			if host.stun_timer <= 0.0:
+				_change_state(BrainState.RECOVERY, 0.2)
+		BrainState.RETREAT:
+			host.movement.retreat(host.sensors.target, stats.chase_speed)
+			if timer <= 0.0:
+				_change_state(BrainState.RECOVERY, stats.recovery_sec)
+		BrainState.RETURN:
+			host.movement.return_home(host.home_position, stats.move_speed)
+			if host.global_position.distance_to(host.home_position) < 6.0:
+				_change_state(BrainState.PATROL)
+			elif host.sensors.in_detect_range() and not host.sensors.outside_zone:
+				_change_state(BrainState.CHASE)
+		_:
+			pass
+	if host.sensors.outside_zone and state in [BrainState.CHASE, BrainState.ALERT, BrainState.TELEGRAPH]:
+		host.combat.interrupt()
+		_change_state(BrainState.RETURN)
+
+
+func on_stagger() -> void:
+	if state == BrainState.DEATH:
+		return
+	_change_state(BrainState.STAGGER)
+
+
+func on_death() -> void:
+	state = BrainState.DEATH
+	host.combat.interrupt()
+
+
+func reset_brain() -> void:
+	intro_done = false
+	pattern_index = 0
+	phase = 1
+	host.stun_timer = 0.0
+	if stats != null and stats.is_miniboss:
+		state = BrainState.INTRO
+		timer = 1.15
+	elif stats != null and stats.is_dummy:
+		state = BrainState.IDLE
+	else:
+		state = BrainState.PATROL
+		timer = 0.0
+
+
+func _tick_chase(_delta: float) -> void:
+	if stats.flying and stats.ranged:
+		_position_soul()
+	else:
+		host.movement.chase(host.sensors.target, stats.chase_speed, host.sensors)
+	if host.sensors.distance_to_target > stats.detect_radius * 1.35 or not host.sensors.can_see_target:
+		_change_state(BrainState.RETURN)
+		return
+	if stats.block_chance > 0.0 and host.combat.wants_block() and host.sensors.in_attack_range():
+		host.combat.blocking = true
+		host.block_timer = 0.45
+	if host.block_timer > 0.0:
+		host.combat.blocking = true
+		host.movement.stop_horizontal()
+		return
+	host.combat.blocking = false
+	if host.sensors.in_attack_range() and host.combat.can_attack():
+		var telegraph := stats.telegraph_sec
+		if stats.is_miniboss and phase >= 2:
+			telegraph *= 0.78
+		host.combat.begin_telegraph()
+		_change_state(BrainState.TELEGRAPH, telegraph)
+
+
+func _position_soul() -> void:
+	var target := host.sensors.target
+	if target == null:
+		host.movement.stop_horizontal()
+		return
+	var dist := host.sensors.distance_to_target
+	if dist < 78.0:
+		host.movement.retreat(target, stats.chase_speed)
+	elif dist > 118.0:
+		host.movement.chase(target, stats.move_speed, host.sensors)
+	else:
+		host.movement.stop_horizontal()
+		host.movement.facing = host.sensors.facing_to_target()
+		host.movement.hover(0.016)
+
+
+func _begin_attack() -> void:
+	var pattern := _next_pattern()
+	host.combat.start_attack(pattern, host.movement.facing)
+	_change_state(BrainState.ATTACK, stats.attack_active_sec + 0.04)
+	if pattern == "charge":
+		host.velocity.x = host.movement.facing * stats.chase_speed * 1.6
+	if pattern == "dive" and host.sensors.target != null:
+		var dive_dir := (host.sensors.target.global_position - host.global_position).normalized()
+		host.velocity = dive_dir * 200.0
+
+
+func _after_attack() -> void:
+	if stats.flying and not stats.ranged:
+		_change_state(BrainState.RETREAT, 0.38)
+		return
+	_change_state(BrainState.RECOVERY, stats.recovery_sec)
+
+
+func _next_pattern() -> String:
+	if stats.patterns.is_empty():
+		return "melee"
+	if stats.is_miniboss:
+		var pattern := stats.patterns[pattern_index % stats.patterns.size()]
+		pattern_index += 1
+		if phase >= 2 and pattern == "bolt":
+			return "bolt"
+		return pattern
+	return stats.patterns[0]
+
+
+func _change_state(next: BrainState, duration: float = 0.0) -> void:
+	state = next
+	timer = duration
+
+
+func notify_phase_from_health() -> void:
+	if stats == null or not stats.is_miniboss:
+		return
+	if phase < 2 and host.enemy_health.ratio() <= stats.phase2_health_ratio:
+		phase = 2
+		EventBus.herald_phase_changed.emit(2)
+		stats.chase_speed *= 1.18
+		stats.telegraph_sec *= 0.85

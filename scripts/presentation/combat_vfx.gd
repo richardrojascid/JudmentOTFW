@@ -142,9 +142,14 @@ func _spark_path() -> String:
 	return SPARK_FALLBACK
 
 
+const MAX_ACTIVE_BURSTS: int = 18
+
+
 func _burst(world_pos: Vector2, color: Color, amount: int, lifetime: float, texture_path: String = SPARK_TEX) -> void:
 	var host := _ensure_host()
 	if host == null:
+		return
+	if host.get_child_count() >= MAX_ACTIVE_BURSTS:
 		return
 	var scale := SettingsManager.vfx_scale()
 	if not SettingsManager.is_particles_enabled():

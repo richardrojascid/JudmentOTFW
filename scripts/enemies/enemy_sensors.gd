@@ -1,0 +1,84 @@
+class_name EnemySensors
+extends Node
+
+## Detección, línea de visión, bordes y zona de persecución.
+
+var host: CharacterBody2D
+var stats: EnemyStats
+var home: Vector2 = Vector2.ZERO
+var target: Node2D
+var can_see_target: bool = false
+var distance_to_target: float = 9999.0
+var at_ledge: bool = false
+var at_wall: bool = false
+var outside_zone: bool = false
+
+
+func setup(owner_body: CharacterBody2D, owner_stats: EnemyStats, home_pos: Vector2) -> void:
+	host = owner_body
+	stats = owner_stats
+	home = home_pos
+
+
+func tick() -> void:
+	target = host.get_tree().get_first_node_in_group("alia_marker") as Node2D
+	distance_to_target = 9999.0
+	can_see_target = false
+	if target != null:
+		distance_to_target = host.global_position.distance_to(target.global_position)
+		can_see_target = _has_line_of_sight()
+	at_wall = host.is_on_wall()
+	at_ledge = _detect_ledge()
+	var limit := stats.chase_limit if stats != null else 180.0
+	outside_zone = absf(host.global_position.x - home.x) > limit + 8.0
+	if target != null and absf(target.global_position.x - home.x) > limit + 24.0:
+		outside_zone = true
+
+
+func in_detect_range() -> bool:
+	if stats == null:
+		return false
+	return distance_to_target <= stats.detect_radius and can_see_target
+
+
+func in_attack_range() -> bool:
+	if stats == null:
+		return false
+	return distance_to_target <= stats.attack_range
+
+
+func facing_to_target() -> float:
+	if target == null:
+		return 1.0
+	var dir := signf(target.global_position.x - host.global_position.x)
+	return dir if dir != 0.0 else 1.0
+
+
+func _has_line_of_sight() -> bool:
+	if stats != null and not stats.uses_line_of_sight:
+		return true
+	if target == null or host.get_world_2d() == null:
+		return false
+	var space := host.get_world_2d().direct_space_state
+	var query := PhysicsRayQueryParameters2D.create(host.global_position + Vector2(0, -12), target.global_position + Vector2(0, -12))
+	query.collision_mask = 1
+	query.exclude = [host.get_rid()]
+	var hit := space.intersect_ray(query)
+	return hit.is_empty()
+
+
+func _detect_ledge() -> bool:
+	if stats != null and stats.flying:
+		return false
+	if host.get_world_2d() == null:
+		return false
+	var facing := 1.0
+	if host.has_method("get_facing_sign"):
+		facing = float(host.call("get_facing_sign"))
+	var origin := host.global_position + Vector2(10.0 * facing, 2.0)
+	var space := host.get_world_2d().direct_space_state
+	var query := PhysicsRayQueryParameters2D.create(origin, origin + Vector2(0, 28))
+	query.collision_mask = 1
+	query.exclude = [host.get_rid()]
+	var hit := space.intersect_ray(query)
+	return hit.is_empty() and host.is_on_floor()

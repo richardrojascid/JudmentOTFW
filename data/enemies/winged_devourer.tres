@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EnemyStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy_stats.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+enemy_id = "winged_devourer"
+display_name_key = "bestiary.winged.name"
+max_health = 22
+damage = 13
+move_speed = 70.0
+chase_speed = 118.0
+detect_radius = 160.0
+attack_range = 58.0
+recovery_sec = 0.55
+stun_sec = 0.5
+soul_drop = 3
+patrol_distance = 80.0
+chase_limit = 200.0
+telegraph_sec = 0.4
+attack_active_sec = 0.2
+attack_cooldown_sec = 1.2
+flying = true
+air_vulnerable = true
+texture_path = "res://assets/provisional/v013/sprites/enemy_winged_provisional.png"
+portrait_path = "res://assets/provisional/v013/portraits/winged_portrait_provisional.png"
+zone_id = "costa"
+behavior_key = "bestiary.winged.behavior"
+description_key = "bestiary.winged.desc"
+patterns = PackedStringArray("dive")
+body_size = Vector2(18, 16)
+sprite_offset = Vector2(0, -10)

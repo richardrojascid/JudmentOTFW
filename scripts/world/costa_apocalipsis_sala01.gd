@@ -1,7 +1,7 @@
 class_name CostaApocalipsisSala01
 extends Node2D
 
-## Costa del Apocalipsis — sección 01 V0.1.2. Conserva profundidad 2.5D y añade encuentros de combate.
+## Costa del Apocalipsis — sección 01 V0.1.3. Conserva profundidad 2.5D y añade criaturas e IA.
 
 const TILE_SOURCE_ID: int = 0
 const FLOOR_ATLAS: Vector2i = Vector2i(0, 0)
@@ -22,7 +22,9 @@ const SCENE_PATH: String = "res://scenes/world/costa_apocalipsis_sala01.tscn"
 @onready var depth_stage: DepthStage = $World/DepthStage
 @onready var weather: WeatherController = $World/WeatherRig
 
-var _enemies_spawned: bool = false
+var _encounters_started: bool = false
+var director: EncounterDirector
+var herald_arena: HeraldArena
 
 
 func _ready() -> void:
@@ -43,6 +45,8 @@ func _ready() -> void:
 		weather.apply_preset("costa_storm")
 	if depth_stage != null:
 		depth_stage.playable_width = float(ROOM_WIDTH_TILES * 16)
+	_ensure_bestiary_overlay()
+	_ensure_projectile_pool()
 
 
 func _ensure_tileset() -> void:
@@ -59,7 +63,6 @@ func _paint_room_if_needed() -> void:
 	for x in range(ROOM_WIDTH_TILES):
 		floor_layer.set_cell(Vector2i(x, FLOOR_ROW), TILE_SOURCE_ID, FLOOR_ATLAS)
 		floor_layer.set_cell(Vector2i(x, FLOOR_ROW + 1), TILE_SOURCE_ID, FLOOR_ATLAS)
-	# Plataformas originales de la sala jugable
 	_paint_platform(4, 17, 6)
 	_paint_platform(14, 14, 5)
 	_paint_platform(22, 16, 6)
@@ -73,7 +76,6 @@ func _paint_room_if_needed() -> void:
 	_paint_platform(28, 10, 3)
 	_paint_platform(52, 9, 3)
 	_paint_platform(70, 8, 4)
-	# Ampliación hacia la fortaleza
 	_paint_platform(96, 15, 6)
 	_paint_platform(106, 12, 5)
 	_paint_platform(114, 16, 7)
@@ -90,18 +92,23 @@ func _paint_platform(start_x: int, row: int, width: int) -> void:
 
 
 func _spawn_world_props() -> void:
-	if _enemies_spawned:
+	if _encounters_started:
 		return
-	_enemies_spawned = true
-	_spawn_enemy(EnemyBase.Archetype.CONDEMNED_SOLDIER, Vector2(260, 304), "res://assets/provisional/sprites/enemy_soldier_provisional.png")
-	_spawn_enemy(EnemyBase.Archetype.CONDEMNED_SOLDIER, Vector2(420, 304), "res://assets/provisional/sprites/enemy_soldier_provisional.png")
-	_spawn_enemy(EnemyBase.Archetype.WINGED_CREATURE, Vector2(540, 180), "res://assets/provisional/sprites/enemy_winged_provisional.png")
-	_spawn_enemy(EnemyBase.Archetype.CORRUPT_GUARDIAN, Vector2(760, 304), "res://assets/provisional/sprites/enemy_guardian_provisional.png")
-	_spawn_enemy(EnemyBase.Archetype.CONDEMNED_SOLDIER, Vector2(1680, 304), "res://assets/provisional/sprites/enemy_soldier_provisional.png")
-	_spawn_combat_encounters()
+	_encounters_started = true
+	director = EncounterDirector.new()
+	director.name = "EncounterDirector"
+	add_child(director)
+	director.setup(world_root)
+	director.start_all()
+	_spawn_encounter_label(Vector2(200, 250), "costa.encounter.learn")
+	_spawn_encounter_label(Vector2(420, 250), "costa.encounter.ground")
+	_spawn_encounter_label(Vector2(540, 140), "costa.encounter.air")
+	_spawn_encounter_label(Vector2(900, 160), "costa.encounter.mixed")
+	_spawn_encounter_label(Vector2(1120, 120), "costa.encounter.down")
+	_spawn_encounter_label(Vector2(1380, 250), "costa.encounter.heavy")
 	_instance_scene("res://scenes/interactables/respawn_point.tscn", Vector2(96, 312))
 	_instance_blocked_entrance(Vector2(ROOM_WIDTH_TILES * 16 - 32, 280))
-	_instance_boss_zone(Vector2(ROOM_WIDTH_TILES * 16 - 160, 260))
+	_instance_herald_arena()
 
 
 func _spawn_suspended_souls() -> void:
@@ -123,19 +130,6 @@ func _spawn_suspended_souls() -> void:
 		soul.add_to_group("suspended_souls")
 
 
-func _spawn_combat_encounters() -> void:
-	## Encuentros de prueba V0.1.2: terrestre, aéreo, descendente, parry, dash y planeo.
-	_spawn_enemy(EnemyBase.Archetype.TRAINING_DUMMY, Vector2(200, 304), "res://assets/provisional/v012/sprites/training_dummy_provisional.png")
-	_spawn_enemy(EnemyBase.Archetype.CONDEMNED_SOLDIER, Vector2(980, 304), "res://assets/provisional/sprites/enemy_soldier_provisional.png")
-	_spawn_enemy(EnemyBase.Archetype.WINGED_CREATURE, Vector2(1120, 150), "res://assets/provisional/sprites/enemy_winged_provisional.png")
-	_spawn_enemy(EnemyBase.Archetype.CORRUPT_GUARDIAN, Vector2(1380, 304), "res://assets/provisional/sprites/enemy_guardian_provisional.png")
-	_spawn_encounter_label(Vector2(200, 250), "costa.encounter.ground")
-	_spawn_encounter_label(Vector2(540, 140), "costa.encounter.air")
-	_spawn_encounter_label(Vector2(1120, 120), "costa.encounter.down")
-	_spawn_encounter_label(Vector2(980, 250), "costa.encounter.parry")
-	_spawn_encounter_label(Vector2(1380, 250), "costa.encounter.execute")
-
-
 func _spawn_encounter_label(pos: Vector2, key: String) -> void:
 	var label := Label.new()
 	label.position = pos
@@ -143,20 +137,6 @@ func _spawn_encounter_label(pos: Vector2, key: String) -> void:
 	label.add_theme_color_override("font_color", Color(0.9, 0.82, 0.62, 0.9))
 	label.text = LocalizationService.t(key)
 	world_root.add_child(label)
-
-
-func _spawn_enemy(arch: EnemyBase.Archetype, pos: Vector2, texture_path: String) -> void:
-	var packed := load("res://scenes/enemies/enemy_provisional.tscn") as PackedScene
-	if packed == null:
-		return
-	var enemy := packed.instantiate() as EnemyBase
-	enemy.archetype = arch
-	enemy.global_position = pos
-	enemy.home_position = pos
-	var sprite := enemy.get_node_or_null("Sprite2D") as Sprite2D
-	if sprite != null and ResourceLoader.exists(texture_path):
-		sprite.texture = load(texture_path)
-	world_root.add_child(enemy)
 
 
 func _instance_scene(path: String, pos: Vector2) -> void:
@@ -186,21 +166,36 @@ func _instance_blocked_entrance(pos: Vector2) -> void:
 	world_root.add_child(body)
 
 
-func _instance_boss_zone(pos: Vector2) -> void:
+func _instance_herald_arena() -> void:
+	herald_arena = HeraldArena.new()
+	herald_arena.name = "HeraldArena"
+	world_root.add_child(herald_arena)
 	var marker := Node2D.new()
-	marker.global_position = pos
+	marker.name = "BossZoneMarker"
+	marker.global_position = Vector2(ROOM_WIDTH_TILES * 16 - 160, 260)
 	marker.set_script(load("res://scripts/world/boss_zone_marker.gd"))
 	var label := Label.new()
 	label.name = "Label"
 	label.position = Vector2(-52, -40)
 	label.add_theme_font_size_override("font_size", 7)
 	marker.add_child(label)
-	var area := ColorRect.new()
-	area.color = Color(0.45, 0.1, 0.15, 0.25)
-	area.size = Vector2(96, 64)
-	area.position = Vector2(-48, -56)
-	marker.add_child(area)
 	world_root.add_child(marker)
+
+
+func _ensure_projectile_pool() -> void:
+	if get_tree().get_first_node_in_group("enemy_projectile_pool") != null:
+		return
+	var pool := EnemyProjectilePool.new()
+	pool.name = "EnemyProjectilePool"
+	add_child(pool)
+
+
+func _ensure_bestiary_overlay() -> void:
+	if get_node_or_null("BestiaryOverlay") != null:
+		return
+	var overlay := BestiaryOverlay.new()
+	overlay.name = "BestiaryOverlay"
+	add_child(overlay)
 
 
 func _apply_graphics_profile() -> void:
@@ -228,7 +223,7 @@ func _localize_ui() -> void:
 	if title != null:
 		title.text = LocalizationService.t("costa.room01.title")
 	if hint != null:
-		hint.text = LocalizationService.t("costa.v012.hint")
+		hint.text = LocalizationService.t("costa.v013.hint")
 
 
 func _process(delta: float) -> void:

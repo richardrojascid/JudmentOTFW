@@ -49,7 +49,7 @@ offset_right = 460.0
 offset_bottom = 22.0
 theme_override_colors/font_color = Color(0.92, 0.84, 0.7, 1)
 theme_override_font_sizes/font_size = 10
-text = "CombatLab V0.1.2"
+text = "CombatLab V0.1.3"
 horizontal_alignment = 1
 
 [node name="StatusLabel" type="Label" parent="UI"]

@@ -3,7 +3,7 @@ extends Resource
 
 ## Contenedor versionado del guardado local. V0.0.2 añade posición de sala/sandbox.
 
-const CURRENT_VERSION: int = 3
+const CURRENT_VERSION: int = 4
 
 @export var version: int = CURRENT_VERSION
 @export var slot: int = 0
@@ -22,6 +22,9 @@ const CURRENT_VERSION: int = 3
 @export var last_respawn_x: float = 0.0
 @export var last_respawn_y: float = 0.0
 @export var soul_count_runtime: int = 0
+@export var bestiary_discovered: PackedStringArray = PackedStringArray()
+@export var bestiary_defeats: PackedStringArray = PackedStringArray()
+@export var herald_defeated: bool = false
 
 
 func to_dictionary() -> Dictionary:
@@ -43,6 +46,9 @@ func to_dictionary() -> Dictionary:
 		"last_respawn_x": last_respawn_x,
 		"last_respawn_y": last_respawn_y,
 		"soul_count_runtime": soul_count_runtime,
+		"bestiary_discovered": Array(bestiary_discovered),
+		"bestiary_defeats": Array(bestiary_defeats),
+		"herald_defeated": herald_defeated,
 	}
 
 
@@ -65,4 +71,7 @@ static func from_dictionary(data: Dictionary) -> SaveGameData:
 	save.last_respawn_x = float(data.get("last_respawn_x", 0.0))
 	save.last_respawn_y = float(data.get("last_respawn_y", 0.0))
 	save.soul_count_runtime = int(data.get("soul_count_runtime", 0))
+	save.bestiary_discovered = PackedStringArray(data.get("bestiary_discovered", []))
+	save.bestiary_defeats = PackedStringArray(data.get("bestiary_defeats", []))
+	save.herald_defeated = bool(data.get("herald_defeated", false))
 	return save

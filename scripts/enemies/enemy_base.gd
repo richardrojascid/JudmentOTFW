@@ -1,12 +1,17 @@
 class_name EnemyBase
 extends CharacterBody2D
 
-## Enemigo provisional reutilizable. V0.1.2 añade maniquí, aturdimiento y ejecución.
+## Controlador de enemigo V0.1.3. Equivale a EnemyController y reutiliza hitboxes, hurtboxes y salud.
 
-enum Archetype { CONDEMNED_SOLDIER, WINGED_CREATURE, CORRUPT_GUARDIAN, TRAINING_DUMMY }
-enum AIState { IDLE, PATROL, CHASE, ATTACK, RETURN, DIVE, RECOVER, STUNNED }
+enum Archetype { CONDEMNED_SOLDIER, WINGED_CREATURE, CORRUPT_GUARDIAN, TRAINING_DUMMY, WANDERING_SOUL, ABYSS_HERALD }
+enum AIState { IDLE, PATROL, ALERT, CHASE, TELEGRAPH, ATTACK, RECOVERY, STAGGER, RETREAT, DEATH, RETURN, INTRO }
+
+const SLEEP_DISTANCE: float = 520.0
+const EXECUTE_HEALTH_RATIO: float = 0.32
 
 @export var archetype: Archetype = Archetype.CONDEMNED_SOLDIER
+@export var enemy_id: String = ""
+@export var stats: EnemyStats
 @export var max_health: int = 30
 @export var move_speed: float = 55.0
 @export var chase_speed: float = 90.0
@@ -15,7 +20,8 @@ enum AIState { IDLE, PATROL, CHASE, ATTACK, RETURN, DIVE, RECOVER, STUNNED }
 @export var patrol_distance: float = 72.0
 @export var detect_radius: float = 140.0
 @export var home_position: Vector2 = Vector2.ZERO
-@export var execute_health_ratio: float = 0.32
+@export var execute_health_ratio: float = EXECUTE_HEALTH_RATIO
+@export var spawn_key: String = ""
 
 @onready var sprite: Sprite2D = $Sprite2D
 @onready var hurtbox: HurtboxComponent = $HurtboxComponent
@@ -24,100 +30,191 @@ enum AIState { IDLE, PATROL, CHASE, ATTACK, RETURN, DIVE, RECOVER, STUNNED }
 @onready var damageable: Damageable = $Damageable
 @onready var telegraph: ColorRect = $Telegraph
 
-var _state: AIState = AIState.PATROL
-var _state_timer: float = 0.0
-var _patrol_origin: float = 0.0
-var _facing: float = 1.0
-var _target: Node2D
-var _attack_cooldown: float = 0.0
-var _vulnerable_window: float = 0.0
-var _stun_timer: float = 0.0
-var _knockback: Vector2 = Vector2.ZERO
+var brain: EnemyBrain
+var movement: EnemyMovement
+var combat: EnemyCombat
+var animation: EnemyAnimation
+var sensors: EnemySensors
+var rewards: EnemyRewards
+var enemy_health: EnemyHealth
+
+var stun_timer: float = 0.0
+var block_timer: float = 0.0
+var _sleeping: bool = false
+var _dead: bool = false
+var _configured: bool = false
 
 
 func _ready() -> void:
 	add_to_group("enemies")
-	_patrol_origin = global_position.x
+	z_index = 6
 	if home_position == Vector2.ZERO:
 		home_position = global_position
-	if health != null:
-		health.max_health = max_health
-		health.enabled = true
+	_resolve_stats()
+	_configure_nodes()
+	_build_components()
+	if Bestiary != null and stats != null and not stats.is_dummy:
+		Bestiary.discover(stats.enemy_id)
+	if health != null and not health.depleted.is_connected(_on_depleted):
 		health.depleted.connect(_on_depleted)
+	if EventBus != null and not EventBus.combat_parried.is_connected(_on_player_parried):
+		EventBus.combat_parried.connect(_on_player_parried)
+
+
+func _resolve_stats() -> void:
+	if enemy_id == "":
+		enemy_id = EnemyFactory.id_from_archetype(int(archetype))
+	else:
+		archetype = EnemyFactory.archetype_from_id(enemy_id) as Archetype
+	if stats == null:
+		var loaded := EnemyStats.for_id(enemy_id)
+		stats = loaded.duplicate(true) as EnemyStats if loaded != null else EnemyStats._builtin(enemy_id)
+	max_health = stats.max_health
+	move_speed = stats.move_speed
+	chase_speed = stats.chase_speed
+	attack_damage = stats.damage
+	soul_drop = stats.soul_drop
+	patrol_distance = stats.patrol_distance
+	detect_radius = stats.detect_radius
+
+
+func _configure_nodes() -> void:
+	if health != null:
+		health.max_health = stats.max_health
+		health.enabled = true
+		health.reset_health()
 	if hurtbox != null:
 		hurtbox.team = &"enemy"
 		hurtbox.invulnerable = false
 	if attack_hitbox != null:
 		attack_hitbox.team = &"enemy"
-		attack_hitbox.set_active(false)
-	_apply_archetype_defaults()
-	_hide_telegraph()
+		attack_hitbox.damage = stats.damage
+		attack_hitbox.active = false
+		attack_hitbox.monitoring = false
+	if sprite != null:
+		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		if ResourceLoader.exists(stats.texture_path):
+			sprite.texture = load(stats.texture_path)
+		sprite.position = stats.sprite_offset
+		if stats.is_miniboss:
+			sprite.scale = Vector2(1.35, 1.35)
+			sprite.modulate = Color(1.15, 1.05, 1.0, 1)
+	_apply_body_sizes()
+	if telegraph != null:
+		telegraph.visible = false
+	_ensure_name_label()
+	_configured = true
 
 
-func _apply_archetype_defaults() -> void:
-	match archetype:
-		Archetype.CONDEMNED_SOLDIER:
-			max_health = 28
-			move_speed = 50.0
-			chase_speed = 82.0
-			attack_damage = 10
-			soul_drop = 2
-		Archetype.WINGED_CREATURE:
-			max_health = 20
-			move_speed = 70.0
-			chase_speed = 120.0
-			attack_damage = 14
-			soul_drop = 3
-		Archetype.CORRUPT_GUARDIAN:
-			max_health = 60
-			move_speed = 28.0
-			chase_speed = 42.0
-			attack_damage = 22
-			soul_drop = 6
-		Archetype.TRAINING_DUMMY:
-			max_health = 160
-			move_speed = 0.0
-			chase_speed = 0.0
-			attack_damage = 0
-			soul_drop = 0
-			detect_radius = 0.0
-	if health != null:
-		health.max_health = max_health
-		health.reset_health()
+func _ensure_name_label() -> void:
+	if stats == null or stats.is_dummy:
+		return
+	var existing := get_node_or_null("NameLabel") as Label
+	if existing == null:
+		existing = Label.new()
+		existing.name = "NameLabel"
+		existing.add_theme_font_size_override("font_size", 7)
+		existing.add_theme_color_override("font_color", Color(0.95, 0.86, 0.62, 0.95))
+		existing.z_index = 8
+		add_child(existing)
+	existing.position = Vector2(-28, -stats.body_size.y - 18)
+	existing.text = LocalizationService.t(stats.display_name_key)
+
+
+func _apply_body_sizes() -> void:
+	var body_shape := get_node_or_null("CollisionShape2D") as CollisionShape2D
+	if body_shape != null:
+		var rect := RectangleShape2D.new()
+		rect.size = stats.body_size
+		body_shape.shape = rect
+		body_shape.position = Vector2(0, -stats.body_size.y * 0.45)
+	var hurt_shape := hurtbox.get_node_or_null("CollisionShape2D") as CollisionShape2D if hurtbox != null else null
+	if hurt_shape != null:
+		var href := RectangleShape2D.new()
+		href.size = stats.body_size + Vector2(2, 2)
+		hurt_shape.shape = href
+		hurt_shape.position = Vector2(0, -stats.body_size.y * 0.45)
+
+
+func _build_components() -> void:
+	enemy_health = EnemyHealth.new()
+	enemy_health.name = "EnemyHealth"
+	add_child(enemy_health)
+	enemy_health.setup(health, stats)
+	sensors = EnemySensors.new()
+	sensors.name = "EnemySensors"
+	add_child(sensors)
+	sensors.setup(self, stats, home_position)
+	movement = EnemyMovement.new()
+	movement.name = "EnemyMovement"
+	add_child(movement)
+	movement.setup(self, stats)
+	combat = EnemyCombat.new()
+	combat.name = "EnemyCombat"
+	add_child(combat)
+	combat.setup(self, stats, attack_hitbox, telegraph)
+	animation = EnemyAnimation.new()
+	animation.name = "EnemyAnimation"
+	add_child(animation)
+	animation.setup(sprite, self)
+	rewards = EnemyRewards.new()
+	rewards.name = "EnemyRewards"
+	add_child(rewards)
+	rewards.setup(stats)
+	brain = EnemyBrain.new()
+	brain.name = "EnemyBrain"
+	add_child(brain)
+	brain.setup(self, stats)
+
+
+func get_facing_sign() -> float:
+	return movement.facing if movement != null else 1.0
+
+
+func get_ai_state_name() -> String:
+	if brain == null:
+		return "IDLE"
+	return brain.state_name()
 
 
 func is_executable() -> bool:
 	if health == null or health.max_health <= 0:
 		return false
-	if _stun_timer > 0.0:
+	if stun_timer > 0.0:
 		return true
-	var ratio := float(health.current_health) / float(health.max_health)
-	return ratio <= execute_health_ratio
+	return enemy_health.ratio() <= execute_health_ratio if enemy_health != null else false
 
 
 func is_stunned() -> bool:
-	return _stun_timer > 0.0
+	return stun_timer > 0.0
 
 
 func apply_stun(duration: float) -> void:
-	if duration <= 0.0:
+	if duration <= 0.0 or _dead:
 		return
-	_stun_timer = maxf(_stun_timer, duration)
-	_state = AIState.STUNNED
-	_end_attack()
+	stun_timer = maxf(stun_timer, duration)
+	if combat != null:
+		combat.interrupt()
+	if brain != null:
+		brain.on_stagger()
 	EventBus.enemy_stunned.emit(global_position)
 
 
 func apply_stun_from_hit(hitbox: HitboxComponent) -> void:
 	if hitbox == null:
 		return
-	apply_stun(hitbox.stun_sec)
+	var duration := hitbox.stun_sec
+	if stats != null:
+		duration = maxf(duration, 0.0)
+	if hitbox.attack_kind == &"heavy" or hitbox.attack_kind == &"counter":
+		duration = maxf(duration, stats.stun_sec if stats != null else 0.45)
+	apply_stun(duration)
 
 
 func apply_knockback_from_hit(hitbox: HitboxComponent) -> void:
-	if hitbox == null:
+	if hitbox == null or movement == null:
 		return
-	_knockback = Vector2(hitbox.knockback_x, hitbox.knockback_y if hitbox.knockback_y != 0.0 else -28.0)
+	movement.knockback = Vector2(hitbox.knockback_x, hitbox.knockback_y if hitbox.knockback_y != 0.0 else -28.0)
 
 
 func receive_execute(amount: int) -> void:
@@ -126,245 +223,121 @@ func receive_execute(amount: int) -> void:
 	health.apply_damage(maxi(amount, health.current_health))
 
 
+func modify_incoming_damage(amount: int, hitbox: HitboxComponent) -> int:
+	var result := amount
+	if enemy_health != null:
+		result = enemy_health.apply_resisted(result)
+	if combat != null and combat.blocking and _is_frontal(hitbox):
+		return 0
+	if stats != null and stats.frontal_guard > 0.0 and _is_frontal(hitbox):
+		var kind := hitbox.attack_kind if hitbox != null else &""
+		if kind != &"heavy" and kind != &"counter" and kind != &"down":
+			result = maxi(1, int(round(float(result) * (1.0 - stats.frontal_guard))))
+		if brain != null and brain.state == EnemyBrain.BrainState.RECOVERY:
+			result = int(round(float(result) * 1.35))
+	if stats != null and stats.air_vulnerable and hitbox != null:
+		if hitbox.attack_kind == &"air" or hitbox.attack_kind == &"down":
+			result = int(round(float(result) * 1.45))
+	if combat != null and combat.vulnerable:
+		result = int(round(float(result) * 1.3))
+	return result
+
+
+func on_perfect_defense(_hitbox: HitboxComponent) -> void:
+	pass
+
+
+func reset_enemy() -> void:
+	_dead = false
+	stun_timer = 0.0
+	block_timer = 0.0
+	global_position = home_position
+	velocity = Vector2.ZERO
+	if health != null:
+		health.reset_health()
+	if hurtbox != null:
+		hurtbox.invulnerable = false
+	if combat != null:
+		combat.reset()
+	if brain != null:
+		brain.reset_brain()
+	visible = true
+	set_physics_process(true)
+	_sleeping = false
+
+
 func _physics_process(delta: float) -> void:
-	_attack_cooldown = maxf(_attack_cooldown - delta, 0.0)
-	_vulnerable_window = maxf(_vulnerable_window - delta, 0.0)
-	_stun_timer = maxf(_stun_timer - delta, 0.0)
-	if hurtbox != null and archetype == Archetype.CORRUPT_GUARDIAN:
-		hurtbox.invulnerable = _vulnerable_window <= 0.0
-	_target = get_tree().get_first_node_in_group("alia_marker") as Node2D
-	if _stun_timer > 0.0:
-		_tick_stun(delta)
-		move_and_slide()
-		_update_sprite()
+	if _dead:
 		return
-	_state_timer -= delta
-	match archetype:
-		Archetype.CONDEMNED_SOLDIER:
-			_tick_soldier(delta)
-		Archetype.WINGED_CREATURE:
-			_tick_winged(delta)
-		Archetype.CORRUPT_GUARDIAN:
-			_tick_guardian(delta)
-		Archetype.TRAINING_DUMMY:
-			_tick_dummy(delta)
-	if _knockback.length_squared() > 4.0:
-		velocity += _knockback
-		_knockback = _knockback.lerp(Vector2.ZERO, clampf(delta * 8.0, 0.0, 1.0))
+	_update_sleep()
+	if _sleeping:
+		return
+	stun_timer = maxf(stun_timer - delta, 0.0)
+	block_timer = maxf(block_timer - delta, 0.0)
+	if block_timer <= 0.0 and combat != null:
+		combat.blocking = false
+	if sensors != null:
+		sensors.tick()
+		sensors.home = home_position
+	if brain != null:
+		brain.tick(delta)
+		brain.notify_phase_from_health()
+	if combat != null:
+		combat.facing = get_facing_sign()
+		combat.tick(delta)
+	if movement != null:
+		movement.apply_knockback(delta)
 	move_and_slide()
-	_update_sprite()
+	if animation != null:
+		var vulnerable := combat.vulnerable if combat != null else false
+		var blocking := combat.blocking if combat != null else false
+		animation.tick(get_facing_sign(), get_ai_state_name(), is_executable(), blocking, vulnerable)
+	if hurtbox != null and stats != null and stats.frontal_guard > 0.0:
+		hurtbox.invulnerable = false
 
 
-func _tick_stun(delta: float) -> void:
-	if archetype != Archetype.WINGED_CREATURE:
-		velocity.y += 640.0 * delta
-		if is_on_floor():
-			velocity.y = 0.0
-	velocity.x = move_toward(velocity.x, 0.0, 400.0 * delta)
-	if sprite != null:
-		sprite.modulate = Color(1.2, 1.1, 0.55, 1)
-
-
-func _tick_dummy(delta: float) -> void:
-	velocity.y += 640.0 * delta
-	if is_on_floor():
-		velocity.y = 0.0
-	velocity.x = 0.0
-	if sprite != null:
-		sprite.modulate = Color(1, 1, 1, 1)
-
-
-func _tick_soldier(delta: float) -> void:
-	if sprite != null:
-		sprite.modulate = Color(1, 1, 1, 1)
-	velocity.y += 640.0 * delta
-	if is_on_floor():
-		velocity.y = 0.0
-	var player_dist := _player_distance()
-	match _state:
-		AIState.PATROL, AIState.IDLE:
-			_patrol_horizontal(move_speed)
-			if player_dist < detect_radius:
-				_set_state(AIState.CHASE)
-		AIState.CHASE:
-			_chase_player(chase_speed)
-			if player_dist > detect_radius * 1.35:
-				_set_state(AIState.RETURN)
-			elif player_dist < 36.0 and _attack_cooldown <= 0.0:
-				_begin_melee_attack(0.35, 0.42)
-		AIState.RETURN:
-			_move_toward_x(home_position.x, move_speed)
-			if absf(global_position.x - home_position.x) < 4.0:
-				_set_state(AIState.PATROL)
-		AIState.ATTACK:
-			velocity.x = 0.0
-			if _state_timer <= 0.0:
-				_end_attack()
-				_set_state(AIState.CHASE)
-		AIState.STUNNED:
-			pass
-
-
-func _tick_winged(delta: float) -> void:
-	if sprite != null:
-		sprite.modulate = Color(1, 1, 1, 1)
-	var player_dist := _player_distance()
-	match _state:
-		AIState.PATROL, AIState.IDLE:
-			global_position.y += sin(Time.get_ticks_msec() * 0.002) * 0.15
-			_patrol_horizontal(move_speed * 0.7)
-			if player_dist < detect_radius:
-				_set_state(AIState.CHASE)
-		AIState.CHASE:
-			if _target != null:
-				var dir := signf(_target.global_position.x - global_position.x)
-				velocity.x = dir * chase_speed
-				_facing = dir
-			if player_dist < 64.0 and _attack_cooldown <= 0.0:
-				_set_state(AIState.DIVE)
-				_show_telegraph(0.35)
-				_state_timer = 0.35
-		AIState.DIVE:
-			if _state_timer > 0.0:
-				velocity *= 0.9
-			else:
-				if _target != null:
-					var dive_dir := (_target.global_position - global_position).normalized()
-					velocity = dive_dir * 200.0
-				_begin_melee_attack(0.2, 0.28)
-				_set_state(AIState.RECOVER)
-				_state_timer = 0.4
-		AIState.RECOVER:
-			velocity *= 0.92
-			if _state_timer <= 0.0:
-				_set_state(AIState.CHASE)
-		_:
-			pass
-
-
-func _tick_guardian(delta: float) -> void:
-	if sprite != null:
-		sprite.modulate = Color(1, 1, 1, 1)
-	velocity.y += 640.0 * delta
-	if is_on_floor():
-		velocity.y = 0.0
-	var player_dist := _player_distance()
-	match _state:
-		AIState.IDLE, AIState.PATROL:
-			velocity.x = 0.0
-			if player_dist < detect_radius * 0.85:
-				_set_state(AIState.CHASE)
-		AIState.CHASE:
-			_chase_player(chase_speed)
-			if player_dist < 48.0 and _attack_cooldown <= 0.0:
-				_show_telegraph(0.55)
-				_begin_melee_attack(0.55, 0.7)
-				_vulnerable_window = 0.45
-		AIState.ATTACK:
-			velocity.x = 0.0
-			if _state_timer <= 0.0:
-				_end_attack()
-				_set_state(AIState.IDLE)
-		_:
-			pass
-
-
-func _patrol_horizontal(speed: float) -> void:
-	var left := _patrol_origin - patrol_distance
-	var right := _patrol_origin + patrol_distance
-	if global_position.x <= left:
-		_facing = 1.0
-	elif global_position.x >= right:
-		_facing = -1.0
-	velocity.x = _facing * speed
-
-
-func _chase_player(speed: float) -> void:
-	if _target == null:
+func _update_sleep() -> void:
+	if stats != null and stats.is_miniboss:
+		_sleeping = false
 		return
-	var dir := signf(_target.global_position.x - global_position.x)
-	velocity.x = dir * speed
-	_facing = dir
-
-
-func _move_toward_x(x: float, speed: float) -> void:
-	var dir := signf(x - global_position.x)
-	if absf(x - global_position.x) < 2.0:
-		velocity.x = 0.0
-	else:
-		velocity.x = dir * speed
-		_facing = dir
-
-
-func _begin_melee_attack(windup: float, active: float) -> void:
-	_set_state(AIState.ATTACK)
-	_state_timer = windup + active
-	_attack_cooldown = 1.1 if archetype != Archetype.CORRUPT_GUARDIAN else 1.8
-	call_deferred("_activate_attack_after", windup)
-
-
-func _activate_attack_after(delay: float) -> void:
-	await get_tree().create_timer(delay).timeout
-	if _stun_timer > 0.0:
+	var player := get_tree().get_first_node_in_group("alia_marker") as Node2D
+	if player == null:
 		return
-	if attack_hitbox != null:
-		attack_hitbox.damage = attack_damage
-		attack_hitbox.knockback_x = 90.0 * _facing
-		attack_hitbox.set_active(true)
-		await get_tree().create_timer(0.18).timeout
-		_end_attack()
+	var dist := global_position.distance_to(player.global_position)
+	_sleeping = dist > SLEEP_DISTANCE
+	if sprite != null:
+		sprite.visible = not _sleeping or dist < SLEEP_DISTANCE + 80.0
 
 
-func _end_attack() -> void:
-	if attack_hitbox != null:
-		attack_hitbox.set_active(false)
-	_hide_telegraph()
+func _is_frontal(hitbox: HitboxComponent) -> bool:
+	if hitbox == null:
+		return true
+	var source := hitbox.get_parent()
+	if source is Node2D:
+		var from_left := (source as Node2D).global_position.x < global_position.x
+		var facing_left := get_facing_sign() < 0.0
+		return from_left == facing_left
+	return true
 
 
-func _set_state(next: AIState) -> void:
-	_state = next
-	_state_timer = 0.0
-
-
-func _player_distance() -> float:
-	if _target == null:
-		return 9999.0
-	return global_position.distance_to(_target.global_position)
+func _on_player_parried(world_pos: Vector2) -> void:
+	if _dead or stats == null or stats.is_dummy:
+		return
+	if global_position.distance_to(world_pos) > 72.0:
+		return
+	if brain != null and brain.state in [EnemyBrain.BrainState.TELEGRAPH, EnemyBrain.BrainState.ATTACK]:
+		apply_stun(stats.stun_sec + 0.2)
 
 
 func _on_depleted() -> void:
+	if _dead:
+		return
+	_dead = true
+	if brain != null:
+		brain.on_death()
+	if combat != null:
+		combat.interrupt()
 	EventBus.enemy_vanished.emit(global_position)
-	_spawn_souls()
+	if rewards != null:
+		rewards.grant(global_position, get_parent())
 	queue_free()
-
-
-func _spawn_souls() -> void:
-	if soul_drop <= 0:
-		return
-	var scene := load("res://scenes/interactables/soul_pickup.tscn") as PackedScene
-	if scene == null:
-		return
-	var pickup := scene.instantiate() as Node2D
-	pickup.global_position = global_position
-	pickup.set("soul_amount", soul_drop)
-	get_parent().add_child(pickup)
-
-
-func _show_telegraph(duration: float) -> void:
-	if telegraph == null:
-		return
-	telegraph.visible = true
-	telegraph.modulate.a = 0.75
-	_state_timer = duration
-
-
-func _hide_telegraph() -> void:
-	if telegraph != null:
-		telegraph.visible = false
-
-
-func _update_sprite() -> void:
-	if sprite != null and _facing != 0.0:
-		sprite.flip_h = _facing < 0.0
-	if sprite != null and is_executable():
-		sprite.modulate = Color(1.15, 0.85, 0.55, 1)

@@ -11,8 +11,8 @@ config_version=5
 [application]
 
 config/name="Judgment of the Fallen Wings"
-config/description="V0.1.2 — ALIA Combat Evolution. Estudio provisional: Nexora Games."
-config/version="0.1.2"
+config/description="V0.1.3 — Infernal Creatures & AI. Estudio provisional: Nexora Games."
+config/version="0.1.3"
 run/main_scene="res://scenes/world/costa_apocalipsis_sala01.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 run/max_fps=60
@@ -31,6 +31,7 @@ LocalizationService="*res://scripts/autoload/localization_service.gd"
 SceneRouter="*res://scripts/autoload/scene_router.gd"
 CombatFeedback="*res://scripts/systems/combat_feedback.gd"
 CombatVfx="*res://scripts/presentation/combat_vfx.gd"
+Bestiary="*res://scripts/systems/bestiary.gd"
 
 [judgment]
 

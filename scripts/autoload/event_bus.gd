@@ -30,3 +30,7 @@ signal celestial_energy_changed(current: float, maximum: float)
 signal alia_form_changed(form_id: StringName)
 signal juicio_hook(kind: StringName, amount: int)
 signal combo_changed(combo_count: int)
+signal herald_phase_changed(phase: int)
+signal herald_defeated(world_pos: Vector2)
+signal herald_arena_changed(active: bool)
+signal bestiary_opened

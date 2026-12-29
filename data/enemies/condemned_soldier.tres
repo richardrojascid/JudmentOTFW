@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EnemyStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy_stats.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+enemy_id = "condemned_soldier"
+display_name_key = "bestiary.soldier.name"
+max_health = 28
+damage = 10
+move_speed = 50.0
+chase_speed = 82.0
+detect_radius = 140.0
+attack_range = 36.0
+recovery_sec = 0.4
+stun_sec = 0.55
+soul_drop = 2
+patrol_distance = 72.0
+chase_limit = 180.0
+telegraph_sec = 0.32
+attack_active_sec = 0.16
+attack_cooldown_sec = 1.05
+combo_hits = 2
+block_chance = 0.28
+texture_path = "res://assets/provisional/v013/sprites/enemy_soldier_provisional.png"
+portrait_path = "res://assets/provisional/v013/portraits/soldier_portrait_provisional.png"
+zone_id = "costa"
+behavior_key = "bestiary.soldier.behavior"
+description_key = "bestiary.soldier.desc"
+patterns = PackedStringArray("melee")
+body_size = Vector2(14, 26)
+sprite_offset = Vector2(0, -14)

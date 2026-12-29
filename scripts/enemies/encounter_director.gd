@@ -1,0 +1,151 @@
+class_name EncounterDirector
+extends Node
+
+## Director de encuentros: zonas, grupos, oleadas limitadas, sueño por distancia y reaparición.
+
+signal encounter_started(encounter_id: String)
+signal encounter_cleared(encounter_id: String)
+
+const CATALOG_PATH: String = "res://data/encounters/costa_encounters.json"
+const WAKE_DISTANCE: float = 500.0
+
+var world_root: Node2D
+var _encounters: Array[Dictionary] = []
+var _alive: Dictionary = {}
+var _cleared: Dictionary = {}
+var _wave_index: Dictionary = {}
+
+
+func setup(root: Node2D) -> void:
+	world_root = root
+	_load_catalog()
+	if EventBus != null and not EventBus.player_respawned.is_connected(_on_player_respawned):
+		EventBus.player_respawned.connect(_on_player_respawned)
+
+
+func start_all() -> void:
+	for encounter in _encounters:
+		_spawn_encounter(encounter, 0)
+
+
+func spawn_manual(encounter_id: String) -> void:
+	for encounter in _encounters:
+		if str(encounter.get("id", "")) == encounter_id:
+			_spawn_encounter(encounter, int(_wave_index.get(encounter_id, 0)))
+			return
+
+
+func restore_after_respawn() -> void:
+	_clear_runtime_enemies()
+	_cleared.clear()
+	_wave_index.clear()
+	call_deferred("start_all")
+
+
+func living_count() -> int:
+	_prune()
+	var count := 0
+	for key in _alive.keys():
+		count += (_alive[key] as Array).size()
+	return count
+
+
+func _process(_delta: float) -> void:
+	_prune()
+	_update_sleep()
+	_advance_waves()
+
+
+func _load_catalog() -> void:
+	_encounters.clear()
+	if not FileAccess.file_exists(CATALOG_PATH):
+		return
+	var file := FileAccess.open(CATALOG_PATH, FileAccess.READ)
+	if file == null:
+		return
+	var parsed: Variant = JSON.parse_string(file.get_as_text())
+	if typeof(parsed) != TYPE_DICTIONARY:
+		return
+	var data: Dictionary = parsed
+	var list: Array = data.get("encounters", [])
+	for item in list:
+		if typeof(item) == TYPE_DICTIONARY:
+			_encounters.append(item)
+
+
+func _spawn_encounter(encounter: Dictionary, wave: int) -> void:
+	if world_root == null:
+		return
+	var encounter_id := str(encounter.get("id", "encounter"))
+	if bool(_cleared.get(encounter_id, false)) and bool(encounter.get("persist_clear", false)):
+		return
+	var waves: Array = encounter.get("waves", [])
+	if waves.is_empty():
+		return
+	var clamped := clampi(wave, 0, waves.size() - 1)
+	var members: Array = waves[clamped]
+	var spawned: Array = []
+	for member in members:
+		if typeof(member) != TYPE_DICTIONARY:
+			continue
+		var enemy_id := str(member.get("id", "condemned_soldier"))
+		var pos := Vector2(float(member.get("x", 0.0)), float(member.get("y", 304.0)))
+		var key := "%s_%s_%.0f" % [encounter_id, enemy_id, pos.x]
+		var enemy := EnemyFactory.spawn(enemy_id, world_root, pos, key)
+		if enemy != null:
+			spawned.append(enemy)
+	_alive[encounter_id] = spawned
+	_wave_index[encounter_id] = clamped
+	encounter_started.emit(encounter_id)
+
+
+func _advance_waves() -> void:
+	for encounter in _encounters:
+		var encounter_id := str(encounter.get("id", ""))
+		if not _alive.has(encounter_id):
+			continue
+		var living: Array = _alive[encounter_id]
+		if not living.is_empty():
+			continue
+		var waves: Array = encounter.get("waves", [])
+		var current := int(_wave_index.get(encounter_id, 0))
+		if current + 1 < waves.size() and current + 1 < 3:
+			_spawn_encounter(encounter, current + 1)
+		elif not bool(_cleared.get(encounter_id, false)):
+			_cleared[encounter_id] = true
+			encounter_cleared.emit(encounter_id)
+
+
+func _update_sleep() -> void:
+	var player := get_tree().get_first_node_in_group("alia_marker") as Node2D
+	if player == null:
+		return
+	for node in get_tree().get_nodes_in_group("enemies"):
+		var enemy := node as EnemyBase
+		if enemy == null or enemy.stats == null or enemy.stats.is_miniboss:
+			continue
+		var far := enemy.global_position.distance_to(player.global_position) > WAKE_DISTANCE
+		enemy.set_physics_process(not far)
+
+
+func _prune() -> void:
+	for encounter_id in _alive.keys():
+		var kept: Array = []
+		for item in _alive[encounter_id]:
+			if item != null and is_instance_valid(item):
+				kept.append(item)
+		_alive[encounter_id] = kept
+
+
+func _clear_runtime_enemies() -> void:
+	for node in get_tree().get_nodes_in_group("enemies"):
+		if node != null and is_instance_valid(node):
+			node.queue_free()
+	_alive.clear()
+	var pool := get_tree().get_first_node_in_group("enemy_projectile_pool") as EnemyProjectilePool
+	if pool != null:
+		pool.reset_all()
+
+
+func _on_player_respawned() -> void:
+	call_deferred("restore_after_respawn")

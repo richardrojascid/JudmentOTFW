@@ -30,13 +30,14 @@ var _spawned: bool = false
 func _ready() -> void:
 	_ensure_tileset()
 	_paint_lab()
+	_ensure_projectile_pool()
 	_spawn_targets()
 	_connect_combat()
 	_refresh_ui()
 	EventBus.combat_hit_landed.connect(_on_hit_landed)
 	EventBus.combo_changed.connect(_on_combo)
 	EventBus.player_died.connect(_on_player_died)
-	print("[CombatLab] listo. R reinicio, H hitboxes, F7 transformación")
+	print("[CombatLab] listo. R reinicio, H hitboxes, F7 transformación. EnemyLab: F8")
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -54,11 +55,21 @@ func _unhandled_input(event: InputEvent) -> void:
 				_refresh_ui()
 			KEY_F6:
 				SceneRouter.change_scene("res://scenes/world/costa_apocalipsis_sala01.tscn")
+			KEY_F8:
+				SceneRouter.change_scene("res://scenes/technical/enemy_lab.tscn")
 
 
 func _process(_delta: float) -> void:
 	_refresh_ui()
 	_update_hitbox_debug()
+
+
+func _ensure_projectile_pool() -> void:
+	if get_tree().get_first_node_in_group("enemy_projectile_pool") != null:
+		return
+	var pool := EnemyProjectilePool.new()
+	pool.name = "EnemyProjectilePool"
+	add_child(pool)
 
 
 func _ensure_tileset() -> void:
@@ -92,24 +103,17 @@ func _spawn_targets() -> void:
 	if _spawned:
 		return
 	_spawned = true
-	_spawn_enemy(EnemyBase.Archetype.TRAINING_DUMMY, Vector2(180, 304), "res://assets/provisional/v012/sprites/training_dummy_provisional.png")
-	_spawn_enemy(EnemyBase.Archetype.CONDEMNED_SOLDIER, Vector2(280, 304), "res://assets/provisional/sprites/enemy_soldier_provisional.png")
-	_spawn_enemy(EnemyBase.Archetype.WINGED_CREATURE, Vector2(420, 170), "res://assets/provisional/sprites/enemy_winged_provisional.png")
-	_spawn_enemy(EnemyBase.Archetype.CORRUPT_GUARDIAN, Vector2(560, 304), "res://assets/provisional/sprites/enemy_guardian_provisional.png")
+	_spawn_enemy("training_dummy", Vector2(180, 304))
+	_spawn_enemy("condemned_soldier", Vector2(280, 304))
+	_spawn_enemy("winged_devourer", Vector2(420, 170))
+	_spawn_enemy("ruin_guardian", Vector2(560, 304))
+	_spawn_enemy("wandering_soul", Vector2(700, 180))
 
 
-func _spawn_enemy(arch: EnemyBase.Archetype, pos: Vector2, texture_path: String) -> void:
-	var packed := load("res://scenes/enemies/enemy_provisional.tscn") as PackedScene
-	if packed == null:
+func _spawn_enemy(enemy_id: String, pos: Vector2) -> void:
+	var enemy := EnemyFactory.spawn(enemy_id, world_root, pos)
+	if enemy == null:
 		return
-	var enemy := packed.instantiate() as EnemyBase
-	enemy.archetype = arch
-	enemy.global_position = pos
-	enemy.home_position = pos
-	var sprite := enemy.get_node_or_null("Sprite2D") as Sprite2D
-	if sprite != null and ResourceLoader.exists(texture_path):
-		sprite.texture = load(texture_path)
-	world_root.add_child(enemy)
 	var damageable := enemy.get_node_or_null("Damageable") as Damageable
 	if damageable != null:
 		damageable.damaged.connect(_on_enemy_damaged)

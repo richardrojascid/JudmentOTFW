@@ -1,0 +1,43 @@
+{
+  "zone": "costa",
+  "encounters": [
+    {
+      "id": "learn_ground",
+      "kind": "single",
+      "waves": [[{"id": "training_dummy", "x": 200, "y": 304}, {"id": "condemned_soldier", "x": 260, "y": 304}]]
+    },
+    {
+      "id": "ground_patrol",
+      "kind": "group",
+      "waves": [[{"id": "condemned_soldier", "x": 420, "y": 304}]]
+    },
+    {
+      "id": "air_patrol",
+      "kind": "single",
+      "waves": [[{"id": "winged_devourer", "x": 540, "y": 176}]]
+    },
+    {
+      "id": "mixed_souls",
+      "kind": "mixed",
+      "waves": [[{"id": "wandering_soul", "x": 860, "y": 188}, {"id": "condemned_soldier", "x": 980, "y": 304}]]
+    },
+    {
+      "id": "air_down",
+      "kind": "single",
+      "waves": [[{"id": "winged_devourer", "x": 1120, "y": 150}]]
+    },
+    {
+      "id": "heavy_guardian",
+      "kind": "single",
+      "waves": [[{"id": "ruin_guardian", "x": 1380, "y": 304}]]
+    },
+    {
+      "id": "limited_wave",
+      "kind": "wave",
+      "waves": [
+        [{"id": "condemned_soldier", "x": 1540, "y": 304}],
+        [{"id": "condemned_soldier", "x": 1580, "y": 304}, {"id": "wandering_soul", "x": 1620, "y": 190}]
+      ]
+    }
+  ]
+}

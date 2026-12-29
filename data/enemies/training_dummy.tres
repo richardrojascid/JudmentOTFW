@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="EnemyStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy_stats.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+enemy_id = "training_dummy"
+display_name_key = "bestiary.dummy.name"
+max_health = 160
+damage = 0
+move_speed = 0.0
+chase_speed = 0.0
+detect_radius = 0.0
+soul_drop = 0
+is_dummy = true
+uses_line_of_sight = false
+texture_path = "res://assets/provisional/v012/sprites/training_dummy_provisional.png"
+portrait_path = "res://assets/provisional/v012/sprites/training_dummy_provisional.png"
+zone_id = "costa"
+behavior_key = "bestiary.dummy.behavior"
+description_key = "bestiary.dummy.desc"
+patterns = PackedStringArray()
+body_size = Vector2(14, 26)
+sprite_offset = Vector2(0, -14)
