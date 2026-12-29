@@ -1,0 +1,91 @@
+{
+  "version": "0.1.3",
+  "searched_at": "2026-12-29",
+  "search_locations": [
+    "/workspace",
+    "git history of /workspace",
+    "/cursor/stores/bc-c4b87dd2-2b88-4fe9-ae84-1d59d00b1b40",
+    "/cursor/stores/user",
+    "PC del propietario (búsqueda de solo lectura; informe interno alia-original-designs-search.md)"
+  ],
+  "originals_recovered": false,
+  "owner_pc_search": {
+    "mode": "solo lectura",
+    "found_requested_originals": false,
+    "report": "internal/alia-original-designs-search.md",
+    "notes": "No se encontraron ALIA.png, los tres mixboard ni las dos imágenes de la hermana de ALIA. No se copió nada al repositorio. No se usaron fotos personales ni capturas."
+  },
+  "notes": "Los archivos originales pedidos no están en el checkout, el historial git, los stores de esta sesión ni en las carpetas revisadas del PC del propietario. No se copiaron ni se usaron como sprites. El sprite jugable de ALIA sigue provisional. No se inventó el diseño de IRIA. No se usaron fotos personales ni capturas como referencia.",
+  "entries": [
+    {
+      "resource": "ALIA.png",
+      "provenance": "ausente",
+      "visual_identity": "no analizable: archivo no encontrado",
+      "intended_use": "referencia de identidad visual de ALIA; no sprite animado automático",
+      "resolution": null,
+      "license": "desconocida hasta recuperar el original",
+      "derivatives": [],
+      "missing_animations": ["todas: no hay original de referencia"]
+    },
+    {
+      "resource": "ALIA - mixboard-image.png",
+      "provenance": "ausente",
+      "visual_identity": "no analizable: archivo no encontrado",
+      "intended_use": "referencia de identidad visual de ALIA; no sprite animado automático",
+      "resolution": null,
+      "license": "desconocida hasta recuperar el original",
+      "derivatives": [],
+      "missing_animations": ["todas: no hay original de referencia"]
+    },
+    {
+      "resource": "ALIA - mixboard-image (3).png",
+      "provenance": "ausente",
+      "visual_identity": "no analizable: archivo no encontrado",
+      "intended_use": "referencia de identidad visual de ALIA; no sprite animado automático",
+      "resolution": null,
+      "license": "desconocida hasta recuperar el original",
+      "derivatives": [],
+      "missing_animations": ["todas: no hay original de referencia"]
+    },
+    {
+      "resource": "ALIA - mixboard-image (4).png",
+      "provenance": "ausente",
+      "visual_identity": "no analizable: archivo no encontrado",
+      "intended_use": "referencia de identidad visual de ALIA; no sprite animado automático",
+      "resolution": null,
+      "license": "desconocida hasta recuperar el original",
+      "derivatives": [],
+      "missing_animations": ["todas: no hay original de referencia"]
+    },
+    {
+      "resource": "hermana de ALIA.png",
+      "provenance": "ausente",
+      "visual_identity": "no analizable: archivo no encontrado. STORY_BIBLE nombra a IRIA; no se afirma que este archivo sea un retrato de IRIA porque no apareció.",
+      "intended_use": "referencia de IRIA solo si el original aparece; no rediseñar",
+      "resolution": null,
+      "license": "desconocida hasta recuperar el original",
+      "derivatives": [],
+      "missing_animations": ["todas: no hay original de referencia"]
+    },
+    {
+      "resource": "Hermana de ALIA foto .png",
+      "provenance": "ausente",
+      "visual_identity": "no analizable: archivo no encontrado. STORY_BIBLE nombra a IRIA; no se afirma que este archivo sea un retrato de IRIA porque no apareció.",
+      "intended_use": "referencia de IRIA solo si el original aparece; no rediseñar",
+      "resolution": null,
+      "license": "desconocida hasta recuperar el original",
+      "derivatives": [],
+      "missing_animations": ["todas: no hay original de referencia"]
+    },
+    {
+      "resource": "assets/provisional/v012/sprites/alia_sheet_provisional.png",
+      "provenance": "generado en V0.1.2 por tools/generate_v012_provisional_assets.py",
+      "visual_identity": "marcador técnico provisional; no es el diseño definitivo de ALIA",
+      "intended_use": "sprite jugable provisional actual",
+      "resolution": "16x32 por frame, hoja de 24 frames",
+      "license": "original del proyecto",
+      "derivatives": ["tintes Expiación/Condena provisionales"],
+      "missing_animations": ["animación final de producción"]
+    }
+  ]
+}
