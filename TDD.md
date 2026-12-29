@@ -3,7 +3,7 @@
 ## Motor y lenguaje
 
 - Motor objetivo: Godot 4.x estable
-- Motor usado para preparar V0.1.1: Godot 4.8.stable.official.6b1d9928d
+- Motor usado para preparar V0.1.2: Godot 4.8.stable.official.6b1d9928d
 - Lenguaje: GDScript tipado
 - Física de personaje: CharacterBody2D
 
@@ -21,28 +21,39 @@
 ```
 assets/provisional/          marcadores V0.0.1–V0.1.0
 assets/provisional/v011/     marcadores provisionales V0.1.1
+assets/provisional/v012/     marcadores provisionales V0.1.2
+data/player/                 movimiento, combate, energía, habilidades, manifiesto
 data/graphics/               perfiles gráficos
 data/weather/                presets de clima
 scenes/presentation/         DepthStage y WeatherRig
 scenes/world/                Costa jugable
-scenes/technical/            TechnicalSandbox y GraphicsLab
+scenes/technical/            TechnicalSandbox, GraphicsLab y CombatLab
 scripts/presentation/        ALIA visual, profundidad, VFX
 scripts/systems/             clima, combate, stubs
 ```
 
 ## Autoloads
 
-- `App`, `BuildIdentity`, `EventBus`, `SettingsManager`, `SaveManager`
+- `App`, `AbilityUnlock`, `BuildIdentity`, `EventBus`, `SettingsManager`, `SaveManager`
 - `LocalizationService`, `SceneRouter`, `CombatFeedback`, `CombatVfx`
 
-## Presentación V0.1.1
+## Combate y movimiento V0.1.2
 
-- `DepthStage`: cinco planos, parallax independiente, mar con shader de oleaje, luces de acento
+- `PlayerMovementConfig` y `CombatConfig`: valores editables
+- `AliaMarker`: estados GROUND, AIR, DASH, GLIDE, LAND, HURT, DEAD
+- `AliaCombat`: fases WINDUP, ACTIVE, RECOVERY; buffer, cancelación, parry
+- `HitboxComponent`: un daño por hurtbox y activación
+- `CelestialEnergy`: recurso provisional con costes
+- `AliaTransformation`: Neutral, Expiación, Condena
+- `AbilityUnlock`: desbloqueo progresivo; flag `judgment/dev_unlock_all_abilities`
+
+## Presentación
+
+- `DepthStage`: cinco planos, parallax, mar, luces
 - `WeatherController`: modos CLEAR, RAIN, FOG, ASH, SNOW, STORM, MAGIC
-- `AliaPresentation`: estados visuales leídos del controlador; no mueve hitboxes
-- `CombatVfx`: impactos, bloqueo, contraataque, daño, desaparición y almas
-- `FollowCamera`: look-ahead, zoom moderado, límites, encuadres de entrada y jefe
-- 3D: `DepthAnchor3D` sigue oculto; la profundidad se resuelve en 2D
+- `AliaPresentation`: lee estados; no mueve hitboxes
+- `CombatVfx`: impactos, parry, ejecución, onda descendente
+- Manifiesto: `data/player/alia_animation_manifest.json`
 
 ## Perfiles gráficos
 
@@ -54,7 +65,7 @@ El renderer por defecto sigue siendo `gl_compatibility`.
 
 ## Guardado
 
-JSON local versión 3. Sin cambios de formato en V0.1.1.
+JSON local versión 3. Sin cambios de formato en V0.1.2.
 
 ## Resolución y rendimiento
 

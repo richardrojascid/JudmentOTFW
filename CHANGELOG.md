@@ -1,5 +1,36 @@
 # Changelog
 
+## V0.1.2 — 2026-12-29
+
+ALIA Combat Evolution. **Pendiente de confirmación del propietario.** No se declara aprobada.
+
+### Añadido
+
+- Planeo, dash aéreo, recuperación al aterrizar y controlador de movimiento ampliado
+- Combo terrestre de 3, ataque descendente, dash ofensivo, parry con ventana, contraataque tras parry y ejecución
+- Energía Celestial provisional y HUD
+- Arquitectura de transformación Neutral / Expiación / Condena
+- CombatLab `scenes/technical/combat_lab.tscn`
+- Manifiesto y especificación de animación
+- Recursos provisionales en `assets/provisional/v012/`
+- Controles documentados en `CONTROLS.md`
+- Informe `docs/consolidated-v012-report.md`
+
+### Cambiado
+
+- Versión `0.1.2` en `project.godot` y `App.GAME_VERSION`
+- Hitboxes aplican daño una vez por activación
+- Parry reutiliza la tecla de bloqueo (U / LB) con ventana configurable
+- Costa: encuentros de prueba de combate terrestre, aéreo, descendente, parry y ejecución
+
+### Conservado
+
+- Escena principal Costa, profundidad 2.5D, clima, parallax, luces, TechnicalSandbox y laboratorio gráfico
+
+### No incluido
+
+- Arte final, jefe jugable, Juicio completo, balance definitivo
+
 ## V0.1.1 — 2026-12-29
 
 Presentación 2.5D de la primera sección de la Costa. **Pendiente de confirmación del propietario.** No se declara aprobada.

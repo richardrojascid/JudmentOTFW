@@ -4,7 +4,7 @@
 
 - Nombre: Judgment of the Fallen Wings
 - Estudio provisional: Nexora Games
-- Versión documentada: V0.1.1 (pendiente de confirmación del propietario)
+- Versión documentada: V0.1.2 (pendiente de confirmación del propietario)
 - Género previsto: metroidvania / hack and slash
 - Tono: fantasía oscura
 
@@ -21,6 +21,14 @@ Juego comercial multiplataforma con identidad artística original. La referencia
 - Ambientación inicial: Costa del Apocalipsis.
 - Prioridad de jugabilidad 2D con profundidad visual 2.5D.
 - Idioma de implementación: GDScript tipado sobre Godot 4.x estable.
+
+## Alcance de V0.1.2 (implementado)
+
+- Evolución de movimiento y combate de ALIA
+- Energía Celestial provisional
+- Transformación visual de prueba Neutral / Expiación / Condena
+- CombatLab para validar habilidades
+- Se conserva la Costa 2.5D de V0.1.1
 
 ## Alcance de V0.1.1 (implementado)
 
@@ -46,7 +54,7 @@ Estas propuestas no son decisiones confirmadas:
 
 - Resolución lógica 640×360 con escalado entero y salida 1920×1080
 - Lista exacta de plataformas comerciales
-- Moveset de combate de ALIA
+- Moveset definitivo de combate de ALIA
 - Identidad jugable de IRIA y Sariel
 - Nombres y orden detallado de los nueve infiernos
 - Valores, reglas y consecuencias de Expiación y Condena

@@ -2,14 +2,14 @@
 
 JudmentOTFW con Godot y Cursor.
 
-**Versión actual:** V0.1.1  
+**Versión actual:** V0.1.2  
 **Estudio provisional:** Nexora Games  
 **Motor:** Godot 4.x estable (preparado con 4.8)  
 **Lenguaje:** GDScript tipado  
 
-Metroidvania de fantasía oscura con combate hack and slash y presentación 2.5D. V0.1.1 amplía la **Costa del Apocalipsis** con profundidad cinematográfica provisional, clima y laboratorio gráfico. El bucle de V0.1.0 sigue jugable.
+Metroidvania de fantasía oscura con combate hack and slash y presentación 2.5D. V0.1.2 evoluciona el combate y el movimiento de ALIA. La Costa, el clima, el parallax y el laboratorio gráfico de V0.1.1 se conservan.
 
-**V0.1.1 y V0.1.0 no se declaran aprobadas** hasta confirmación del propietario.
+**V0.1.2, V0.1.1 y V0.1.0 no se declaran aprobadas** hasta confirmación del propietario.
 
 ## Cómo abrir el proyecto
 
@@ -23,29 +23,25 @@ Metroidvania de fantasía oscura con combate hack and slash y presentación 2.5D
 ./tools/run_tests.sh
 ```
 
-Laboratorio gráfico: `scenes/technical/graphics_lab.tscn` (teclas 1–5).
+Laboratorio gráfico: `scenes/technical/graphics_lab.tscn` (teclas 1–5).  
+CombatLab (fuera de la experiencia comercial): `scenes/technical/combat_lab.tscn`.
 
-### Controles provisionales
+### Controles
 
-| Acción | Teclado |
-|--------|---------|
-| Mover | A / D |
-| Salto | Espacio |
-| Ataque ligero / combo | J |
-| Ataque pesado | K |
-| Dash / esquiva | L / Shift |
-| Bloqueo / contra (ventana) | U |
-| Interactuar | E |
-| Pausa | Esc |
-| FPS / diagnóstico | F3 |
+Ver [CONTROLS.md](CONTROLS.md). Resumen: A/D, Espacio, J ligero, K pesado, L/Shift dash, U bloqueo/parry, F ejecución, E interactuar, Esc pausa, F3 diagnóstico.
 
-La esquina inferior izquierda muestra `V0.1.1 | rama | commit`.
+La esquina inferior izquierda muestra `V0.1.2 | rama | commit`.
+
+### Flag de desarrollo
+
+`judgment/dev_unlock_all_abilities=true` en `project.godot` abre todas las habilidades para probar. Documentado también en `App.DEV_UNLOCK_ALL_ABILITIES`.
 
 ## Documentación
 
 - [GDD.md](GDD.md), [TDD.md](TDD.md), [ROADMAP.md](ROADMAP.md)
+- [CONTROLS.md](CONTROLS.md), [docs/alia_animation_spec.md](docs/alia_animation_spec.md)
+- [docs/consolidated-v012-report.md](docs/consolidated-v012-report.md)
 - [docs/consolidated-v011-report.md](docs/consolidated-v011-report.md)
-- [docs/consolidated-v010-report.md](docs/consolidated-v010-report.md)
 - [TEST_PLAN.md](TEST_PLAN.md), [CHANGELOG.md](CHANGELOG.md), [ASSET_LICENSES.md](ASSET_LICENSES.md)
 
-Los archivos en `assets/provisional/` y `assets/provisional/v011/` son marcadores originales, no arte final.
+Los archivos en `assets/provisional/`, `assets/provisional/v011/` y `assets/provisional/v012/` son marcadores originales, no arte final.

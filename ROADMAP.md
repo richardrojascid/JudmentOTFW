@@ -16,13 +16,17 @@ Estado: **implementada; pendiente de confirmación del propietario.**
 
 Estado: **implementada; pendiente de confirmación del propietario.**
 
+## V0.1.2 — ALIA Combat Evolution
+
+Estado: **implementada; pendiente de confirmación del propietario.**
+
 Entrega:
 
-1. Profundidad modular, clima, cámara y laboratorio gráfico.
-2. Costa ampliada con lectura visual de playa, mar, ruinas y fortaleza.
-3. Presentación de ALIA y VFX de combate provisionales y sustituibles.
+1. Movimiento y combate evolucionados de ALIA, con datos editables.
+2. Energía Celestial provisional, transformación de prueba y CombatLab.
+3. Costa conservada e integrada con encuentros de prueba.
 
-Fuera de alcance: arte final, jefe jugable, Juicio avanzado, cinemáticas.
+Fuera de alcance: arte final, jefe jugable, Juicio completo, cinemáticas.
 
 ## V0.2.x y posteriores
 
