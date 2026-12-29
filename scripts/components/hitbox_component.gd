@@ -32,4 +32,5 @@ func _on_area_entered(area: Area2D) -> void:
 		hit_hurtbox.emit(hurtbox)
 		if CombatFeedback != null:
 			CombatFeedback.request_hitstop(0.04)
+		EventBus.combat_hit_landed.emit(hurtbox.global_position, team)
 		hurtbox.receive_hit(self)

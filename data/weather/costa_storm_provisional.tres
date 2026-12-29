@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="WeatherConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/weather_config.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+preset_id = "costa_storm"
+rain = 0.85
+fog = 0.55
+ash = 0.15
+snow = 0.0
+wind = 0.45
+lightning = 0.7
+magic = 0.0
+souls = 0.8
+lighting_tint = Color(0.62, 0.56, 0.7, 1)
+transition_sec = 1.4

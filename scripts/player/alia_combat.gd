@@ -123,6 +123,7 @@ func try_counter() -> bool:
 		return false
 	_counter_window = 0.0
 	_blocking = false
+	EventBus.combat_countered.emit(_owner.global_position if _owner != null else Vector2.ZERO)
 	_begin_attack(&"counter", 0.02, 0.12, combat_config.recovery_light)
 	light_hitbox.damage = combat_config.counter_damage
 	light_hitbox.knockback_x = combat_config.knockback_heavy * _facing
@@ -132,6 +133,7 @@ func try_counter() -> bool:
 func apply_block_mitigation(amount: int) -> int:
 	if not _blocking or combat_config == null:
 		return amount
+	EventBus.combat_blocked.emit(_owner.global_position if _owner != null else Vector2.ZERO)
 	return int(ceil(float(amount) * (1.0 - combat_config.block_damage_reduction)))
 
 

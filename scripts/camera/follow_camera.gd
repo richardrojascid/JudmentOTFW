@@ -1,27 +1,30 @@
 class_name FollowCamera
 extends Camera2D
 
-## Cámara V0.0.2: seguimiento con look-ahead y soporte de zonas.
+## Cámara V0.1.1: seguimiento, anticipación, zoom moderado, límites y encuadres.
 
 @export var target_path: NodePath
 @export var follow_smoothing: float = 8.0
 @export var world_limit_left: int = 0
 @export var world_limit_top: int = 0
-@export var world_limit_right: int = 1280
+@export var world_limit_right: int = 2048
 @export var world_limit_bottom: int = 360
 @export var look_ahead_distance: float = 48.0
 @export var look_ahead_smoothing: float = 6.0
 @export var default_zoom: float = 1.0
-@export var cinematic_zoom: float = 0.92
-@export var zoom_smoothing: float = 4.0
+@export var cinematic_zoom: float = 0.94
+@export var zoom_smoothing: float = 3.2
+@export var shake_scale: float = 1.0
+@export var dynamic_zoom_enabled: bool = true
 
 var _target_zoom: float = 1.0
-
 var _target: Node2D
 var _look_ahead_offset: float = 0.0
 var _zone_look_ahead_scale: float = 1.0
 var _zone_follow_smoothing: float = -1.0
 var _default_limits: Vector4i = Vector4i.ZERO
+var _framing: StringName = &"follow"
+var _framing_timer: float = 0.0
 
 
 func _ready() -> void:
@@ -40,17 +43,24 @@ func _ready() -> void:
 	zoom = Vector2(default_zoom, default_zoom)
 	if _target != null:
 		global_position = _compute_desired_position(0.0)
+	EventBus.camera_shake_requested.connect(_on_shake_requested)
+	call_deferred("play_entrance_framing")
 
 
 func _physics_process(delta: float) -> void:
 	if _target == null:
 		_target = get_tree().get_first_node_in_group("alia_marker") as Node2D
 		return
+	_framing_timer = maxf(_framing_timer - delta, 0.0)
+	if _framing_timer <= 0.0 and _framing != &"follow":
+		_framing = &"follow"
+		_target_zoom = default_zoom
 
 	var desired_lookahead := _compute_look_ahead_target()
 	var smooth := look_ahead_smoothing if look_ahead_smoothing > 0.0 else follow_smoothing
 	_look_ahead_offset = lerpf(_look_ahead_offset, desired_lookahead, clampf(delta * smooth, 0.0, 1.0))
 	global_position = _compute_desired_position(_look_ahead_offset)
+	_update_dynamic_zoom()
 	zoom = zoom.lerp(Vector2(_target_zoom, _target_zoom), clampf(delta * zoom_smoothing, 0.0, 1.0))
 	if _zone_follow_smoothing > 0.0:
 		position_smoothing_speed = _zone_follow_smoothing
@@ -75,8 +85,24 @@ func apply_zone_tuning(lookahead_scale: float, smoothing: float, zone_zoom: floa
 		_target_zoom = default_zoom
 
 
-func set_cinematic_zoom(enabled: bool) -> void:
-	_target_zoom = cinematic_zoom if enabled else default_zoom
+func set_cinematic_zoom(enabled_zoom: bool) -> void:
+	_target_zoom = cinematic_zoom if enabled_zoom else default_zoom
+
+
+func play_entrance_framing() -> void:
+	_framing = &"entrance"
+	_framing_timer = 1.15
+	_target_zoom = 0.96
+
+
+func play_boss_framing() -> void:
+	_framing = &"boss"
+	_framing_timer = 1.4
+	_target_zoom = 0.93
+
+
+func current_framing() -> StringName:
+	return _framing
 
 
 func reset_zone_tuning() -> void:
@@ -105,10 +131,34 @@ func _compute_look_ahead_target() -> float:
 	elif _target.has_method("get_horizontal_speed"):
 		speed = absf(float(_target.call("get_horizontal_speed")))
 	var speed_factor := clampf(speed / 90.0, 0.25, 1.0)
-	return facing * look_ahead_distance * speed_factor * _zone_look_ahead_scale
+	var framing_scale := 0.35 if _framing != &"follow" else 1.0
+	return facing * look_ahead_distance * speed_factor * _zone_look_ahead_scale * framing_scale
 
 
 func _compute_desired_position(lookahead: float) -> Vector2:
 	if _target == null:
 		return global_position
-	return _target.global_position + Vector2(lookahead, 0.0)
+	var y_bias := 0.0
+	if _framing == &"boss":
+		y_bias = -8.0
+	elif _framing == &"entrance":
+		y_bias = -4.0
+	return _target.global_position + Vector2(lookahead, y_bias)
+
+
+func _update_dynamic_zoom() -> void:
+	if not dynamic_zoom_enabled or _framing != &"follow":
+		return
+	if _target == null or not (_target is CharacterBody2D):
+		return
+	var speed := absf((_target as CharacterBody2D).velocity.x)
+	# Zoom leve: no marear ni recortar el combate.
+	if speed > 80.0:
+		_target_zoom = 0.97
+	else:
+		_target_zoom = default_zoom
+
+
+func _on_shake_requested(strength: float, duration_sec: float) -> void:
+	if CombatFeedback != null:
+		CombatFeedback.request_camera_shake(strength * shake_scale, duration_sec)

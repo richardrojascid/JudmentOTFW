@@ -1,7 +1,8 @@
 class_name AliaMarker
 extends CharacterBody2D
 
-## Controlador de ALIA V0.1.0: movimiento avanzado, dash, combate v1 y respawn.
+## Controlador de ALIA V0.1.1: movimiento avanzado, dash, combate v1 y respawn.
+## La presentación visual vive en AliaPresentation, no en este controlador.
 
 enum MoveState { GROUND, AIR, DASH, HURT, DEAD }
 
@@ -42,6 +43,8 @@ func _ready() -> void:
 		marker_label.text = LocalizationService.t("alia.marker")
 	if sprite != null:
 		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		if get_node_or_null("AliaPresentation") != null:
+			sprite.visible = false
 	if hurtbox != null:
 		hurtbox.team = &"player"
 		hurtbox.invulnerable = false

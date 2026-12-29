@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=17 format=3]
 
 [ext_resource type="Script" path="res://scripts/player/alia_marker.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/provisional/sprites/alia_marker_provisional.png" id="2"]
@@ -11,6 +11,9 @@
 [ext_resource type="Resource" path="res://data/player/alia_movement_default.tres" id="9"]
 [ext_resource type="Resource" path="res://data/player/alia_combat_default.tres" id="10"]
 [ext_resource type="Script" path="res://scripts/components/hitbox_component.gd" id="11"]
+[ext_resource type="Script" path="res://scripts/presentation/alia_presentation.gd" id="12"]
+[ext_resource type="Texture2D" path="res://assets/provisional/v011/sprites/alia_idle_provisional.png" id="13"]
+[ext_resource type="Texture2D" path="res://assets/provisional/v011/particles/feather_provisional.png" id="14"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
 size = Vector2(10, 28)
@@ -37,6 +40,39 @@ movement_config = ExtResource("9")
 texture_filter = 1
 position = Vector2(0, -16)
 texture = ExtResource("2")
+
+[node name="AliaPresentation" type="Node2D" parent="."]
+script = ExtResource("12")
+owner_path = NodePath("..")
+
+[node name="BodySprite" type="Sprite2D" parent="AliaPresentation"]
+texture_filter = 1
+position = Vector2(0, -16)
+texture = ExtResource("13")
+
+[node name="WingSprite" type="Sprite2D" parent="AliaPresentation"]
+texture_filter = 1
+position = Vector2(0, -16)
+modulate = Color(1, 1, 1, 0.85)
+texture = ExtResource("13")
+
+[node name="AppearanceLayer" type="Sprite2D" parent="AliaPresentation"]
+visible = false
+texture_filter = 1
+position = Vector2(0, -16)
+
+[node name="WeaponTrail" type="Line2D" parent="AliaPresentation"]
+width = 2.0
+default_color = Color(0.95, 0.86, 0.55, 0.7)
+
+[node name="FeatherParticles" type="GPUParticles2D" parent="AliaPresentation"]
+position = Vector2(0, -18)
+emitting = false
+amount = 8
+lifetime = 0.7
+one_shot = true
+explosiveness = 0.9
+texture = ExtResource("14")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 position = Vector2(0, -14)

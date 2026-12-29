@@ -11,6 +11,8 @@ debug.fps,FPS,FPS
 costa.room01.title,Apocalypse Coast — section 01,Costa del Apocalipsis — Sección 01
 costa.room01.hint,Provisional first playable room,Primera sala jugable provisional
 costa.v010.hint,V0.1.0 — explore fight collect souls,V0.1.0 — explora combate recoge almas
+costa.v011.hint,V0.1.1 — storm coast to the fortress,V0.1.1 — costa en tormenta hacia la fortaleza
+lab.title,Graphics lab,Laboratorio gráfico
 interact.relic_hint,Press E — test relic,Pulsa E — reliquia de prueba
 relic.test.name,Test relic (provisional),Reliquia de prueba (provisional)
 relic.test.desc,Sandbox pickup without a final catalog.,Recogida de sandbox sin catálogo definitivo.

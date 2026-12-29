@@ -1,8 +1,8 @@
 extends Node
 
-## Punto de arranque de servicios. V0.1.0 registra combate y movimiento.
+## Punto de arranque de servicios. V0.1.1 registra combate, movimiento y presentación.
 
-const GAME_VERSION: String = "0.1.0"
+const GAME_VERSION: String = "0.1.1"
 const GAME_TITLE: String = "Judgment of the Fallen Wings"
 const STUDIO_NAME: String = "Nexora Games"
 

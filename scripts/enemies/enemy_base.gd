@@ -239,6 +239,7 @@ func _player_distance() -> float:
 
 
 func _on_depleted() -> void:
+	EventBus.enemy_vanished.emit(global_position)
 	_spawn_souls()
 	queue_free()
 

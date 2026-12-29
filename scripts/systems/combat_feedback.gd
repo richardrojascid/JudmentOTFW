@@ -1,9 +1,13 @@
 extends Node
 
-## Hitstop breve y sacudida de cámara configurable (V0.1.0).
+## Hitstop breve y sacudida de cámara configurable (V0.1.1).
+
+@export var shake_enabled: bool = true
+@export var shake_scale: float = 1.0
 
 var _hitstop_remaining: float = 0.0
 var _shake_remaining: float = 0.0
+var _shake_duration: float = 0.12
 var _shake_strength: float = 0.0
 var _camera_base: Vector2 = Vector2.ZERO
 
@@ -28,8 +32,11 @@ func request_hitstop(duration_sec: float) -> void:
 
 
 func request_camera_shake(strength: float, duration_sec: float = 0.12) -> void:
-	_shake_strength = maxf(_shake_strength, strength)
+	if not shake_enabled:
+		return
+	_shake_strength = maxf(_shake_strength, strength * shake_scale)
 	_shake_remaining = maxf(_shake_remaining, duration_sec)
+	_shake_duration = maxf(duration_sec, 0.04)
 	var cam := _find_camera()
 	if cam != null:
 		_camera_base = cam.offset
@@ -46,8 +53,8 @@ func _apply_camera_shake(delta: float) -> void:
 	if _shake_remaining > 0.0:
 		_shake_remaining = maxf(_shake_remaining - delta, 0.0)
 		var t := _shake_remaining
-		var amp := _shake_strength * (t / 0.12)
-		cam.offset = _camera_base + Vector2(randf_range(-amp, amp), randf_range(-amp * 0.5, amp * 0.5))
+		var amp := _shake_strength * (t / _shake_duration)
+		cam.offset = _camera_base + Vector2(randf_range(-amp, amp), randf_range(-amp * 0.45, amp * 0.45))
 	else:
 		cam.offset = _camera_base
 		_shake_strength = 0.0

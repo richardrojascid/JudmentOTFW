@@ -39,3 +39,37 @@ func is_lights_enabled() -> bool:
 
 func is_shaders_enabled() -> bool:
 	return current_profile != null and current_profile.enable_shaders
+
+
+func is_fog_enabled() -> bool:
+	return current_profile != null and current_profile.enable_fog
+
+
+func is_shadows_enabled() -> bool:
+	return current_profile != null and current_profile.enable_shadows
+
+
+func is_postprocess_enabled() -> bool:
+	return current_profile != null and current_profile.enable_postprocess
+
+
+func is_weather_enabled() -> bool:
+	return current_profile != null and current_profile.enable_weather
+
+
+func particle_scale() -> float:
+	if current_profile == null:
+		return 1.0
+	return current_profile.particle_amount_scale
+
+
+func weather_scale() -> float:
+	if current_profile == null:
+		return 1.0
+	return current_profile.weather_intensity
+
+
+func vfx_scale() -> float:
+	if current_profile == null:
+		return 1.0
+	return current_profile.vfx_scale

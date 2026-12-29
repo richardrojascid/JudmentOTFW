@@ -9,6 +9,9 @@ var _frames: int = 0
 
 func _ready() -> void:
 	set_process(true)
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--fps-profile="):
+			SettingsManager.apply_profile(arg.substr("--fps-profile=".length()))
 
 
 func _process(_delta: float) -> void:

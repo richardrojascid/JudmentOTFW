@@ -1,6 +1,6 @@
 extends Node
 
-## Enrutador de escenas. V0.0.1 solo necesita cargar el sandbox técnico.
+## Enrutador de escenas. V0.1.1 carga Costa, sandbox y laboratorio.
 
 func change_scene(scene_path: String) -> void:
 	EventBus.scene_change_requested.emit(scene_path)

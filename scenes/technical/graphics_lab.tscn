@@ -1,0 +1,69 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://scripts/technical/graphics_lab.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/presentation/depth_stage.tscn" id="2"]
+[ext_resource type="TileSet" path="res://assets/provisional/tiles/costa_tileset_provisional.tres" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/player/alia_marker.tscn" id="4"]
+[ext_resource type="Script" path="res://scripts/camera/follow_camera.gd" id="5"]
+[ext_resource type="Texture2D" path="res://assets/provisional/ui/light_cookie_provisional.png" id="6"]
+[ext_resource type="PackedScene" path="res://scenes/presentation/weather_rig.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://scenes/ui/fps_overlay.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://scenes/ui/game_hud.tscn" id="9"]
+
+[node name="GraphicsLab" type="Node2D"]
+script = ExtResource("1")
+
+[node name="World" type="Node2D" parent="."]
+
+[node name="DepthStage" parent="World" instance=ExtResource("2")]
+
+[node name="CanvasModulate" type="CanvasModulate" parent="World"]
+color = Color(0.64, 0.58, 0.72, 1)
+
+[node name="KeyLight" type="PointLight2D" parent="World"]
+position = Vector2(160, 260)
+color = Color(1, 0.8, 0.55, 1)
+energy = 1.3
+texture = ExtResource("6")
+texture_scale = 2.2
+
+[node name="FloorLayer" type="TileMapLayer" parent="World"]
+tile_set = ExtResource("3")
+
+[node name="PlatformLayer" type="TileMapLayer" parent="World"]
+tile_set = ExtResource("3")
+
+[node name="WeatherRig" parent="World" instance=ExtResource("7")]
+
+[node name="AliaMarker" parent="World" instance=ExtResource("4")]
+position = Vector2(120, 304)
+
+[node name="FollowCamera" type="Camera2D" parent="World"]
+position = Vector2(160, 280)
+script = ExtResource("5")
+target_path = NodePath("../AliaMarker")
+world_limit_right = 1280
+world_limit_bottom = 360
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="TitleLabel" type="Label" parent="UI"]
+offset_left = 160.0
+offset_top = 6.0
+offset_right = 480.0
+offset_bottom = 22.0
+theme_override_font_sizes/font_size = 10
+text = "Laboratorio gráfico V0.1.1"
+horizontal_alignment = 1
+
+[node name="StatusLabel" type="Label" parent="UI"]
+offset_left = 8.0
+offset_top = 22.0
+offset_right = 632.0
+offset_bottom = 40.0
+theme_override_font_sizes/font_size = 8
+text = "Lab"
+
+[node name="GameHud" parent="UI" instance=ExtResource("9")]
+
+[node name="FpsOverlay" parent="UI" instance=ExtResource("8")]
