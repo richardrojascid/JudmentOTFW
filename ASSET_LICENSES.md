@@ -9,7 +9,8 @@
 
 | Recurso | Origen | Licencia | Notas |
 | --- | --- | --- | --- |
-| `assets/provisional/**` | Generados para este proyecto en V0.0.1 | Original del proyecto | Marcadores técnicos, no arte final |
+| `assets/provisional/**` | Generados para este proyecto (V0.0.1–V0.0.2) | Original del proyecto | Marcadores técnicos, no arte final |
+| `assets/provisional/sprites/relic_test_provisional.png` | Generado en V0.0.2 (`tools/generate_provisional_assets.py`) | Original del proyecto | Reliquia de prueba |
 | `icon.svg` | Creado para este proyecto | Original del proyecto | Icono provisional |
 | `assets/provisional/shaders/haze_provisional.gdshader` | Creado para este proyecto | Original del proyecto | Shader de validación |
 | Tipografía por defecto de Godot | Motor | MIT / licencia del motor | No se añadieron fuentes externas |

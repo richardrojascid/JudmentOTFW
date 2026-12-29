@@ -8,3 +8,10 @@ graphics.low,Low,Bajo
 graphics.medium,Medium,Medio
 graphics.high,High,Alto
 debug.fps,FPS,FPS
+costa.room01.title,Apocalypse Coast — Room 01,Costa del Apocalipsis — Sala 01
+costa.room01.hint,Provisional first playable room (V0.0.2),Primera sala jugable provisional (V0.0.2)
+interact.relic_hint,Press E — test relic,Pulsa E — reliquia de prueba
+relic.test.name,Test relic (provisional),Reliquia de prueba (provisional)
+relic.test.desc,Sandbox pickup without a final catalog.,Recogida de sandbox sin catálogo definitivo.
+relic.collected_yes,Relic collected: test,Reliquia recogida: prueba
+relic.collected_no,Relic pending on the path,Reliquia pendiente en el recorrido

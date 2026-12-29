@@ -1,7 +1,7 @@
 class_name TechnicalSandbox
 extends Node2D
 
-## Escena de validación técnica V0.0.1.
+## Escena de validación técnica heredada de V0.0.1 (regresión QA).
 ## Pinta el TileMapLayer si hace falta y aplica el perfil gráfico de runtime.
 
 const TILE_SOURCE_ID: int = 0

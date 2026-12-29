@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Genera recursos visuales provisionales originales para V0.0.1.
+"""Genera recursos visuales provisionales originales para JudmentOTFW.
 
 Estos PNG son marcadores técnicos, no arte final. No usan assets de terceros.
 """
@@ -49,18 +49,20 @@ def make_tileset() -> None:
     # Atlas 48x16: floor, platform, accent. Original provisional tiles.
     w, h = 48, 16
     px = fill(w, h, (0, 0, 0, 0))
-    # Tile 0: floor stone
-    rect(px, w, 0, 0, 16, 16, (62, 48, 46, 255))
-    rect(px, w, 0, 0, 16, 3, (92, 74, 68, 255))
+    # Tile 0: floor stone (V0.0.2 — más contraste costero)
+    rect(px, w, 0, 0, 16, 16, (58, 44, 48, 255))
+    rect(px, w, 0, 0, 16, 3, (98, 78, 72, 255))
     for x in range(0, 16, 4):
-        rect(px, w, x, 6, x + 1, 15, (48, 36, 34, 255))
+        rect(px, w, x, 7, x + 2, 15, (42, 32, 36, 255))
+    set_px(px, w, 7, 12, (120, 92, 68, 255))
     # Tile 1: platform
-    rect(px, w, 16, 0, 32, 16, (78, 58, 52, 255))
-    rect(px, w, 16, 0, 32, 4, (140, 96, 72, 255))
-    rect(px, w, 16, 12, 32, 16, (48, 34, 32, 255))
+    rect(px, w, 16, 0, 32, 16, (72, 52, 56, 255))
+    rect(px, w, 16, 0, 32, 4, (156, 102, 74, 255))
+    rect(px, w, 16, 11, 32, 16, (44, 30, 34, 255))
     # Tile 2: accent brick
-    rect(px, w, 32, 0, 48, 16, (54, 40, 58, 255))
-    rect(px, w, 32, 7, 48, 9, (120, 72, 64, 255))
+    rect(px, w, 32, 0, 48, 16, (50, 38, 62, 255))
+    rect(px, w, 32, 6, 48, 10, (132, 78, 68, 255))
+    rect(px, w, 34, 2, 36, 14, (72, 48, 88, 255))
     write_png(OUT / "tiles" / "costa_tileset_provisional.png", w, h, px)
 
 
@@ -156,6 +158,20 @@ def make_light_texture() -> None:
     write_png(OUT / "ui" / "light_cookie_provisional.png", w, h, px)
 
 
+def make_relic() -> None:
+    w, h = 12, 12
+    px = fill(w, h, (0, 0, 0, 0))
+    for y in range(h):
+        for x in range(w):
+            dx = abs(x - 5.5)
+            dy = abs(y - 5.5)
+            if dx + dy < 5.5:
+                set_px(px, w, x, y, (180, 140, 48, 255))
+    rect(px, w, 4, 2, 8, 10, (92, 200, 220, 255))
+    set_px(px, w, 5, 3, (240, 250, 255, 255))
+    write_png(OUT / "sprites" / "relic_test_provisional.png", w, h, px)
+
+
 def make_particle() -> None:
     w = h = 4
     px = fill(w, h, (0, 0, 0, 0))
@@ -172,11 +188,12 @@ def main() -> None:
     make_background("ruins_provisional.png", ruins)
     make_background("mist_provisional.png", mist)
     make_background("foreground_provisional.png", foreground_rocks)
+    make_relic()
     make_light_texture()
     make_particle()
     readme = OUT / "README.md"
     readme.write_text(
-        "# Recursos provisionales V0.0.1\n\n"
+        "# Recursos provisionales\n\n"
         "Todos los archivos de esta carpeta son marcadores técnicos originales "
         "generados para validar resolución, parallax, iluminación y cámara.\n\n"
         "No son arte final. No copian assets de Blasphemous, The Last Night ni de ningún otro título.\n"

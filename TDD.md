@@ -23,7 +23,9 @@
 assets/provisional/     marcadores técnicos originales
 data/graphics/          perfiles gráficos
 data/localization/      CSV de localización
-scenes/technical/       escena de validación
+scenes/technical/       escena de validación (regresión)
+scenes/world/           salas jugables (V0.0.2: Costa Sala 01)
+scenes/interactables/   reliquia de prueba
 scenes/player/          marcador provisional de ALIA
 scenes/ui/              overlay de depuración
 scripts/autoload/       servicios globales
@@ -90,7 +92,7 @@ El renderer por defecto de V0.0.1 es `gl_compatibility` para cubrir máquinas si
 
 ## Guardado
 
-Formato JSON local con `version = 1`. Los campos de Juicio, almas, reliquias y habilidades existen como contenedores vacíos. No hay cifrado ni nube.
+Formato JSON local. V0.0.2 usa `version = 2` con `last_scene_path`, `player_position_x/y` y migración desde v1. Los campos de Juicio, almas, reliquias y habilidades siguen siendo contenedores parciales. No hay cifrado ni nube.
 
 ## Localización
 
@@ -98,7 +100,7 @@ CSV `data/localization/strings.csv` con columnas `en` y `es`. El servicio usa Tr
 
 ## InputMap
 
-Acciones: `move_left`, `move_right`, `jump`, `pause`, `debug_toggle`. `App` las registra si faltan.
+Acciones: `move_left`, `move_right`, `jump`, `interact`, `pause`, `debug_toggle`. `App` las registra si faltan.
 
 ## Límites de V0.0.1
 

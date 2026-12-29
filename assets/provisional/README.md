@@ -1,4 +1,4 @@
-# Recursos provisionales V0.0.1
+# Recursos provisionales
 
 Todos los archivos de esta carpeta son marcadores técnicos originales generados para validar resolución, parallax, iluminación y cámara.
 

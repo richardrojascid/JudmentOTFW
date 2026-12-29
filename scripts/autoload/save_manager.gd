@@ -47,7 +47,10 @@ func read_save(slot: int) -> SaveGameData:
 
 
 func migrate(data: SaveGameData) -> SaveGameData:
-	# Hueco para migraciones futuras. V0.0.1 solo reconoce la versión 1.
+	if data.version < 2:
+		if data.last_scene_path.is_empty():
+			data.last_scene_path = ""
+		data.version = 2
 	if data.version < CURRENT_VERSION:
 		data.version = CURRENT_VERSION
 	return data

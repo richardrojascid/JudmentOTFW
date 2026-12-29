@@ -7,3 +7,12 @@ extends Node
 var souls: int = 0
 var relics: PackedStringArray = PackedStringArray()
 var abilities: PackedStringArray = PackedStringArray()
+
+
+func _ready() -> void:
+	EventBus.relic_collected.connect(_on_relic_collected)
+
+
+func _on_relic_collected(relic_id: String) -> void:
+	if relic_id not in relics:
+		relics.append(relic_id)

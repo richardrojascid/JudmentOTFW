@@ -2,49 +2,45 @@
 
 ## Versión
 
-- Versión: V0.0.1
-- Estado: **aprobada por el propietario**
-- Aprobación: el propietario confirmó el 2026-12-29 que el proyecto funciona
+- Versión en desarrollo: **V0.0.2**
+- Estado: **implementada, pendiente de confirmación del propietario**
+- V0.0.1: aprobada por el propietario (2026-12-29)
+
+## Completado en V0.0.2
+
+- Controlador de ALIA más estable (coyote time, jump buffer, colisiones)
+- Primera sala jugable de Costa del Apocalipsis (arte provisional mejorado)
+- Cámara con look-ahead y zonas
+- Ciclo de interacción con reliquia de prueba
+- Guardado de posición de sala en slot 0
+- Pruebas de exportación condicionadas a plantillas
+- Notas de revisión de perfiles gráficos (`docs/GRAPHICS_PROFILE_REVIEW.md`)
 
 ## Completado en V0.0.1
 
-- Auditoría inicial
-- Proyecto Godot
-- Documentación
-- Reglas de Cursor
-- Escena técnica
-- Scripts de QA
-- Pruebas iniciales ejecutadas: importación, validación GDScript, 54 tests headless y arranque de TechnicalSandbox
+- Auditoría inicial, proyecto Godot, documentación, reglas, TechnicalSandbox, QA
 
-## Resultado de pruebas
+## No iniciado / fuera de alcance
 
-Las pruebas se ejecutaron de verdad en esta máquina. El detalle está en el informe de cierre. El propietario confirmó después que el proyecto funciona en su escritorio.
-
-## No iniciado
-
-- V0.0.2
-- Combate
-- Enemigos
-- Cinemáticas
+- V0.0.3
+- Combate completo, enemigos finales, cinemáticas
+- Reglas avanzadas de Juicio y catálogo definitivo de reliquias
 - Arte final
 
 ## Riesgos
 
-- El renderer Forward+ depende de hardware con Vulkan
-- El entorno de validación actual usa OpenGL por software
-- Las plantillas de exportación pueden no estar instaladas
-- 640×360 sigue siendo una propuesta aplicada, no una decisión narrativa confirmada
-- El propietario autorizó commit y push para que los cambios queden en GitHub
+- Renderer Forward+ depende de Vulkan; el arranque por defecto sigue en OpenGL Compatibility
+- Validación en VM usa llvmpipe; perfiles gráficos deben confirmarse en hardware del propietario
+- Plantillas de exportación pueden faltar en entornos sin Godot export templates
+- 640×360 sigue siendo propuesta aplicada, no decisión narrativa confirmada
 
 ## Decisiones pendientes
 
-- Confirmar resolución lógica
-- Confirmar plataformas objetivo
-- Definir moveset
-- Definir roles de IRIA y Sariel
-- Definir reglas de Juicio
-- Aprobar o corregir la propuesta de V0.0.2
+- Propietario debe confirmar que V0.0.2 funciona antes de declararla aprobada
+- Confirmar resolución lógica y plataformas objetivo
+- Definir moveset, roles de IRIA/Sariel y reglas de Juicio
+- Política de perfil `high` (Forward+ vs Compatibility en escritorio)
 
-## Proyecto Unity
+## Publicación
 
-La auditoría no encontró un proyecto Unity. Si aparece uno original, debe analizarse en solo lectura y no modificarse.
+El propietario autorizó commit y push. Los cambios de V0.0.2 se publican en `origin/develop` sin pull request salvo petición expresa.

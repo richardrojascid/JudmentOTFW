@@ -2,7 +2,7 @@ extends Node
 
 ## Punto de arranque de servicios. No contiene reglas de combate ni narrativa jugable.
 
-const GAME_VERSION: String = "0.0.1"
+const GAME_VERSION: String = "0.0.2"
 const GAME_TITLE: String = "Judgment of the Fallen Wings"
 const STUDIO_NAME: String = "Nexora Games"
 
@@ -19,6 +19,7 @@ func _ensure_input_map() -> void:
 	_bind_keys("move_right", [KEY_D, KEY_RIGHT])
 	_bind_keys("jump", [KEY_SPACE, KEY_W, KEY_UP])
 	_bind_keys("pause", [KEY_ESCAPE])
+	_bind_keys("interact", [KEY_E, KEY_ENTER])
 	_bind_keys("debug_toggle", [KEY_F3])
 
 

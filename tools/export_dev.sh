@@ -8,7 +8,7 @@ mkdir -p "${OUT_DIR}" "${EXPORT_DIR}"
 LOG="${OUT_DIR}/export_dev.log"
 TEMPLATES_DIR="${HOME}/.local/share/godot/export_templates"
 PRESET="${EXPORT_PRESET:-Linux Desktop}"
-OUTPUT="${EXPORT_DIR}/judgment_v001_dev.x86_64"
+OUTPUT="${EXPORT_DIR}/judgment_v002_dev.x86_64"
 
 if [[ ! -d "${TEMPLATES_DIR}" ]] || [[ -z "$(ls -A "${TEMPLATES_DIR}" 2>/dev/null || true)" ]]; then
   echo "Plantillas de exportación no disponibles en ${TEMPLATES_DIR}." | tee "${LOG}"
