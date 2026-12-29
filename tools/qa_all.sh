@@ -22,4 +22,4 @@ if [[ "${export_code}" -eq 2 ]]; then
 elif [[ "${export_code}" -ne 0 ]]; then
   exit "${export_code}"
 fi
-echo "QA V0.0.2 completado."
+echo "QA V0.1.0 completado."

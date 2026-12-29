@@ -2,45 +2,34 @@
 
 ## Versión
 
-- Versión en desarrollo: **V0.0.2**
+- Versión en desarrollo: **V0.1.0**
 - Estado: **implementada, pendiente de confirmación del propietario**
-- V0.0.1: aprobada por el propietario (2026-12-29)
+- V0.0.1: aprobada (2026-12-29)
+- V0.0.2: sustituida por V0.1.0 en `develop` (hitos de sala y movimiento absorbidos)
 
-## Completado en V0.0.2
+## Completado en V0.1.0
 
-- Controlador de ALIA más estable (coyote time, jump buffer, colisiones)
-- Primera sala jugable de Costa del Apocalipsis (arte provisional mejorado)
-- Cámara con look-ahead y zonas
-- Ciclo de interacción con reliquia de prueba
-- Guardado de posición de sala en slot 0
-- Pruebas de exportación condicionadas a plantillas
-- Notas de revisión de perfiles gráficos (`docs/GRAPHICS_PROFILE_REVIEW.md`)
+- Movimiento avanzado ALIA (accel/decel, doble salto, dash, aire, coyote, buffer)
+- Combate v1 (combo, pesado, aéreo, esquiva, bloqueo, contra preliminar)
+- Tres enemigos provisionales con IA y telegraphs
+- Salud, almas, reliquias, respawn, guardado v3
+- Costa del Apocalipsis ampliada (exploración, combate, entrada bloqueada, zona jefe futuro)
+- HUD, pausa, overlay de rendimiento (F3)
+- Herramientas `tools/*.sh` y `tools/*.ps1`
+- Especificación de arte externo (español)
 
-## Completado en V0.0.1
+## Pendiente
 
-- Auditoría inicial, proyecto Godot, documentación, reglas, TechnicalSandbox, QA
-
-## No iniciado / fuera de alcance
-
-- V0.0.3
-- Combate completo, enemigos finales, cinemáticas
-- Reglas avanzadas de Juicio y catálogo definitivo de reliquias
-- Arte final
+- Confirmación del propietario de que V0.1.0 funciona en su PC
+- Documento Maestro de Preproducción V0.1 (no localizado en repositorio ni stores)
+- Arte final, animaciones de combate, jefe jugable, Juicio avanzado
+- Plantillas de exportación en todos los entornos
 
 ## Riesgos
 
-- Renderer Forward+ depende de Vulkan; el arranque por defecto sigue en OpenGL Compatibility
-- Validación en VM usa llvmpipe; perfiles gráficos deben confirmarse en hardware del propietario
-- Plantillas de exportación pueden faltar en entornos sin Godot export templates
-- 640×360 sigue siendo propuesta aplicada, no decisión narrativa confirmada
-
-## Decisiones pendientes
-
-- Propietario debe confirmar que V0.0.2 funciona antes de declararla aprobada
-- Confirmar resolución lógica y plataformas objetivo
-- Definir moveset, roles de IRIA/Sariel y reglas de Juicio
-- Política de perfil `high` (Forward+ vs Compatibility en escritorio)
+- Perfiles gráficos validados en VM llvmpipe; hardware real puede diferir
+- Forward+ en perfil `high` requiere reinicio y Vulkan en el equipo del propietario
 
 ## Publicación
 
-El propietario autorizó commit y push. Los cambios de V0.0.2 se publican en `origin/develop` sin pull request salvo petición expresa.
+Push directo a `origin/develop` autorizado por el propietario (sin merge a `main` en esta entrega).

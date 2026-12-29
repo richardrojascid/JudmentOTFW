@@ -2,24 +2,25 @@
 
 ## V0.0.1 — base técnica
 
-Estado: confirmada por el propietario el 2026-12-29.
+Estado: confirmada por el propietario (2026-12-29).
 
-## V0.0.2 — primera sala y soporte jugable
+## V0.0.2 — primera sala (histórico)
 
-Estado: **implementada; pendiente de confirmación del propietario.** No declarar aprobada hasta validación en escritorio.
+Absorbida en V0.1.0.
 
-Entrega acordada:
+## V0.1.0 — Costa jugable con combate v1
 
-1. Controlador de ALIA más estable: coyote time, jump buffer y colisiones revisadas.
-2. Primera sala jugable de Costa del Apocalipsis con arte provisional mejorado, aún no final.
-3. Cámara con look-ahead y zonas.
-4. Primer ciclo de interacción con una reliquia de prueba, sin catálogo definitivo.
-5. Guardado de posición de sandbox/sala.
-6. Pruebas de exportación cuando existan plantillas.
-7. Revisión de perfiles gráficos en hardware real (notas en `docs/GRAPHICS_PROFILE_REVIEW.md`).
+Estado: **implementada; pendiente de confirmación del propietario.**
 
-Fuera de alcance: combate completo, enemigos finales, cinemáticas, Juicio avanzado, arte final.
+Entrega:
 
-## V0.0.3 y posteriores
+1. Movimiento avanzado ALIA y combate v1 integrado.
+2. Tres enemigos provisionales y economía de almas.
+3. Sección Costa ampliada, HUD, guardado v3.
+4. Herramientas de QA y especificación de arte externo.
 
-Sin planificar hasta decisión del propietario tras validar V0.0.2 y definir combate, Juicio, mapa y personajes.
+Fuera de alcance: arte final, jefe jugable, Juicio avanzado, cinemáticas.
+
+## V0.2.x y posteriores
+
+Sin planificar hasta validar V0.1.0 en el PC del propietario y definir mapa, Juicio y catálogo de reliquias.

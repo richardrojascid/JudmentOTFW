@@ -2,54 +2,54 @@
 
 JudmentOTFW con Godot y Cursor.
 
-**Versión actual:** V0.0.2  
+**Versión actual:** V0.1.0  
 **Estudio provisional:** Nexora Games  
-**Motor:** Godot 4.x estable  
+**Motor:** Godot 4.x estable (preparado con 4.8)  
 **Lenguaje:** GDScript tipado  
 
-Este repositorio contiene la base técnica de *Judgment of the Fallen Wings*, un metroidvania de fantasía oscura con combate hack and slash y presentación 2.5D. La V0.0.2 añade la primera sala jugable provisional de Costa del Apocalipsis, un controlador de ALIA más estable, cámara con look-ahead y zonas, reliquia de prueba con interacción y guardado de posición. Sigue sin incluir combate completo, enemigos finales, cinemáticas ni sistemas avanzados de Juicio.
+Metroidvania de fantasía oscura con combate hack and slash y presentación 2.5D. V0.1.0 integra la **Costa del Apocalipsis (sección 01)** con movimiento avanzado de ALIA, combate v1, enemigos provisionales, almas, reliquias, HUD y guardado versión 3.
 
 ## Estado
 
-La V0.0.1 fue confirmada por el propietario el 2026-12-29. V0.0.2 está **implementada y pendiente de confirmación del propietario**; no se declara aprobada hasta que el propietario confirme que funciona.
+V0.0.1 confirmada por el propietario (2026-12-29). **V0.1.0 está implementada y pendiente de confirmación del propietario.**
 
 ## Cómo abrir el proyecto
 
-1. Instalar Godot 4.x estable (esta base se preparó con Godot 4.8.stable).
-2. Abrir el Project Manager de Godot.
-3. Importar `project.godot` o la carpeta del repositorio.
-4. Ejecutar el proyecto. La escena principal es `scenes/world/costa_apocalipsis_sala01.tscn`.
-
-Desde terminal:
+1. Instalar Godot 4.8+ o 4.x estable.
+2. Importar `project.godot`.
+3. Ejecutar. Escena principal: `scenes/world/costa_apocalipsis_sala01.tscn`.
 
 ```bash
-godot --path . --editor
-godot --path .   # escena principal: Costa del Apocalipsis — Sala 01
-godot --path . --scene res://scenes/technical/technical_sandbox.tscn
+./tools/run_editor.sh   # editor
+./tools/run_game.sh     # jugar
+./tools/run_tests.sh    # QA
 ```
 
-Controles provisionales:
+Windows: `tools\run_game.ps1`, `tools\run_editor.ps1`, `tools\run_tests.ps1` (Git Bash/WSL para tests completos).
 
-- A / Flecha izquierda: mover a la izquierda
-- D / Flecha derecha: mover a la derecha
-- Espacio / W / Flecha arriba: salto (coyote time y jump buffer en V0.0.2)
-- E / Enter: interactuar (reliquia de prueba)
-- F3: mostrar u ocultar el indicador de FPS
+### Controles provisionales
 
-El juego guarda la posición en el slot 0 de forma periódica y al salir.
+| Acción | Teclado |
+|--------|---------|
+| Mover | A / D |
+| Salto | Espacio |
+| Ataque ligero / combo | J |
+| Ataque pesado | K |
+| Dash / esquiva | L / Shift |
+| Bloqueo / contra (ventana) | U |
+| Interactuar | E |
+| Pausa | Esc |
+| FPS / diagnóstico | F3 |
+
+Mando: A salto, X ligero, Y pesado, B dash, LB bloqueo, stick izquierdo mover.
 
 ## Documentación
 
 - [GDD.md](GDD.md) — diseño
-- [TDD.md](TDD.md) — arquitectura técnica
-- [ART_BIBLE.md](ART_BIBLE.md) — dirección visual
-- [STORY_BIBLE.md](STORY_BIBLE.md) — narrativa confirmada
-- [ROADMAP.md](ROADMAP.md) — versiones
-- [docs/GRAPHICS_PROFILE_REVIEW.md](docs/GRAPHICS_PROFILE_REVIEW.md) — notas de perfiles gráficos
-- [ASSET_LICENSES.md](ASSET_LICENSES.md) — licencias
-- [CHANGELOG.md](CHANGELOG.md) — historial
-- [TEST_PLAN.md](TEST_PLAN.md) — plan de pruebas
-- [PROJECT_STATUS.md](PROJECT_STATUS.md) — estado y pendientes
+- [TDD.md](TDD.md) — arquitectura
+- [docs/consolidated-v010-report.md](docs/consolidated-v010-report.md) — informe V0.1.0
+- [assets/art_pipeline/ESPECIFICACION_ARTE_ES.md](assets/art_pipeline/ESPECIFICACION_ARTE_ES.md) — pipeline arte externo
+- [ROADMAP.md](ROADMAP.md), [PROJECT_STATUS.md](PROJECT_STATUS.md), [TEST_PLAN.md](TEST_PLAN.md), [CHANGELOG.md](CHANGELOG.md)
 
 ## QA
 
@@ -57,8 +57,8 @@ El juego guarda la posición en el slot 0 de forma periódica y al salir.
 ./tools/qa_all.sh
 ```
 
-Los recursos de `assets/provisional/` son marcadores técnicos originales, no arte final.
+Los archivos en `assets/provisional/` son marcadores técnicos originales, no arte final.
 
 ## Publicación
 
-El propietario autorizó commit y push para que los cambios queden disponibles en GitHub.
+El propietario autorizó commit y push a `origin/develop` para probar de inmediato.

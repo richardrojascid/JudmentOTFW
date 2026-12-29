@@ -1,40 +1,39 @@
-# Plan de pruebas — V0.0.2
+# Plan de pruebas — V0.1.0
 
 ## Objetivo
 
-Comprobar que el proyecto abre, que la sala Costa del Apocalipsis — Sala 01 corre, que TechnicalSandbox sigue siendo válido para regresión y que no hay errores de sintaxis ni referencias rotas.
+Validar build integrada: Costa explorables, ALIA controlable, combate, daño, almas, reliquias, muerte/respawn, HUD, parallax, FPS y ausencia de errores bloqueantes en QA automatizado.
 
 ## Entorno
 
-- Godot 4.x estable (preparado con 4.8.stable)
-- Terminal
-- Git
+- Godot 4.8.stable (o 4.x estable)
+- Linux: `./tools/qa_all.sh` o Windows con Godot + Git Bash para tests
 
-## Pruebas
+## Pruebas automatizadas
 
-1. Importación de recursos: `./tools/detect_import_errors.sh`
-2. Validación GDScript: `./tools/validate_gdscript.sh`
-3. Tests headless: `./tools/run_headless_tests.sh`
-4. Escena jugable principal: `SANDBOX_HEADLESS=1 ./tools/run_playable_scene.sh`
-5. TechnicalSandbox (regresión): `SANDBOX_HEADLESS=1 ./tools/run_technical_sandbox.sh`
-6. QA completo: `./tools/qa_all.sh`
-7. Apertura del editor: `godot --path . --editor`
-8. Ejecución visible de la sala principal y captura si hay display (`tools/capture_playable_screenshot.gd`)
-9. Exportación de desarrollo solo si hay plantillas: `./tools/export_dev.sh` (código de salida 2 = omitida)
+1. `./tools/detect_import_errors.sh`
+2. `./tools/validate_gdscript.sh`
+3. `./tools/run_headless_tests.sh`
+4. `SANDBOX_HEADLESS=1 ./tools/run_playable_scene.sh`
+5. `SANDBOX_HEADLESS=1 ./tools/run_technical_sandbox.sh`
+6. `./tools/qa_all.sh`
+7. FPS (con display): `godot --path . --scene res://tools/measure_fps_runner.tscn`
+8. Captura: `godot --path . --scene res://tools/capture_screenshot_runner.tscn --screenshot-output=ruta.png`
+9. `./tools/export_dev.sh` (código 2 = omitida sin plantillas)
 
-## Criterios de aceptación V0.0.2
+## Criterios de aceptación V0.1.0
 
-- La escena principal carga y genera tiles, ALIA, cámara y reliquia de prueba
-- Coyote time y jump buffer no rompen el movimiento en headless
-- El guardado versión 2 persiste posición y reliquias en slot de prueba
-- TechnicalSandbox sigue ejecutándose sin errores fatales
-- Documentación y CHANGELOG reflejan el alcance real
-- No se inventan resultados de pruebas
+- Proyecto abre; escena principal Costa carga
+- ALIA: mover, saltar, dash, atacar (sin crash)
+- Enemigos presentes; daño bidireccional
+- Almas y reliquia de prueba; muerte y respawn
+- HUD y F3 visibles en ejecución con display
+- Tests headless: `RESULT=OK`
 
-## Qué no se prueba en V0.0.2
+## Qué no se prueba automáticamente
 
-Combate, enemigos, cinemáticas, progresión narrativa, audio final, exportación comercial obligatoria.
+Balance fino de combate, mando en hardware real, Forward+ en Vulkan, exportación sin plantillas.
 
 ## Registro
 
-Los resultados reales se anotan en `docs/v002-closing-report.md` del Agent Store del proyecto.
+`docs/consolidated-v010-report.md` y Agent Store `docs/consolidated-v010-report.md`.

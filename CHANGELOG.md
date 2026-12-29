@@ -1,33 +1,35 @@
 # Changelog
 
-## V0.0.2 — 2026-12-29
+## V0.1.0 — 2026-12-29
 
-Primera sala jugable provisional y sistemas de soporte acordados en la propuesta aprobada. **Pendiente de confirmación del propietario.**
+Build jugable integrada de Costa del Apocalipsis con combate y progresión básica. **Pendiente de confirmación del propietario.**
 
 ### Añadido
 
-- Controlador provisional de ALIA con coyote time, jump buffer y colisiones revisadas
-- Escena `CostaApocalipsisSala01` como escena principal jugable
-- Cámara con look-ahead y zonas (`CameraZone`)
-- Reliquia de prueba con interacción (tecla E) y persistencia en guardado
-- Guardado de posición y escena en slot 0 (`SaveGameData` versión 2)
-- Arte provisional mejorado en tileset y sprite de reliquia
-- `docs/GRAPHICS_PROFILE_REVIEW.md` con notas para hardware real
-- Script `tools/run_playable_scene.sh` y captura de pantalla opcional
+- Movimiento avanzado de ALIA (`PlayerMovementConfig`, dash, doble salto, salto variable)
+- Combate v1 (`AliaCombat`, `CombatConfig`, `CombatFeedback` autoload)
+- Enemigos provisionales: soldado condenado, criatura alada, guardián corrupto
+- Recogida de almas, HUD (vida, almas, reliquias), menú de pausa
+- Guardado versión 3 (vida, respawn, almas)
+- Sección Costa ampliada (~96 tiles), respawn, entrada bloqueada, marcador de jefe futuro
+- Diagnóstico F3 ampliado (renderer, ms, enemigos, partículas)
+- Scripts de automatización `.sh` / `.ps1`, `assets/art_pipeline/ESPECIFICACION_ARTE_ES.md`
+- `docs/consolidated-v010-report.md`
 
-### Mantenido
+### Cambiado
 
-- TechnicalSandbox para regresión QA
-- Perfiles gráficos, localización CSV, autoloads y arquitectura V0.0.1
+- Versión de aplicación y escena principal siguen en Costa Sala 01
+- `SaveGameData.CURRENT_VERSION` = 3
 
 ### No incluido
 
-- Combate completo, enemigos finales, cinemáticas, reglas avanzadas de Juicio, catálogo definitivo de reliquias, arte final
+- Arte final, cinemáticas, catálogo definitivo de reliquias, reglas avanzadas de Juicio
+- Documento Maestro de Preproducción V0.1 (no encontrado)
+
+## V0.0.2 — 2026-12-29
+
+Primera sala jugable provisional (absorbida en V0.1.0).
 
 ## V0.0.1 — 2026-12-29
 
-Base técnica inicial. El propietario confirmó el 2026-12-29 que el proyecto funciona.
-
-### Publicación
-
-- El propietario autorizó commit y push. V0.0.1 quedó en `origin/develop`.
+Base técnica inicial confirmada por el propietario.

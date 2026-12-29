@@ -4,7 +4,7 @@
 
 - Nombre: Judgment of the Fallen Wings
 - Estudio provisional: Nexora Games
-- Versión documentada: V0.0.2 (pendiente de confirmación del propietario)
+- Versión documentada: V0.1.0 (pendiente de confirmación del propietario)
 - Género previsto: metroidvania / hack and slash
 - Tono: fantasía oscura
 
@@ -22,13 +22,12 @@ Juego comercial multiplataforma con identidad artística original. La referencia
 - Prioridad de jugabilidad 2D con profundidad visual 2.5D.
 - Idioma de implementación: GDScript tipado sobre Godot 4.x estable.
 
-## Alcance de V0.0.2 (implementado)
+## Alcance de V0.1.0 (implementado)
 
-V0.0.2 añade sobre la base V0.0.1:
-
-- Primera sala jugable provisional de Costa del Apocalipsis
-- Controlador de ALIA más estable y reliquia de prueba interactuable
-- Guardado de posición de sala
+- Costa del Apocalipsis sección 01 ampliada (exploración, combate, bloqueos)
+- Movimiento avanzado y combate v1 de ALIA
+- Enemigos provisionales, almas, reliquia de prueba, HUD
+- Guardado versión 3 (vida, respawn, almas)
 
 ## Alcance de V0.0.1 (confirmado)
 

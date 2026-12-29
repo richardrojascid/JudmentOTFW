@@ -158,6 +158,32 @@ def make_light_texture() -> None:
     write_png(OUT / "ui" / "light_cookie_provisional.png", w, h, px)
 
 
+def make_enemy_sprite(name: str, body: tuple[int, int, int], accent: tuple[int, int, int]) -> None:
+    w, h = 20, 28
+    px = fill(w, h, (0, 0, 0, 0))
+    rect(px, w, 4, 4, 16, 22, (*body, 255))
+    rect(px, w, 6, 2, 14, 8, (*accent, 255))
+    rect(px, w, 5, 20, 9, 27, (28, 22, 26, 255))
+    rect(px, w, 11, 20, 15, 27, (28, 22, 26, 255))
+    write_png(OUT / "sprites" / name, w, h, px)
+
+
+def make_enemies() -> None:
+    make_enemy_sprite("enemy_soldier_provisional.png", (72, 38, 42), (140, 90, 60))
+    make_enemy_sprite("enemy_winged_provisional.png", (48, 52, 88), (180, 120, 200))
+    make_enemy_sprite("enemy_guardian_provisional.png", (38, 28, 48), (180, 40, 48))
+
+
+def make_soul_orb() -> None:
+    w, h = 8, 8
+    px = fill(w, h, (0, 0, 0, 0))
+    for y in range(h):
+        for x in range(w):
+            if (x - 3.5) ** 2 + (y - 3.5) ** 2 < 9:
+                set_px(px, w, x, y, (120, 200, 240, 220))
+    write_png(OUT / "sprites" / "soul_orb_provisional.png", w, h, px)
+
+
 def make_relic() -> None:
     w, h = 12, 12
     px = fill(w, h, (0, 0, 0, 0))
@@ -189,6 +215,8 @@ def main() -> None:
     make_background("mist_provisional.png", mist)
     make_background("foreground_provisional.png", foreground_rocks)
     make_relic()
+    make_enemies()
+    make_soul_orb()
     make_light_texture()
     make_particle()
     readme = OUT / "README.md"

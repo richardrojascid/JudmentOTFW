@@ -24,7 +24,10 @@ assets/provisional/     marcadores técnicos originales
 data/graphics/          perfiles gráficos
 data/localization/      CSV de localización
 scenes/technical/       escena de validación (regresión)
-scenes/world/           salas jugables (V0.0.2: Costa Sala 01)
+scenes/world/           salas jugables (V0.1.0: Costa sección 01)
+scenes/enemies/         enemigos provisionales
+scenes/ui/              HUD y overlays
+data/player/            recursos de movimiento y combate
 scenes/interactables/   reliquia de prueba
 scenes/player/          marcador provisional de ALIA
 scenes/ui/              overlay de depuración
@@ -53,7 +56,9 @@ tools/                  scripts de QA
 
 - `State` / `StateMachine`
 - `HitboxComponent` / `HurtboxComponent`
-- `HealthComponent` (desactivado en el marcador)
+- `HealthComponent` / `Damageable`
+- `AliaCombat` / `CombatFeedback` (autoload)
+- `EnemyBase`
 - `FollowCamera`
 - `FpsOverlay`
 - `JuicioSystem` stub
@@ -92,7 +97,7 @@ El renderer por defecto de V0.0.1 es `gl_compatibility` para cubrir máquinas si
 
 ## Guardado
 
-Formato JSON local. V0.0.2 usa `version = 2` con `last_scene_path`, `player_position_x/y` y migración desde v1. Los campos de Juicio, almas, reliquias y habilidades siguen siendo contenedores parciales. No hay cifrado ni nube.
+Formato JSON local. V0.1.0 usa `version = 3` con vida, respawn, almas y posición. Migración desde v1/v2. Sin cifrado ni nube.
 
 ## Localización
 
@@ -100,7 +105,7 @@ CSV `data/localization/strings.csv` con columnas `en` y `es`. El servicio usa Tr
 
 ## InputMap
 
-Acciones: `move_left`, `move_right`, `jump`, `interact`, `pause`, `debug_toggle`. `App` las registra si faltan.
+Acciones: movimiento, `jump`, `interact`, `pause`, `debug_toggle`, `attack_light`, `attack_heavy`, `dash`, `block`. `App` registra teclado y mando básico si faltan.
 
 ## Límites de V0.0.1
 
