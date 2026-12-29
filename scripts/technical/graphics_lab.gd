@@ -100,7 +100,7 @@ func _refresh_status() -> void:
 	var weather_name := weather.mode_name() if weather != null else "?"
 	var appear := presentation.appearance_name() if presentation != null else "?"
 	var visual := presentation.visual_state() if presentation != null else "?"
-	status_label.text = "Lab 1=clima(%s) 2=apariencia(%s/%s) 3=VFX 4=perfil(%s) 5=shaders F6=Costa" % [
+	status_label.text = "Lab  1 clima:%s  2 aspecto:%s/%s  3 VFX  4 perfil:%s  5 shaders  F6 Costa" % [
 		weather_name, appear, visual, SettingsManager.current_profile_id
 	]
 
