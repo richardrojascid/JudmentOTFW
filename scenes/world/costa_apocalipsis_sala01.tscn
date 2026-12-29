@@ -198,7 +198,7 @@ offset_right = 560.0
 offset_bottom = 34.0
 theme_override_colors/font_color = Color(0.75, 0.7, 0.62, 1)
 theme_override_font_sizes/font_size = 8
-text = "Sala 01 — provisional V0.1.1"
+text = "Sala 01 — provisional V0.1.2"
 horizontal_alignment = 1
 
 [node name="RelicStatusLabel" type="Label" parent="UI"]

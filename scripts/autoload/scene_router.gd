@@ -1,6 +1,6 @@
 extends Node
 
-## Enrutador de escenas. V0.1.1 carga Costa, sandbox y laboratorio.
+## Enrutador de escenas. V0.1.2 carga Costa, sandbox, laboratorio gráfico y CombatLab.
 
 func change_scene(scene_path: String) -> void:
 	EventBus.scene_change_requested.emit(scene_path)

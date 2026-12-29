@@ -1,7 +1,7 @@
 class_name CostaApocalipsisSala01
 extends Node2D
 
-## Costa del Apocalipsis — sección 01 V0.1.1. Gameplay de V0.1.0 conservado; presentación 2.5D añadida.
+## Costa del Apocalipsis — sección 01 V0.1.2. Conserva profundidad 2.5D y añade encuentros de combate.
 
 const TILE_SOURCE_ID: int = 0
 const FLOOR_ATLAS: Vector2i = Vector2i(0, 0)
@@ -98,6 +98,7 @@ func _spawn_world_props() -> void:
 	_spawn_enemy(EnemyBase.Archetype.WINGED_CREATURE, Vector2(540, 180), "res://assets/provisional/sprites/enemy_winged_provisional.png")
 	_spawn_enemy(EnemyBase.Archetype.CORRUPT_GUARDIAN, Vector2(760, 304), "res://assets/provisional/sprites/enemy_guardian_provisional.png")
 	_spawn_enemy(EnemyBase.Archetype.CONDEMNED_SOLDIER, Vector2(1680, 304), "res://assets/provisional/sprites/enemy_soldier_provisional.png")
+	_spawn_combat_encounters()
 	_instance_scene("res://scenes/interactables/respawn_point.tscn", Vector2(96, 312))
 	_instance_blocked_entrance(Vector2(ROOM_WIDTH_TILES * 16 - 32, 280))
 	_instance_boss_zone(Vector2(ROOM_WIDTH_TILES * 16 - 160, 260))
@@ -120,6 +121,28 @@ func _spawn_suspended_souls() -> void:
 		soul.set_meta("base_y", pos.y)
 		world_root.add_child(soul)
 		soul.add_to_group("suspended_souls")
+
+
+func _spawn_combat_encounters() -> void:
+	## Encuentros de prueba V0.1.2: terrestre, aéreo, descendente, parry, dash y planeo.
+	_spawn_enemy(EnemyBase.Archetype.TRAINING_DUMMY, Vector2(200, 304), "res://assets/provisional/v012/sprites/training_dummy_provisional.png")
+	_spawn_enemy(EnemyBase.Archetype.CONDEMNED_SOLDIER, Vector2(980, 304), "res://assets/provisional/sprites/enemy_soldier_provisional.png")
+	_spawn_enemy(EnemyBase.Archetype.WINGED_CREATURE, Vector2(1120, 150), "res://assets/provisional/sprites/enemy_winged_provisional.png")
+	_spawn_enemy(EnemyBase.Archetype.CORRUPT_GUARDIAN, Vector2(1380, 304), "res://assets/provisional/sprites/enemy_guardian_provisional.png")
+	_spawn_encounter_label(Vector2(200, 250), "costa.encounter.ground")
+	_spawn_encounter_label(Vector2(540, 140), "costa.encounter.air")
+	_spawn_encounter_label(Vector2(1120, 120), "costa.encounter.down")
+	_spawn_encounter_label(Vector2(980, 250), "costa.encounter.parry")
+	_spawn_encounter_label(Vector2(1380, 250), "costa.encounter.execute")
+
+
+func _spawn_encounter_label(pos: Vector2, key: String) -> void:
+	var label := Label.new()
+	label.position = pos
+	label.add_theme_font_size_override("font_size", 7)
+	label.add_theme_color_override("font_color", Color(0.9, 0.82, 0.62, 0.9))
+	label.text = LocalizationService.t(key)
+	world_root.add_child(label)
 
 
 func _spawn_enemy(arch: EnemyBase.Archetype, pos: Vector2, texture_path: String) -> void:
@@ -205,7 +228,7 @@ func _localize_ui() -> void:
 	if title != null:
 		title.text = LocalizationService.t("costa.room01.title")
 	if hint != null:
-		hint.text = LocalizationService.t("costa.v011.hint")
+		hint.text = LocalizationService.t("costa.v012.hint")
 
 
 func _process(delta: float) -> void:
