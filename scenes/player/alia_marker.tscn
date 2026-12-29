@@ -1,4 +1,4 @@
-[gd_scene load_steps=17 format=3]
+[gd_scene load_steps=20 format=3]
 
 [ext_resource type="Script" path="res://scripts/player/alia_marker.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/provisional/sprites/alia_marker_provisional.png" id="2"]
@@ -12,8 +12,11 @@
 [ext_resource type="Resource" path="res://data/player/alia_combat_default.tres" id="10"]
 [ext_resource type="Script" path="res://scripts/components/hitbox_component.gd" id="11"]
 [ext_resource type="Script" path="res://scripts/presentation/alia_presentation.gd" id="12"]
-[ext_resource type="Texture2D" path="res://assets/provisional/v011/sprites/alia_idle_provisional.png" id="13"]
+[ext_resource type="Texture2D" path="res://assets/provisional/v012/sprites/alia_idle_provisional.png" id="13"]
 [ext_resource type="Texture2D" path="res://assets/provisional/v011/particles/feather_provisional.png" id="14"]
+[ext_resource type="Script" path="res://scripts/player/celestial_energy.gd" id="15"]
+[ext_resource type="Script" path="res://scripts/player/alia_transformation.gd" id="16"]
+[ext_resource type="Resource" path="res://data/player/alia_energy_default.tres" id="17"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
 size = Vector2(10, 28)
@@ -29,6 +32,15 @@ size = Vector2(24, 18)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_air"]
 size = Vector2(20, 16)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_down"]
+size = Vector2(16, 18)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_dash"]
+size = Vector2(16, 12)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_execute"]
+size = Vector2(22, 20)
 
 [node name="AliaMarker" type="CharacterBody2D"]
 collision_layer = 2
@@ -74,6 +86,15 @@ one_shot = true
 explosiveness = 0.9
 texture = ExtResource("14")
 
+[node name="HairAnchor" type="Node2D" parent="AliaPresentation"]
+position = Vector2(0, -28)
+
+[node name="ClothAnchor" type="Node2D" parent="AliaPresentation"]
+position = Vector2(0, -12)
+
+[node name="WingAnchor" type="Node2D" parent="AliaPresentation"]
+position = Vector2(0, -18)
+
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 position = Vector2(0, -14)
 shape = SubResource("RectangleShape2D_body")
@@ -114,7 +135,14 @@ script = ExtResource("7")
 hurtbox_path = NodePath("../HurtboxComponent")
 health_path = NodePath("../HealthComponent")
 
-[node name="AliaCombat" type="Node" parent="."]
+[node name="CelestialEnergy" type="Node" parent="."]
+script = ExtResource("15")
+energy_config = ExtResource("17")
+
+[node name="AliaTransformation" type="Node" parent="."]
+script = ExtResource("16")
+
+[node name="AliaCombat" type="Node2D" parent="."]
 script = ExtResource("8")
 combat_config = ExtResource("10")
 owner_body_path = NodePath("..")
@@ -153,3 +181,36 @@ team = &"player"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="AliaCombat/AttackHitboxes/AirHitbox"]
 shape = SubResource("RectangleShape2D_air")
+
+[node name="DownHitbox" type="Area2D" parent="AliaCombat/AttackHitboxes"]
+position = Vector2(0, -4)
+collision_layer = 16
+collision_mask = 8
+script = ExtResource("11")
+damage = 16
+team = &"player"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="AliaCombat/AttackHitboxes/DownHitbox"]
+shape = SubResource("RectangleShape2D_down")
+
+[node name="DashHitbox" type="Area2D" parent="AliaCombat/AttackHitboxes"]
+position = Vector2(12, -14)
+collision_layer = 16
+collision_mask = 8
+script = ExtResource("11")
+damage = 10
+team = &"player"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="AliaCombat/AttackHitboxes/DashHitbox"]
+shape = SubResource("RectangleShape2D_dash")
+
+[node name="ExecuteHitbox" type="Area2D" parent="AliaCombat/AttackHitboxes"]
+position = Vector2(14, -14)
+collision_layer = 16
+collision_mask = 8
+script = ExtResource("11")
+damage = 40
+team = &"player"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="AliaCombat/AttackHitboxes/ExecuteHitbox"]
+shape = SubResource("RectangleShape2D_execute")

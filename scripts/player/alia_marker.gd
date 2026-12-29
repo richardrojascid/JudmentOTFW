@@ -1,10 +1,10 @@
 class_name AliaMarker
 extends CharacterBody2D
 
-## Controlador de ALIA V0.1.1: movimiento avanzado, dash, combate v1 y respawn.
+## Controlador de ALIA V0.1.2: movimiento, planeo, dash aéreo, combate evolucionado y respawn.
 ## La presentación visual vive en AliaPresentation, no en este controlador.
 
-enum MoveState { GROUND, AIR, DASH, HURT, DEAD }
+enum MoveState { GROUND, AIR, DASH, GLIDE, LAND, HURT, DEAD }
 
 @export var movement_config: PlayerMovementConfig
 @export var respawn_position: Vector2 = Vector2(80, 304)
@@ -15,18 +15,29 @@ enum MoveState { GROUND, AIR, DASH, HURT, DEAD }
 @onready var health: HealthComponent = $HealthComponent
 @onready var damageable: Damageable = $Damageable
 @onready var combat: AliaCombat = $AliaCombat
+@onready var energy: CelestialEnergy = $CelestialEnergy
+@onready var transformation: AliaTransformation = $AliaTransformation
 
 var _coyote_timer: float = 0.0
 var _jump_buffer_timer: float = 0.0
 var _air_jumps_left: int = 0
+var _air_dashes_left: int = 0
 var _facing: float = 1.0
 var _move_state: MoveState = MoveState.GROUND
 var _dash_timer: float = 0.0
 var _dash_cooldown_timer: float = 0.0
 var _hurt_timer: float = 0.0
+var _hurt_iframes: float = 0.0
 var _jump_held: bool = false
+var _jump_cut_applied: bool = false
+var _used_double_jump: bool = false
+var _glide_timer: float = 0.0
+var _land_timer: float = 0.0
+var _idle_timer: float = 0.0
 var _knockback_velocity: Vector2 = Vector2.ZERO
 var _respawn_pos: Vector2
+var _last_fall_speed: float = 0.0
+var _dash_is_air: bool = false
 
 
 func _ready() -> void:
@@ -39,6 +50,7 @@ func _ready() -> void:
 	if movement_config != null:
 		floor_snap_length = movement_config.floor_snap_pixels
 		_air_jumps_left = movement_config.max_air_jumps
+		_air_dashes_left = movement_config.air_dashes_per_airtime
 	if marker_label != null:
 		marker_label.text = LocalizationService.t("alia.marker")
 	if sprite != null:
@@ -64,6 +76,11 @@ func _physics_process(delta: float) -> void:
 	if CombatFeedback != null and CombatFeedback.is_hitstop_active():
 		return
 	_dash_cooldown_timer = maxf(_dash_cooldown_timer - delta, 0.0)
+	_land_timer = maxf(_land_timer - delta, 0.0)
+	_hurt_iframes = maxf(_hurt_iframes - delta, 0.0)
+	if _hurt_iframes <= 0.0 and hurtbox != null and _move_state != MoveState.DASH:
+		if combat == null or not combat.is_dodging():
+			hurtbox.set_invulnerable(false)
 	if _hurt_timer > 0.0:
 		_hurt_timer = maxf(_hurt_timer - delta, 0.0)
 		if _hurt_timer <= 0.0 and _move_state == MoveState.HURT:
@@ -72,8 +89,12 @@ func _physics_process(delta: float) -> void:
 	if was_on_floor:
 		_coyote_timer = movement_config.coyote_time if movement_config != null else 0.12
 		_air_jumps_left = movement_config.max_air_jumps if movement_config != null else 1
+		_air_dashes_left = movement_config.air_dashes_per_airtime if movement_config != null else 1
+		_used_double_jump = false
+		_glide_timer = 0.0
 	else:
 		_coyote_timer = maxf(_coyote_timer - delta, 0.0)
+		_last_fall_speed = velocity.y
 
 	if Input.is_action_just_pressed("jump"):
 		_jump_buffer_timer = movement_config.jump_buffer_time if movement_config != null else 0.1
@@ -87,7 +108,13 @@ func _physics_process(delta: float) -> void:
 	_process_combat_input()
 	if _move_state == MoveState.DASH:
 		_process_dash(delta)
+	elif _move_state == MoveState.GLIDE:
+		_process_glide(delta)
+		_process_horizontal(delta)
+		if not _wants_glide():
+			_move_state = MoveState.AIR
 	else:
+		_try_start_glide()
 		_process_gravity(delta)
 		_process_horizontal(delta)
 		_try_jump()
@@ -98,25 +125,41 @@ func _physics_process(delta: float) -> void:
 	_resolve_one_way_platforms()
 	_update_facing_sprite()
 	_update_move_state(was_on_floor)
+	_update_idle_timer(delta)
 
 
 func _process_combat_input() -> void:
 	if combat == null:
 		return
-	if Input.is_action_just_pressed("dash") and _dash_cooldown_timer <= 0.0 and _move_state != MoveState.HURT:
+	if _move_state == MoveState.HURT:
+		return
+	if Input.is_action_just_pressed("execute"):
+		if combat.try_execute():
+			return
+	if Input.is_action_just_pressed("dash") and _dash_cooldown_timer <= 0.0:
+		if Input.is_action_pressed("attack_light") and combat.try_dash_attack():
+			_dash_cooldown_timer = movement_config.dash_cooldown if movement_config != null else 0.55
+			return
 		if combat.try_dodge() or _try_dash():
 			return
+	if Input.is_action_just_pressed("attack_light") and combat.try_counter():
+		velocity.x *= 0.25
+		return
 	if Input.is_action_pressed("block"):
 		combat.set_blocking(true)
-		if Input.is_action_just_pressed("attack_light") and combat.try_counter():
-			velocity.x *= 0.25
-			return
 	else:
 		combat.set_blocking(false)
 	if combat.is_attacking() or combat.is_dodging():
+		if Input.is_action_just_pressed("attack_light"):
+			combat.buffer_action(&"light")
+		elif Input.is_action_just_pressed("attack_heavy"):
+			combat.buffer_action(&"heavy")
 		return
 	if Input.is_action_just_pressed("attack_heavy"):
-		combat.try_heavy_attack()
+		if not is_on_floor() and Input.is_action_pressed("move_down"):
+			combat.try_down_attack()
+		else:
+			combat.try_heavy_attack()
 	elif Input.is_action_just_pressed("attack_light"):
 		if not is_on_floor():
 			combat.try_air_attack()
@@ -132,21 +175,68 @@ func _process_gravity(delta: float) -> void:
 		velocity.y = minf(velocity.y, max_fall)
 	elif velocity.y > 0.0:
 		velocity.y = 0.0
-	if not _jump_held and velocity.y < 0.0 and _move_state != MoveState.DASH:
+	if not _jump_held and velocity.y < 0.0 and not _jump_cut_applied and _move_state != MoveState.DASH:
 		var cut := movement_config.jump_cut_multiplier if movement_config != null else 0.42
 		velocity.y *= cut
+		_jump_cut_applied = true
+
+
+func _process_glide(delta: float) -> void:
+	var cfg := movement_config
+	var g := (cfg.gravity if cfg != null else 640.0) * (cfg.glide_gravity_scale if cfg != null else 0.28)
+	velocity.y += g * delta
+	var max_fall := cfg.glide_max_fall_speed if cfg != null else 78.0
+	velocity.y = minf(velocity.y, max_fall)
+	_glide_timer += delta
+	if energy != null and combat != null and combat.combat_config != null:
+		energy.try_spend(combat.combat_config.cost_glide_per_sec * delta)
+	var max_glide := cfg.glide_max_duration if cfg != null else 1.6
+	if _glide_timer >= max_glide or is_on_floor():
+		_move_state = MoveState.AIR if not is_on_floor() else MoveState.GROUND
+
+
+func _wants_glide() -> bool:
+	if not AbilityUnlock.is_unlocked("glide"):
+		return false
+	if is_on_floor() or velocity.y <= 0.0:
+		return false
+	if combat != null and (combat.is_attacking() or combat.is_dodging()):
+		return false
+	return Input.is_action_pressed("glide") or Input.is_action_pressed("jump")
+
+
+func _try_start_glide() -> void:
+	if _move_state == MoveState.DASH or _move_state == MoveState.HURT:
+		return
+	if _wants_glide():
+		_move_state = MoveState.GLIDE
 
 
 func _process_horizontal(delta: float) -> void:
-	if combat != null and (combat.is_attacking() or combat.is_blocking()):
+	if combat != null and combat.is_attacking():
 		velocity.x = lerpf(velocity.x, 0.0, clampf(delta * 12.0, 0.0, 1.0))
 		return
 	var direction: float = Input.get_axis("move_left", "move_right")
 	var on_floor := is_on_floor()
 	var cfg := movement_config
-	var target_speed := (cfg.move_speed if cfg != null else 90.0) * direction
-	var accel := cfg.ground_accel if on_floor else cfg.air_accel * cfg.air_control_multiplier if cfg != null else 900.0
-	var decel := cfg.ground_decel if on_floor else cfg.air_decel if cfg != null else 900.0
+	var speed := cfg.move_speed if cfg != null else 90.0
+	if on_floor and absf(direction) >= (cfg.run_threshold if cfg != null else 0.92):
+		speed = cfg.run_speed if cfg != null else speed
+	if combat != null and combat.is_blocking():
+		var block_scale := 0.25
+		if combat.combat_config != null:
+			block_scale = combat.combat_config.block_move_scale
+		speed = (cfg.move_speed if cfg != null else 90.0) * block_scale
+	if _land_timer > 0.0:
+		speed *= cfg.land_speed_scale if cfg != null else 0.45
+	if _move_state == MoveState.GLIDE:
+		speed *= cfg.glide_horizontal_control if cfg != null else 0.7
+	var target_speed := speed * direction
+	var accel := 900.0
+	var decel := 900.0
+	if cfg != null:
+		accel = cfg.ground_accel if on_floor else cfg.air_accel * cfg.air_control_multiplier
+		decel = cfg.ground_decel if on_floor else cfg.air_decel
 	if direction != 0.0:
 		velocity.x = move_toward(velocity.x, target_speed, accel * delta)
 		_facing = signf(direction)
@@ -159,24 +249,44 @@ func _process_horizontal(delta: float) -> void:
 func _try_jump() -> void:
 	if movement_config == null:
 		return
-	var can_ground_jump := _coyote_timer > 0.0
-	var can_air_jump := not is_on_floor() and _air_jumps_left > 0
+	var can_ground_jump := _coyote_timer > 0.0 and AbilityUnlock.is_unlocked("jump")
+	var can_air_jump := not is_on_floor() and _air_jumps_left > 0 and AbilityUnlock.is_unlocked("double_jump")
 	if _jump_buffer_timer > 0.0 and (can_ground_jump or can_air_jump):
-		velocity.y = movement_config.jump_velocity
+		if not can_ground_jump and can_air_jump:
+			velocity.y = movement_config.double_jump_velocity
+			_air_jumps_left -= 1
+			_used_double_jump = true
+		else:
+			velocity.y = movement_config.jump_velocity
 		_jump_buffer_timer = 0.0
 		_coyote_timer = 0.0
-		if not can_ground_jump and can_air_jump:
-			_air_jumps_left -= 1
 		_jump_held = true
+		_jump_cut_applied = false
+		_land_timer = 0.0
+		if _move_state == MoveState.LAND:
+			_move_state = MoveState.AIR
 
 
 func _try_dash() -> bool:
 	if movement_config == null or _dash_cooldown_timer > 0.0:
 		return false
-	_dash_timer = movement_config.dash_duration
+	if not AbilityUnlock.is_unlocked("dash"):
+		return false
+	var airborne := not is_on_floor()
+	if airborne:
+		if not AbilityUnlock.is_unlocked("air_dash") or _air_dashes_left <= 0:
+			return false
+		_air_dashes_left -= 1
+		_dash_timer = movement_config.air_dash_duration
+		velocity = Vector2(_facing * movement_config.air_dash_speed, 0.0)
+		_dash_is_air = true
+	else:
+		_dash_timer = movement_config.dash_duration
+		velocity = Vector2(_facing * movement_config.dash_speed, 0.0)
+		_dash_is_air = false
 	_dash_cooldown_timer = movement_config.dash_cooldown
 	_move_state = MoveState.DASH
-	velocity = Vector2(_facing * movement_config.dash_speed, 0.0)
+	_land_timer = 0.0
 	return true
 
 
@@ -188,9 +298,12 @@ func begin_dodge(duration: float) -> void:
 
 func _process_dash(delta: float) -> void:
 	_dash_timer -= delta
+	if _dash_is_air:
+		velocity.y = 0.0
 	if _dash_timer <= 0.0:
 		_move_state = MoveState.AIR if not is_on_floor() else MoveState.GROUND
 		velocity.x *= 0.5
+		_dash_is_air = false
 
 
 func get_facing_sign() -> float:
@@ -205,6 +318,34 @@ func get_move_state_name() -> String:
 	return MoveState.keys()[_move_state]
 
 
+func used_double_jump() -> bool:
+	return _used_double_jump
+
+
+func is_gliding() -> bool:
+	return _move_state == MoveState.GLIDE
+
+
+func is_running() -> bool:
+	if movement_config == null:
+		return absf(velocity.x) > 120.0
+	return is_on_floor() and absf(velocity.x) >= movement_config.run_speed * 0.85
+
+
+func idle_time() -> float:
+	return _idle_timer
+
+
+func get_debug_state() -> String:
+	var combat_txt := ""
+	if combat != null:
+		combat_txt = " | %s" % str(combat.debug_snapshot())
+	var energy_txt := ""
+	if energy != null:
+		energy_txt = " | EN %.0f/%.0f" % [energy.current_energy, energy.max_energy]
+	return "%s%s%s" % [get_move_state_name(), combat_txt, energy_txt]
+
+
 func set_hurt_invulnerable(value: bool) -> void:
 	if hurtbox != null:
 		hurtbox.set_invulnerable(value)
@@ -216,17 +357,47 @@ func _update_facing_sprite() -> void:
 
 
 func _update_move_state(was_on_floor: bool) -> void:
-	if _move_state == MoveState.DASH or _move_state == MoveState.HURT or _move_state == MoveState.DEAD:
+	if _move_state == MoveState.DASH or _move_state == MoveState.HURT or _move_state == MoveState.DEAD or _move_state == MoveState.GLIDE:
+		if _move_state == MoveState.GLIDE and is_on_floor():
+			_begin_land()
+		return
+	if was_on_floor != is_on_floor() and is_on_floor():
+		_begin_land()
+		_air_jumps_left = movement_config.max_air_jumps if movement_config != null else 1
+		return
+	if _land_timer > 0.0 and is_on_floor():
+		_move_state = MoveState.LAND
 		return
 	_move_state = MoveState.GROUND if is_on_floor() else MoveState.AIR
-	if was_on_floor != is_on_floor() and is_on_floor():
-		_air_jumps_left = movement_config.max_air_jumps if movement_config != null else 1
+
+
+func _begin_land() -> void:
+	var threshold := movement_config.land_min_fall_speed if movement_config != null else 180.0
+	var recovery := movement_config.land_recovery_sec if movement_config != null else 0.1
+	if _last_fall_speed >= threshold:
+		_land_timer = recovery
+		_move_state = MoveState.LAND
+	else:
+		_move_state = MoveState.GROUND
+		_land_timer = 0.0
+	_last_fall_speed = 0.0
+
+
+func _update_idle_timer(delta: float) -> void:
+	if _move_state == MoveState.GROUND and absf(velocity.x) < 8.0:
+		_idle_timer += delta
+	else:
+		_idle_timer = 0.0
 
 
 func modify_incoming_damage(amount: int, _hitbox: HitboxComponent) -> int:
 	if combat != null:
 		return combat.apply_block_mitigation(amount)
 	return amount
+
+
+func on_perfect_defense(_hitbox: HitboxComponent) -> void:
+	pass
 
 
 func apply_knockback_from_hit(hitbox: HitboxComponent) -> void:
@@ -238,9 +409,14 @@ func apply_knockback_from_hit(hitbox: HitboxComponent) -> void:
 func _on_damaged(amount: int, _team: StringName) -> void:
 	if amount <= 0:
 		return
-	_hurt_timer = 0.22
+	_hurt_timer = movement_config.hurt_lock_sec if movement_config != null else 0.22
+	_hurt_iframes = movement_config.hurt_i_frames_sec if movement_config != null else 0.45
 	_move_state = MoveState.HURT
 	_knockback_velocity = Vector2(-_facing * 80.0, -60.0)
+	if hurtbox != null:
+		hurtbox.set_invulnerable(true)
+	if combat != null:
+		combat.reset_combat()
 	EventBus.player_damaged.emit(amount, health.current_health if health != null else 0)
 	_persist_health()
 
@@ -248,6 +424,8 @@ func _on_damaged(amount: int, _team: StringName) -> void:
 func _on_health_depleted() -> void:
 	_move_state = MoveState.DEAD
 	velocity = Vector2.ZERO
+	if combat != null:
+		combat.reset_combat()
 	EventBus.player_died.emit()
 	call_deferred("_respawn_after_death")
 
@@ -261,8 +439,17 @@ func _respawn_at(pos: Vector2) -> void:
 	global_position = pos
 	velocity = Vector2.ZERO
 	_move_state = MoveState.GROUND
+	_hurt_timer = 0.0
+	_hurt_iframes = 0.0
+	_land_timer = 0.0
 	if health != null:
 		health.reset_health()
+	if combat != null:
+		combat.reset_combat()
+	if energy != null:
+		energy.reset_energy()
+	if hurtbox != null:
+		hurtbox.set_invulnerable(false)
 	_persist_health()
 	EventBus.player_respawned.emit()
 

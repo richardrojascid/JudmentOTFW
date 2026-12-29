@@ -2,16 +2,19 @@ class_name AliaPresentation
 extends Node2D
 
 ## Presentación visual de ALIA, separada de la lógica de combate.
-## Estados: idle, walk, run, jump, fall, land, dash, attack, block, hurt, death, wings.
+## Lee estados del controlador. Recursos provisionales V0.1.2; no son arte final.
 
 enum Appearance { BASE, EXPIACION, CONDENA }
 
-const SHEET_PATH := "res://assets/provisional/v011/sprites/alia_sheet_provisional.png"
+const SHEET_PATH := "res://assets/provisional/v012/sprites/alia_sheet_provisional.png"
+const FALLBACK_SHEET := "res://assets/provisional/v011/sprites/alia_sheet_provisional.png"
 const FRAME_W := 16
 const FRAME_H := 32
 const FRAME_INDEX := {
-	"idle": 0, "walk": 1, "run": 2, "jump": 3, "fall": 4, "land": 5,
-	"dash": 6, "attack": 7, "block": 8, "hurt": 9, "dead": 10, "wings": 11,
+	"idle": 0, "idle_alt": 1, "walk": 2, "run": 3, "jump": 4, "double_jump": 5,
+	"fall": 6, "land": 7, "dash": 8, "glide": 9, "light_1": 10, "light_2": 11,
+	"light_3": 12, "heavy": 13, "air": 14, "down": 15, "block": 16, "parry": 17,
+	"counter": 18, "hurt": 19, "death": 20, "execute": 21, "transform": 22, "wings": 23,
 }
 
 @export var appearance: Appearance = Appearance.BASE
@@ -22,6 +25,9 @@ const FRAME_INDEX := {
 @onready var appearance_layer: Sprite2D = $AppearanceLayer
 @onready var weapon_trail: Line2D = $WeaponTrail
 @onready var feathers: GPUParticles2D = $FeatherParticles
+@onready var hair_anchor: Node2D = $HairAnchor
+@onready var cloth_anchor: Node2D = $ClothAnchor
+@onready var wing_anchor: Node2D = $WingAnchor
 
 var _owner: CharacterBody2D
 var _visual_state: String = "idle"
@@ -29,6 +35,7 @@ var _land_timer: float = 0.0
 var _was_on_floor: bool = true
 var _trail_points: PackedVector2Array = PackedVector2Array()
 var _sheet: Texture2D
+var _hair_phase: float = 0.0
 
 
 func _ready() -> void:
@@ -38,6 +45,8 @@ func _ready() -> void:
 		_owner = get_parent() as CharacterBody2D
 	if ResourceLoader.exists(SHEET_PATH):
 		_sheet = load(SHEET_PATH)
+	elif ResourceLoader.exists(FALLBACK_SHEET):
+		_sheet = load(FALLBACK_SHEET)
 	_setup_sprite(body_sprite)
 	_setup_sprite(wing_sprite)
 	_setup_sprite(appearance_layer)
@@ -61,6 +70,7 @@ func _ready() -> void:
 			combat.attack_started.connect(_on_attack_started)
 		if combat.has_signal("attack_finished"):
 			combat.attack_finished.connect(_on_attack_finished)
+	EventBus.alia_form_changed.connect(_on_form_changed)
 
 
 func set_appearance(next: Appearance) -> void:
@@ -90,33 +100,72 @@ func _process(delta: float) -> void:
 	_update_facing()
 	_update_trail()
 	_update_wings(delta)
+	_update_secondary_motion(delta)
 
 
 func _resolve_state() -> String:
 	if _owner.has_method("get_move_state_name"):
 		var move := str(_owner.call("get_move_state_name"))
 		if move == "DEAD":
-			return "dead"
+			return "death"
 		if move == "HURT":
 			return "hurt"
 		if move == "DASH":
 			return "dash"
+		if move == "GLIDE":
+			return "glide"
+		if move == "LAND":
+			return "land"
 	var combat := _combat()
 	if combat != null:
+		if combat.has_method("is_parrying") and bool(combat.call("is_parrying")):
+			return "parry"
 		if combat.has_method("is_blocking") and bool(combat.call("is_blocking")):
 			return "block"
 		if combat.has_method("is_attacking") and bool(combat.call("is_attacking")):
-			return "attack"
+			return _combat_visual(combat)
 	if _land_timer > 0.0:
 		return "land"
 	if not _owner.is_on_floor():
+		if _owner.has_method("used_double_jump") and bool(_owner.call("used_double_jump")) and _owner.velocity.y < 0.0:
+			return "double_jump"
 		return "jump" if _owner.velocity.y < 0.0 else "fall"
+	if _owner.has_method("is_running") and bool(_owner.call("is_running")):
+		return "run"
 	var speed := absf(_owner.velocity.x)
 	if speed > 72.0:
 		return "run"
 	if speed > 10.0:
 		return "walk"
+	if _owner.has_method("idle_time") and float(_owner.call("idle_time")) > 2.4:
+		return "idle_alt"
 	return "idle"
+
+
+func _combat_visual(combat: Node) -> String:
+	var kind := &""
+	if combat.has_method("get_attack_kind"):
+		kind = combat.call("get_attack_kind")
+	match kind:
+		&"light":
+			var idx := 1
+			if combat.has_method("get_combo_index"):
+				idx = int(combat.call("get_combo_index"))
+			return "light_%d" % clampi(idx, 1, 3)
+		&"heavy":
+			return "heavy"
+		&"air":
+			return "air"
+		&"down":
+			return "down"
+		&"dash_attack":
+			return "dash"
+		&"counter":
+			return "counter"
+		&"execute":
+			return "execute"
+		_:
+			return "light_1"
 
 
 func _apply_frame(state: String) -> void:
@@ -160,10 +209,23 @@ func _update_wings(delta: float) -> void:
 	if wing_sprite == null:
 		return
 	var flap := 0.0
-	if _visual_state in ["jump", "fall", "dash", "wings"]:
+	if _visual_state in ["jump", "double_jump", "fall", "dash", "glide", "wings", "transform"]:
 		flap = sin(Time.get_ticks_msec() * 0.02) * 0.12
 	wing_sprite.rotation = lerpf(wing_sprite.rotation, flap, clampf(delta * 8.0, 0.0, 1.0))
 	wing_sprite.visible = true
+	if wing_anchor != null:
+		wing_anchor.rotation = wing_sprite.rotation
+
+
+func _update_secondary_motion(delta: float) -> void:
+	_hair_phase += delta * 6.0
+	var sway := sin(_hair_phase) * 0.08
+	if _owner != null:
+		sway += clampf(-_owner.velocity.x * 0.0015, -0.12, 0.12)
+	if hair_anchor != null:
+		hair_anchor.rotation = lerpf(hair_anchor.rotation, sway, clampf(delta * 7.0, 0.0, 1.0))
+	if cloth_anchor != null:
+		cloth_anchor.rotation = lerpf(cloth_anchor.rotation, sway * 0.6, clampf(delta * 5.0, 0.0, 1.0))
 
 
 func _update_trail() -> void:
@@ -187,15 +249,26 @@ func _update_trail() -> void:
 		weapon_trail.add_point(point)
 
 
-func _on_attack_started(_kind: StringName) -> void:
+func _on_attack_started(kind: StringName) -> void:
 	_burst_feathers(3)
 	if CombatVfx != null:
-		CombatVfx.spawn_impact(global_position + Vector2(12, -16), Color(0.95, 0.85, 0.55, 0.8))
+		var tint := Color(0.95, 0.85, 0.55, 0.8)
+		if appearance == Appearance.CONDENA:
+			tint = Color(0.7, 0.2, 0.28, 0.85)
+		elif appearance == Appearance.EXPIACION:
+			tint = Color(1.0, 0.92, 0.7, 0.85)
+		CombatVfx.spawn_impact(global_position + Vector2(12, -16), tint)
+		if kind == &"down":
+			CombatVfx.spawn_down_wave(global_position)
 
 
 func _on_attack_finished(_kind: StringName) -> void:
 	if weapon_trail != null:
 		weapon_trail.clear_points()
+
+
+func _on_form_changed(_form_id: StringName) -> void:
+	_visual_state = "transform"
 
 
 func _burst_feathers(amount: int) -> void:
@@ -213,11 +286,17 @@ func _apply_appearance() -> void:
 		return
 	match appearance:
 		Appearance.EXPIACION:
-			appearance_layer.texture = load("res://assets/provisional/v011/sprites/alia_expiacion_tint_provisional.png")
+			var exp_path := "res://assets/provisional/v012/sprites/alia_expiacion_tint_provisional.png"
+			if not ResourceLoader.exists(exp_path):
+				exp_path = "res://assets/provisional/v011/sprites/alia_expiacion_tint_provisional.png"
+			appearance_layer.texture = load(exp_path)
 			appearance_layer.modulate = Color(1, 1, 1, 0.85)
 			appearance_layer.visible = true
 		Appearance.CONDENA:
-			appearance_layer.texture = load("res://assets/provisional/v011/sprites/alia_condena_tint_provisional.png")
+			var con_path := "res://assets/provisional/v012/sprites/alia_condena_tint_provisional.png"
+			if not ResourceLoader.exists(con_path):
+				con_path = "res://assets/provisional/v011/sprites/alia_condena_tint_provisional.png"
+			appearance_layer.texture = load(con_path)
 			appearance_layer.modulate = Color(1, 1, 1, 0.9)
 			appearance_layer.visible = true
 		_:

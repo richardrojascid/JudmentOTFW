@@ -3,6 +3,8 @@ extends Control
 
 @onready var profile_option: OptionButton = $Panel/VBox/ProfileOption
 @onready var locale_option: OptionButton = $Panel/VBox/LocaleOption
+@onready var flash_toggle: CheckButton = $Panel/VBox/FlashToggle
+@onready var shake_toggle: CheckButton = $Panel/VBox/ShakeToggle
 
 
 func _ready() -> void:
@@ -29,6 +31,14 @@ func _populate_options() -> void:
 		locale_option.add_item("English", 1)
 		locale_option.select(0 if LocalizationService.current_locale == "es" else 1)
 		locale_option.item_selected.connect(_on_locale_selected)
+	if flash_toggle != null:
+		flash_toggle.text = LocalizationService.t("settings.reduce_flashes")
+		flash_toggle.button_pressed = SettingsManager.reduce_flashes
+		flash_toggle.toggled.connect(_on_flash_toggled)
+	if shake_toggle != null:
+		shake_toggle.text = LocalizationService.t("settings.reduce_shake")
+		shake_toggle.button_pressed = SettingsManager.reduce_camera_shake
+		shake_toggle.toggled.connect(_on_shake_toggled)
 
 
 func _on_resume() -> void:
@@ -53,3 +63,11 @@ func _on_profile_selected(index: int) -> void:
 
 func _on_locale_selected(index: int) -> void:
 	LocalizationService.set_locale("es" if index == 0 else "en")
+
+
+func _on_flash_toggled(pressed: bool) -> void:
+	SettingsManager.set_reduce_flashes(pressed)
+
+
+func _on_shake_toggled(pressed: bool) -> void:
+	SettingsManager.set_reduce_camera_shake(pressed)

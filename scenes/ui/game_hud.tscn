@@ -20,7 +20,7 @@ layout_mode = 0
 offset_left = 8.0
 offset_top = 8.0
 offset_right = 220.0
-offset_bottom = 80.0
+offset_bottom = 96.0
 theme_override_constants/margin_left = 0
 theme_override_constants/margin_top = 0
 
@@ -55,6 +55,23 @@ theme_override_colors/font_color = Color(0.9, 0.78, 0.45, 1)
 theme_override_font_sizes/font_size = 8
 text = "Reliquias: 0"
 
+[node name="EnergyRow" type="HBoxContainer" parent="Root/Margin/VBox"]
+layout_mode = 2
+
+[node name="EnergyLabel" type="Label" parent="Root/Margin/VBox/EnergyRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.72, 0.86, 1, 1)
+theme_override_font_sizes/font_size = 8
+text = "Energía: 20"
+
+[node name="EnergyBar" type="ProgressBar" parent="Root/Margin/VBox/EnergyRow"]
+custom_minimum_size = Vector2(100, 8)
+layout_mode = 2
+size_flags_horizontal = 3
+max_value = 100.0
+value = 20.0
+show_percentage = false
+
 [node name="PauseMenu" type="Control" parent="."]
 visible = false
 layout_mode = 3
@@ -76,7 +93,7 @@ layout_mode = 0
 anchor_left = 0.32
 anchor_top = 0.22
 anchor_right = 0.68
-anchor_bottom = 0.78
+anchor_bottom = 0.86
 
 [node name="VBox" type="VBoxContainer" parent="PauseMenu/Panel"]
 layout_mode = 2
@@ -97,6 +114,14 @@ layout_mode = 2
 
 [node name="LocaleOption" type="OptionButton" parent="PauseMenu/Panel/VBox"]
 layout_mode = 2
+
+[node name="FlashToggle" type="CheckButton" parent="PauseMenu/Panel/VBox"]
+layout_mode = 2
+text = "Reducir destellos"
+
+[node name="ShakeToggle" type="CheckButton" parent="PauseMenu/Panel/VBox"]
+layout_mode = 2
+text = "Reducir sacudida"
 
 [node name="RestartButton" type="Button" parent="PauseMenu/Panel/VBox"]
 layout_mode = 2

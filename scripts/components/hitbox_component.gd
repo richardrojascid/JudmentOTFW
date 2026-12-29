@@ -1,14 +1,20 @@
 class_name HitboxComponent
 extends Area2D
 
-## Hitbox de combate. V0.0.1 solo deja el componente; no hay ataques activos.
+## Hitbox de combate. Cada activación aplica daño una sola vez por hurtbox.
 
 signal hit_hurtbox(hurtbox: HurtboxComponent)
 
 @export var damage: int = 0
 @export var knockback_x: float = 0.0
+@export var knockback_y: float = 0.0
+@export var stun_sec: float = 0.0
+@export var hitstop_sec: float = 0.04
 @export var team: StringName = &"neutral"
 @export var active: bool = false
+@export var attack_kind: StringName = &""
+
+var _hit_ids: Dictionary = {}
 
 
 func _ready() -> void:
@@ -20,17 +26,43 @@ func _ready() -> void:
 func set_active(value: bool) -> void:
 	active = value
 	monitoring = value
+	_hit_ids.clear()
+	if value:
+		call_deferred("_scan_overlaps")
+
+
+func already_hit(hurtbox: HurtboxComponent) -> bool:
+	if hurtbox == null:
+		return false
+	return _hit_ids.has(hurtbox.get_instance_id())
+
+
+func _scan_overlaps() -> void:
+	if not active or not monitoring:
+		return
+	for area in get_overlapping_areas():
+		_try_hit(area)
 
 
 func _on_area_entered(area: Area2D) -> void:
+	_try_hit(area)
+
+
+func _try_hit(area: Area2D) -> void:
 	if not active:
 		return
 	if area is HurtboxComponent:
 		var hurtbox := area as HurtboxComponent
 		if hurtbox.team == team:
 			return
+		var hurt_id := hurtbox.get_instance_id()
+		if _hit_ids.has(hurt_id):
+			return
+		_hit_ids[hurt_id] = true
+		if hurtbox.invulnerable:
+			return
 		hit_hurtbox.emit(hurtbox)
 		if CombatFeedback != null:
-			CombatFeedback.request_hitstop(0.04)
+			CombatFeedback.request_hitstop(hitstop_sec)
 		EventBus.combat_hit_landed.emit(hurtbox.global_position, team)
 		hurtbox.receive_hit(self)

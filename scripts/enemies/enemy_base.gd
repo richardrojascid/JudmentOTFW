@@ -1,10 +1,10 @@
 class_name EnemyBase
 extends CharacterBody2D
 
-## Enemigo provisional reutilizable con máquina de estados simple (V0.1.0).
+## Enemigo provisional reutilizable. V0.1.2 añade maniquí, aturdimiento y ejecución.
 
-enum Archetype { CONDEMNED_SOLDIER, WINGED_CREATURE, CORRUPT_GUARDIAN }
-enum AIState { IDLE, PATROL, CHASE, ATTACK, RETURN, DIVE, RECOVER }
+enum Archetype { CONDEMNED_SOLDIER, WINGED_CREATURE, CORRUPT_GUARDIAN, TRAINING_DUMMY }
+enum AIState { IDLE, PATROL, CHASE, ATTACK, RETURN, DIVE, RECOVER, STUNNED }
 
 @export var archetype: Archetype = Archetype.CONDEMNED_SOLDIER
 @export var max_health: int = 30
@@ -15,6 +15,7 @@ enum AIState { IDLE, PATROL, CHASE, ATTACK, RETURN, DIVE, RECOVER }
 @export var patrol_distance: float = 72.0
 @export var detect_radius: float = 140.0
 @export var home_position: Vector2 = Vector2.ZERO
+@export var execute_health_ratio: float = 0.32
 
 @onready var sprite: Sprite2D = $Sprite2D
 @onready var hurtbox: HurtboxComponent = $HurtboxComponent
@@ -30,6 +31,8 @@ var _facing: float = 1.0
 var _target: Node2D
 var _attack_cooldown: float = 0.0
 var _vulnerable_window: float = 0.0
+var _stun_timer: float = 0.0
+var _knockback: Vector2 = Vector2.ZERO
 
 
 func _ready() -> void:
@@ -71,17 +74,70 @@ func _apply_archetype_defaults() -> void:
 			chase_speed = 42.0
 			attack_damage = 22
 			soul_drop = 6
+		Archetype.TRAINING_DUMMY:
+			max_health = 160
+			move_speed = 0.0
+			chase_speed = 0.0
+			attack_damage = 0
+			soul_drop = 0
+			detect_radius = 0.0
 	if health != null:
 		health.max_health = max_health
 		health.reset_health()
 
 
+func is_executable() -> bool:
+	if health == null or health.max_health <= 0:
+		return false
+	if _stun_timer > 0.0:
+		return true
+	var ratio := float(health.current_health) / float(health.max_health)
+	return ratio <= execute_health_ratio
+
+
+func is_stunned() -> bool:
+	return _stun_timer > 0.0
+
+
+func apply_stun(duration: float) -> void:
+	if duration <= 0.0:
+		return
+	_stun_timer = maxf(_stun_timer, duration)
+	_state = AIState.STUNNED
+	_end_attack()
+	EventBus.enemy_stunned.emit(global_position)
+
+
+func apply_stun_from_hit(hitbox: HitboxComponent) -> void:
+	if hitbox == null:
+		return
+	apply_stun(hitbox.stun_sec)
+
+
+func apply_knockback_from_hit(hitbox: HitboxComponent) -> void:
+	if hitbox == null:
+		return
+	_knockback = Vector2(hitbox.knockback_x, hitbox.knockback_y if hitbox.knockback_y != 0.0 else -28.0)
+
+
+func receive_execute(amount: int) -> void:
+	if health == null:
+		return
+	health.apply_damage(maxi(amount, health.current_health))
+
+
 func _physics_process(delta: float) -> void:
 	_attack_cooldown = maxf(_attack_cooldown - delta, 0.0)
 	_vulnerable_window = maxf(_vulnerable_window - delta, 0.0)
+	_stun_timer = maxf(_stun_timer - delta, 0.0)
 	if hurtbox != null and archetype == Archetype.CORRUPT_GUARDIAN:
 		hurtbox.invulnerable = _vulnerable_window <= 0.0
 	_target = get_tree().get_first_node_in_group("alia_marker") as Node2D
+	if _stun_timer > 0.0:
+		_tick_stun(delta)
+		move_and_slide()
+		_update_sprite()
+		return
 	_state_timer -= delta
 	match archetype:
 		Archetype.CONDEMNED_SOLDIER:
@@ -90,11 +146,37 @@ func _physics_process(delta: float) -> void:
 			_tick_winged(delta)
 		Archetype.CORRUPT_GUARDIAN:
 			_tick_guardian(delta)
+		Archetype.TRAINING_DUMMY:
+			_tick_dummy(delta)
+	if _knockback.length_squared() > 4.0:
+		velocity += _knockback
+		_knockback = _knockback.lerp(Vector2.ZERO, clampf(delta * 8.0, 0.0, 1.0))
 	move_and_slide()
 	_update_sprite()
 
 
+func _tick_stun(delta: float) -> void:
+	if archetype != Archetype.WINGED_CREATURE:
+		velocity.y += 640.0 * delta
+		if is_on_floor():
+			velocity.y = 0.0
+	velocity.x = move_toward(velocity.x, 0.0, 400.0 * delta)
+	if sprite != null:
+		sprite.modulate = Color(1.2, 1.1, 0.55, 1)
+
+
+func _tick_dummy(delta: float) -> void:
+	velocity.y += 640.0 * delta
+	if is_on_floor():
+		velocity.y = 0.0
+	velocity.x = 0.0
+	if sprite != null:
+		sprite.modulate = Color(1, 1, 1, 1)
+
+
 func _tick_soldier(delta: float) -> void:
+	if sprite != null:
+		sprite.modulate = Color(1, 1, 1, 1)
 	velocity.y += 640.0 * delta
 	if is_on_floor():
 		velocity.y = 0.0
@@ -119,9 +201,13 @@ func _tick_soldier(delta: float) -> void:
 			if _state_timer <= 0.0:
 				_end_attack()
 				_set_state(AIState.CHASE)
+		AIState.STUNNED:
+			pass
 
 
 func _tick_winged(delta: float) -> void:
+	if sprite != null:
+		sprite.modulate = Color(1, 1, 1, 1)
 	var player_dist := _player_distance()
 	match _state:
 		AIState.PATROL, AIState.IDLE:
@@ -152,9 +238,13 @@ func _tick_winged(delta: float) -> void:
 			velocity *= 0.92
 			if _state_timer <= 0.0:
 				_set_state(AIState.CHASE)
+		_:
+			pass
 
 
 func _tick_guardian(delta: float) -> void:
+	if sprite != null:
+		sprite.modulate = Color(1, 1, 1, 1)
 	velocity.y += 640.0 * delta
 	if is_on_floor():
 		velocity.y = 0.0
@@ -175,6 +265,8 @@ func _tick_guardian(delta: float) -> void:
 			if _state_timer <= 0.0:
 				_end_attack()
 				_set_state(AIState.IDLE)
+		_:
+			pass
 
 
 func _patrol_horizontal(speed: float) -> void:
@@ -213,6 +305,8 @@ func _begin_melee_attack(windup: float, active: float) -> void:
 
 func _activate_attack_after(delay: float) -> void:
 	await get_tree().create_timer(delay).timeout
+	if _stun_timer > 0.0:
+		return
 	if attack_hitbox != null:
 		attack_hitbox.damage = attack_damage
 		attack_hitbox.knockback_x = 90.0 * _facing
@@ -245,6 +339,8 @@ func _on_depleted() -> void:
 
 
 func _spawn_souls() -> void:
+	if soul_drop <= 0:
+		return
 	var scene := load("res://scenes/interactables/soul_pickup.tscn") as PackedScene
 	if scene == null:
 		return
@@ -270,3 +366,5 @@ func _hide_telegraph() -> void:
 func _update_sprite() -> void:
 	if sprite != null and _facing != 0.0:
 		sprite.flip_h = _facing < 0.0
+	if sprite != null and is_executable():
+		sprite.modulate = Color(1.15, 0.85, 0.55, 1)

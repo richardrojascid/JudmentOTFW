@@ -5,6 +5,8 @@ extends CanvasLayer
 @onready var health_label: Label = $Root/Margin/VBox/HealthRow/HealthLabel
 @onready var souls_label: Label = $Root/Margin/VBox/SoulsLabel
 @onready var relic_label: Label = $Root/Margin/VBox/RelicLabel
+@onready var energy_bar: ProgressBar = $Root/Margin/VBox/EnergyRow/EnergyBar
+@onready var energy_label: Label = $Root/Margin/VBox/EnergyRow/EnergyLabel
 @onready var pause_menu: Control = $PauseMenu
 
 
@@ -13,12 +15,16 @@ func _ready() -> void:
 	EventBus.player_damaged.connect(_on_player_damaged)
 	EventBus.souls_changed.connect(_on_souls_changed)
 	EventBus.relic_collected.connect(_on_relic_collected)
+	EventBus.celestial_energy_changed.connect(_on_energy_changed)
 	_refresh_all()
 	var player := get_tree().get_first_node_in_group("alia_marker")
 	if player != null:
 		var health: HealthComponent = player.get_node_or_null("HealthComponent")
 		if health != null:
 			health.health_changed.connect(_on_health_changed)
+		var energy: CelestialEnergy = player.get_node_or_null("CelestialEnergy")
+		if energy != null:
+			_on_energy_changed(energy.current_energy, energy.max_energy)
 
 
 func _process(_delta: float) -> void:
@@ -54,6 +60,14 @@ func _on_souls_changed(total: int) -> void:
 
 func _on_relic_collected(_id: String) -> void:
 	_update_relics()
+
+
+func _on_energy_changed(current: float, maximum: float) -> void:
+	if energy_bar != null:
+		energy_bar.max_value = maximum
+		energy_bar.value = current
+	if energy_label != null:
+		energy_label.text = LocalizationService.t("hud.energy") % int(current)
 
 
 func _refresh_all() -> void:

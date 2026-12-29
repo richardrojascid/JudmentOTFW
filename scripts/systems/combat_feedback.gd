@@ -1,6 +1,6 @@
 extends Node
 
-## Hitstop breve y sacudida de cámara configurable (V0.1.1).
+## Hitstop breve y sacudida de cámara configurable. V0.1.2 respeta reducción de sacudida.
 
 @export var shake_enabled: bool = true
 @export var shake_scale: float = 1.0
@@ -33,6 +33,8 @@ func request_hitstop(duration_sec: float) -> void:
 
 func request_camera_shake(strength: float, duration_sec: float = 0.12) -> void:
 	if not shake_enabled:
+		return
+	if SettingsManager != null and SettingsManager.reduce_camera_shake:
 		return
 	_shake_strength = maxf(_shake_strength, strength * shake_scale)
 	_shake_remaining = maxf(_shake_remaining, duration_sec)

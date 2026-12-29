@@ -12,6 +12,7 @@ signal healed(amount: int)
 var _hurtbox: HurtboxComponent
 var _health: HealthComponent
 var _last_hitbox: HitboxComponent
+var _last_applied_hit_id: int = 0
 
 
 func _ready() -> void:
@@ -40,8 +41,17 @@ func apply_heal(amount: int) -> void:
 		healed.emit(delta)
 
 
+func last_hitbox() -> HitboxComponent:
+	return _last_hitbox
+
+
 func _on_hit_received(hitbox: HitboxComponent) -> void:
 	if _health == null or not _health.enabled:
+		return
+	if hitbox == null:
+		return
+	var hit_token := hitbox.get_instance_id() + _health.current_health * 1000
+	if hit_token == _last_applied_hit_id and hitbox.already_hit(_hurtbox):
 		return
 	_last_hitbox = hitbox
 	var amount := maxi(hitbox.damage, 0)
@@ -51,10 +61,15 @@ func _on_hit_received(hitbox: HitboxComponent) -> void:
 	if parent != null and parent.has_method("modify_incoming_damage"):
 		amount = int(parent.call("modify_incoming_damage", amount, hitbox))
 	if amount <= 0:
+		if parent != null and parent.has_method("on_perfect_defense"):
+			parent.call("on_perfect_defense", hitbox)
 		return
 	_health.apply_damage(amount)
+	_last_applied_hit_id = hit_token
 	damaged.emit(amount, hitbox.team)
 	if parent != null and parent.has_method("apply_knockback_from_hit"):
 		parent.call("apply_knockback_from_hit", hitbox)
+	if parent != null and parent.has_method("apply_stun_from_hit"):
+		parent.call("apply_stun_from_hit", hitbox)
 	if hitbox.damage > 0 and CombatFeedback != null:
-		CombatFeedback.request_hitstop(0.03)
+		CombatFeedback.request_hitstop(maxf(hitbox.hitstop_sec, 0.03))
