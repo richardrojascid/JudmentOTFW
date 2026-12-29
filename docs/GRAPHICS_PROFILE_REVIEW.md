@@ -1,35 +1,30 @@
-# Notas de revisión de perfiles gráficos (V0.0.2)
+# Notas de revisión de perfiles gráficos (V0.1.1)
 
-Documento de apoyo para validar `low`, `medium` y `high` en hardware real. No sustituye pruebas del propietario.
+Documento de apoyo para validar `low`, `medium` y `high`. No sustituye pruebas del propietario.
 
-## Entorno de validación CI / agente
+## Entorno de validación de esta VM
 
-- Renderer por defecto del proyecto: **OpenGL Compatibility** (`gl_compatibility`)
-- VM sin Vulkan (`/dev/dri` ausente): render por software Mesa llvmpipe
-- Objetivo de proyecto: 60 FPS con viewport 640×360 y escalado entero a 1920×1080
+- Renderer: OpenGL Compatibility
+- GPU: Mesa llvmpipe (software). **No representa el PC del propietario.**
+- Viewport 640×360
 
-## Perfiles (`data/graphics/`)
+## Perfiles
 
-| Perfil | Renderer declarado | Luces 2D | Partículas | Shader haze | Notas |
-|--------|-------------------|----------|------------|-------------|-------|
-| `low`  | Compatibility     | No       | No         | No          | `CanvasModulate` neutro; menor carga CPU/GPU |
-| `medium` | Compatibility | Sí       | Sí         | Sí          | Perfil por defecto en runtime |
-| `high` | Forward+ (objetivo) | Sí   | Sí         | Sí          | Cambiar a Forward+ requiere reinicio del motor; no se aplica en caliente en V0.0.2 |
+| Perfil | Partículas | Shaders | Niebla | Sombras | Postproceso | Complejidad | Notas |
+|--------|------------|---------|--------|---------|-------------|-------------|-------|
+| `low` | No | No | No | No | No | 0 | Clima reducido; Compatibility |
+| `medium` | Sí (0.7) | Sí | Sí | Sí | No | 1 | Perfil por defecto |
+| `high` | Sí (1.0) | Sí | Sí | Sí | Sí | 2 | Declara Forward+; el cambio de renderer requiere reinicio |
 
-## Qué revisar en hardware del propietario
+## Medición V0.1.1 en esta VM (llvmpipe, Costa, 180 fotogramas)
 
-1. Alternar perfil en runtime (cuando exista menú; hoy vía `SettingsManager.apply_profile` o guardado con `graphics_profile_id`).
-2. Confirmar que `medium` mantiene ~60 FPS con luces y partículas en la Costa del Apocalipsis — Sala 01.
-3. En GPU con Vulkan, probar arranque manual con Forward+ en `project.godot` y comparar estabilidad frente a Compatibility.
-4. Registrar si `high` debe quedar como Compatibility en portátiles hasta tener menú de gráficos.
+- low: 60 FPS
+- medium: 46 FPS
+- high: 44 FPS
 
-## Riesgos conocidos
+Estas cifras son de la VM. El objetivo de 60 FPS corresponde al equipo del propietario (RTX 3050), que ya midió 60 FPS en V0.1.0.
 
-- Forward+ sin Vulkan falla o degrada; por eso V0.0.1–V0.0.2 arrancan en Compatibility.
-- Partículas y luces 2D pueden variar mucho entre integrados y dedicadas.
-- El perfil guardado en slot 0 viaja con `graphics_profile_id` al autosave de sala.
+## Pendiente
 
-## Pendiente de decisión del propietario
-
-- Confirmar si `high` debe forzar Forward+ en escritorio al publicar.
-- Umbrales de FPS para bajar automáticamente de perfil (no implementado).
+- Confirmar 60 FPS en hardware real con perfil medio y alto
+- Confirmar Forward+ en Vulkan

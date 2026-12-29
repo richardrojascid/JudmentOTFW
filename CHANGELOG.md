@@ -1,5 +1,34 @@
 # Changelog
 
+## V0.1.1 — 2026-12-29
+
+Presentación 2.5D de la primera sección de la Costa. **Pendiente de confirmación del propietario.** No se declara aprobada.
+
+### Añadido
+
+- `DepthStage` con planos cielo/horizonte, arquitectura distante, arquitectura intermedia, plano jugable y primer plano
+- Clima reutilizable `WeatherController` y preset `costa_storm`
+- Laboratorio gráfico
+- Presentación de ALIA (`AliaPresentation`) y VFX de combate (`CombatVfx`)
+- Recursos provisionales en `assets/provisional/v011/`
+- Informe `docs/consolidated-v011-report.md`
+
+### Cambiado
+
+- Versión `0.1.1` en `project.godot` y `App.GAME_VERSION`
+- Costa ampliada a 128 tiles; se conservan aparición, plataformas originales, reliquia, respawn y entrada bloqueada
+- Perfiles gráficos con niebla, sombras, postproceso y complejidad ambiental
+- Cámara: zoom dinámico moderado, encuadre de entrada y de zona de jefe
+
+### Conservado
+
+- TechnicalSandbox, movimiento, combate, enemigos, HUD, guardado e indicador de versión/rama/commit
+
+### No incluido
+
+- Arte final, jefe jugable, Juicio avanzado
+- Documento Maestro de Preproducción V0.1 (no encontrado)
+
 ## V0.1.0 — 2026-12-29
 
 Build jugable integrada de Costa del Apocalipsis con combate y progresión básica. **Pendiente de confirmación del propietario.**

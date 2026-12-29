@@ -2,16 +2,14 @@
 
 JudmentOTFW con Godot y Cursor.
 
-**Versión actual:** V0.1.0  
+**Versión actual:** V0.1.1  
 **Estudio provisional:** Nexora Games  
 **Motor:** Godot 4.x estable (preparado con 4.8)  
 **Lenguaje:** GDScript tipado  
 
-Metroidvania de fantasía oscura con combate hack and slash y presentación 2.5D. V0.1.0 integra la **Costa del Apocalipsis (sección 01)** con movimiento avanzado de ALIA, combate v1, enemigos provisionales, almas, reliquias, HUD y guardado versión 3.
+Metroidvania de fantasía oscura con combate hack and slash y presentación 2.5D. V0.1.1 amplía la **Costa del Apocalipsis** con profundidad cinematográfica provisional, clima y laboratorio gráfico. El bucle de V0.1.0 sigue jugable.
 
-## Estado
-
-V0.0.1 confirmada por el propietario (2026-12-29). **V0.1.0 está implementada y pendiente de confirmación del propietario.**
+**V0.1.1 y V0.1.0 no se declaran aprobadas** hasta confirmación del propietario.
 
 ## Cómo abrir el proyecto
 
@@ -20,12 +18,12 @@ V0.0.1 confirmada por el propietario (2026-12-29). **V0.1.0 está implementada y
 3. Ejecutar. Escena principal: `scenes/world/costa_apocalipsis_sala01.tscn`.
 
 ```bash
-./tools/run_editor.sh   # editor
-./tools/run_game.sh     # jugar
-./tools/run_tests.sh    # QA
+./tools/run_editor.sh
+./tools/run_game.sh
+./tools/run_tests.sh
 ```
 
-Windows: `tools\run_game.ps1`, `tools\run_editor.ps1`, `tools\run_tests.ps1` (Git Bash/WSL para tests completos).
+Laboratorio gráfico: `scenes/technical/graphics_lab.tscn` (teclas 1–5).
 
 ### Controles provisionales
 
@@ -41,26 +39,13 @@ Windows: `tools\run_game.ps1`, `tools\run_editor.ps1`, `tools\run_tests.ps1` (Gi
 | Pausa | Esc |
 | FPS / diagnóstico | F3 |
 
-Durante el desarrollo, la esquina inferior izquierda muestra `V0.1.0 | rama | commit`. Si esa línea no aparece, Godot no está ejecutando esta copia del proyecto.
-
-Mando: A salto, X ligero, Y pesado, B dash, LB bloqueo, stick izquierdo mover.
+La esquina inferior izquierda muestra `V0.1.1 | rama | commit`.
 
 ## Documentación
 
-- [GDD.md](GDD.md) — diseño
-- [TDD.md](TDD.md) — arquitectura
-- [docs/consolidated-v010-report.md](docs/consolidated-v010-report.md) — informe V0.1.0
-- [assets/art_pipeline/ESPECIFICACION_ARTE_ES.md](assets/art_pipeline/ESPECIFICACION_ARTE_ES.md) — pipeline arte externo
-- [ROADMAP.md](ROADMAP.md), [PROJECT_STATUS.md](PROJECT_STATUS.md), [TEST_PLAN.md](TEST_PLAN.md), [CHANGELOG.md](CHANGELOG.md)
+- [GDD.md](GDD.md), [TDD.md](TDD.md), [ROADMAP.md](ROADMAP.md)
+- [docs/consolidated-v011-report.md](docs/consolidated-v011-report.md)
+- [docs/consolidated-v010-report.md](docs/consolidated-v010-report.md)
+- [TEST_PLAN.md](TEST_PLAN.md), [CHANGELOG.md](CHANGELOG.md), [ASSET_LICENSES.md](ASSET_LICENSES.md)
 
-## QA
-
-```bash
-./tools/qa_all.sh
-```
-
-Los archivos en `assets/provisional/` son marcadores técnicos originales, no arte final.
-
-## Publicación
-
-El propietario autorizó commit y push a `origin/develop` para probar de inmediato.
+Los archivos en `assets/provisional/` y `assets/provisional/v011/` son marcadores originales, no arte final.

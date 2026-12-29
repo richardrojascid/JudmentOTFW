@@ -4,13 +4,13 @@
 
 - Nombre: Judgment of the Fallen Wings
 - Estudio provisional: Nexora Games
-- Versión documentada: V0.1.0 (pendiente de confirmación del propietario)
+- Versión documentada: V0.1.1 (pendiente de confirmación del propietario)
 - Género previsto: metroidvania / hack and slash
 - Tono: fantasía oscura
 
 ## Objetivo de producto
 
-Juego comercial multiplataforma con identidad artística original. La referencia de calidad de combate es *Blasphemous*. La referencia de profundidad cinematográfica es *The Last Night*. No se copiarán assets, personajes, música ni diseños protegidos de esas obras.
+Juego comercial multiplataforma con identidad artística original. La referencia de calidad de combate es *Blasphemous*. La referencia de profundidad cinematográfica es *The Last Night*. No se copiarán assets, personajes, música ni diseños protegidos de esas obras ni de otros títulos.
 
 ## Decisiones confirmadas
 
@@ -22,6 +22,13 @@ Juego comercial multiplataforma con identidad artística original. La referencia
 - Prioridad de jugabilidad 2D con profundidad visual 2.5D.
 - Idioma de implementación: GDScript tipado sobre Godot 4.x estable.
 
+## Alcance de V0.1.1 (implementado)
+
+- Primera sección de la Costa con lectura visual de playa devastada, mar, pecios, columnas, ruinas góticas, vegetación oscura, almas, tormenta y entrada a fortaleza
+- Presentación 2.5D provisional, clima y laboratorio gráfico
+- Variantes de apariencia Expiación y Condena preparadas con tintes provisionales
+- Se conserva el bucle jugable de V0.1.0
+
 ## Alcance de V0.1.0 (implementado)
 
 - Costa del Apocalipsis sección 01 ampliada (exploración, combate, bloqueos)
@@ -31,15 +38,7 @@ Juego comercial multiplataforma con identidad artística original. La referencia
 
 ## Alcance de V0.0.1 (confirmado)
 
-V0.0.1 valida la base técnica. Incluye:
-
-- Estructura modular del proyecto
-- Escena `TechnicalSandbox`
-- Marcador provisional de ALIA
-- Cámara, suelo, plataformas, iluminación básica, capas de parallax e indicador de FPS
-- Stubs de guardado, localización, perfiles gráficos, hitbox/hurtbox, máquina de estados y Juicio
-
-V0.0.1 no incluye combate completo, enemigos finales, cinemáticas ni sistemas avanzados.
+V0.0.1 valida la base técnica. Incluye estructura modular, `TechnicalSandbox`, marcador de ALIA, cámara, parallax e indicador de FPS.
 
 ## Propuestas pendientes de aprobación
 
@@ -67,4 +66,4 @@ Pendientes de aprobación:
 
 ## Fuera de alcance actual
 
-Cualquier mecánica, zona, enemigo o cinemática no listada en “Decisiones confirmadas” permanece fuera de la V0.0.1.
+Cualquier mecánica, zona, enemigo o cinemática no listada en “Decisiones confirmadas” permanece fuera. El Documento Maestro de Preproducción V0.1 no está en el repositorio; no se reproduce aquí.
