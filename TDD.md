@@ -3,7 +3,7 @@
 ## Motor y lenguaje
 
 - Motor objetivo: Godot 4.x estable
-- Motor usado para preparar V0.1.2: Godot 4.8.stable.official.6b1d9928d
+- Motor usado para preparar V0.1.3: Godot 4.8.stable.official.6b1d9928d
 - Lenguaje: GDScript tipado
 - Física de personaje: CharacterBody2D
 
@@ -22,22 +22,28 @@
 assets/provisional/          marcadores V0.0.1–V0.1.0
 assets/provisional/v011/     marcadores provisionales V0.1.1
 assets/provisional/v012/     marcadores provisionales V0.1.2
+assets/provisional/v013/     marcadores provisionales V0.1.3
+assets/references/           manifiesto de referencias ALIA/IRIA (originales ausentes)
+assets/characters/alia/      carpetas de producción vacías de arte final
 data/player/                 movimiento, combate, energía, habilidades, manifiesto
+data/enemies/                EnemyStats por arquetipo
+data/encounters/             catálogo de encuentros de la Costa
 data/graphics/               perfiles gráficos
 data/weather/                presets de clima
 scenes/presentation/         DepthStage y WeatherRig
 scenes/world/                Costa jugable
-scenes/technical/            TechnicalSandbox, GraphicsLab y CombatLab
+scenes/technical/            TechnicalSandbox, GraphicsLab, CombatLab y EnemyLab
+scripts/enemies/             framework de criaturas e IA
 scripts/presentation/        ALIA visual, profundidad, VFX
-scripts/systems/             clima, combate, stubs
+scripts/systems/             clima, combate, bestiario, stubs
 ```
 
 ## Autoloads
 
 - `App`, `AbilityUnlock`, `BuildIdentity`, `EventBus`, `SettingsManager`, `SaveManager`
-- `LocalizationService`, `SceneRouter`, `CombatFeedback`, `CombatVfx`
+- `LocalizationService`, `SceneRouter`, `CombatFeedback`, `CombatVfx`, `Bestiary`
 
-## Combate y movimiento V0.1.2
+## Combate y movimiento V0.1.2 (conservado)
 
 - `PlayerMovementConfig` y `CombatConfig`: valores editables
 - `AliaMarker`: estados GROUND, AIR, DASH, GLIDE, LAND, HURT, DEAD
@@ -47,13 +53,25 @@ scripts/systems/             clima, combate, stubs
 - `AliaTransformation`: Neutral, Expiación, Condena
 - `AbilityUnlock`: desbloqueo progresivo; flag `judgment/dev_unlock_all_abilities`
 
+## Enemigos V0.1.3
+
+- `EnemyBase` actúa como controlador y conserva hitboxes, hurtboxes y `HealthComponent`
+- `EnemyStats` configura vida, daño, velocidad, detección, rango, resistencia, recuperación, aturdimiento, almas, patrones, VFX y SFX
+- `EnemyBrain`: Idle, Patrol, Alert, Chase, Telegraph, Attack, Recovery, Stagger, Retreat, Death
+- Sensores: detección, línea de visión, bordes, límite de zona
+- `EnemyFactory`: un arquetipo nuevo es configuración y gráficos
+- `EncounterDirector`: zonas, grupos, oleadas limitadas, sueño por distancia y reaparición
+- `EnemyProjectilePool`: proyectiles mágicos reutilizables
+- `HeraldArena`: activación, barra, fases, reinicio y desactivación
+
 ## Presentación
 
 - `DepthStage`: cinco planos, parallax, mar, luces
 - `WeatherController`: modos CLEAR, RAIN, FOG, ASH, SNOW, STORM, MAGIC
 - `AliaPresentation`: lee estados; no mueve hitboxes
-- `CombatVfx`: impactos, parry, ejecución, onda descendente
-- Manifiesto: `data/player/alia_animation_manifest.json`
+- `CombatVfx`: impactos, parry, ejecución, onda descendente; tope de ráfagas activas
+- Manifiesto de ALIA: `data/player/alia_animation_manifest.json`
+- Manifiesto de referencias: `assets/references/alia_iria_manifest.json`
 
 ## Perfiles gráficos
 
@@ -65,10 +83,11 @@ El renderer por defecto sigue siendo `gl_compatibility`.
 
 ## Guardado
 
-JSON local versión 3. Sin cambios de formato en V0.1.2.
+JSON local versión 4. Añade bestiario descubierto, derrotas y `herald_defeated`. Migra v3.
 
 ## Resolución y rendimiento
 
 - Viewport lógico 640×360, stretch viewport, nearest, snap 2D
+- Enemigos lejanos desactivan física; proyectiles en pool; partículas con tope
 - Objetivo: 60 FPS en el equipo de referencia del propietario
 - Las mediciones de la VM llvmpipe no sustituyen esa validación

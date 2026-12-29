@@ -1,5 +1,36 @@
 # Changelog
 
+## V0.1.3 — 2026-12-29
+
+Infernal Creatures & AI. **Pendiente de confirmación del propietario.** No se declara aprobada.
+
+### Añadido
+
+- Framework modular: stats, brain, movimiento, combate, sensores, recompensas, factory y spawner
+- Soldado condenado, Devorador alado, Guardián de las ruinas, Alma errante
+- Minijefe El Heraldo del Abismo con arena, barra de vida, tres patrones y segunda fase
+- Director de encuentros, pool de proyectiles, bestiario y EnemyLab
+- Guardado versión 4
+- Manifiesto de referencias ALIA/IRIA con originales ausentes
+- Recursos provisionales en `assets/provisional/v013/`
+- Informe `docs/v013-closing-report.md`
+
+### Cambiado
+
+- Versión `0.1.3` en `project.godot` y `App.GAME_VERSION`
+- Costa: encuentros de aprendizaje, terrestre, aéreo, mixto, pesado y arena del Heraldo
+- CombatLab usa la factory y enlaza EnemyLab
+
+### Conservado
+
+- ALIA, combate, Energía Celestial, Costa 2.5D, clima, parallax, luces, TechnicalSandbox, GraphicsLab y CombatLab
+- Sprite jugable provisional de ALIA
+
+### No incluido
+
+- Arte final, Bestia del Mar Escarlata, Juicio completo, balance definitivo
+- Originales `ALIA.png`, mixboards e imágenes de la hermana de ALIA (no encontrados)
+
 ## V0.1.2 — 2026-12-29
 
 ALIA Combat Evolution. **Pendiente de confirmación del propietario.** No se declara aprobada.

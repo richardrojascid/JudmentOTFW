@@ -1,8 +1,8 @@
-# Plan de pruebas — V0.1.2
+# Plan de pruebas — V0.1.3
 
 ## Objetivo
 
-Validar que V0.1.2 abre, la Costa sigue jugable, TechnicalSandbox y el laboratorio gráfico no regresionan, CombatLab carga, y el combate evolucionado no deja estados bloqueados.
+Validar que V0.1.3 abre, la Costa sigue jugable, V0.1.2 no regresiona, cada criatura aparece y combate, el Heraldo cambia de fase y se reinicia, y el bestiario se guarda.
 
 ## Entorno
 
@@ -18,18 +18,23 @@ Validar que V0.1.2 abre, la Costa sigue jugable, TechnicalSandbox y el laborator
 5. `SANDBOX_HEADLESS=1 ./tools/run_technical_sandbox.sh`
 6. Laboratorio: `SANDBOX_HEADLESS=1 PLAYABLE_SCENE=res://scenes/technical/graphics_lab.tscn ./tools/run_playable_scene.sh`
 7. CombatLab: `SANDBOX_HEADLESS=1 PLAYABLE_SCENE=res://scenes/technical/combat_lab.tscn ./tools/run_playable_scene.sh`
-8. `./tools/qa_all.sh`
-9. FPS con display: `godot --path . --scene res://tools/measure_fps_runner.tscn`
-10. Captura: `godot --path . --scene res://tools/capture_screenshot_runner.tscn -- --screenshot-output=ruta.png`
+8. EnemyLab: `SANDBOX_HEADLESS=1 PLAYABLE_SCENE=res://scenes/technical/enemy_lab.tscn ./tools/run_playable_scene.sh`
+9. `./tools/qa_all.sh`
+10. FPS con display: `godot --path . --scene res://tools/measure_fps_runner.tscn`
+11. Captura: `godot --path . --scene res://tools/capture_v013.tscn -- --out-dir=ruta --shot=alia`
 
-## Criterios de aceptación V0.1.2
+## Criterios de aceptación V0.1.3
 
 - Escena principal Costa carga
-- ALIA: mover, saltar, planear, dash, atacar, bloquear, parry, recibir daño, morir y reaparecer
-- Combo, hitboxes y daño una vez por impacto
-- Reliquia, almas, enemigos, HUD de energía e indicador `V0.1.2 | rama | commit`
-- CombatLab, TechnicalSandbox y laboratorio gráfico cargan
-- Tests headless: `RESULT=OK` sin bajar de la cobertura previa (85)
+- Compatibilidad con movimiento y combate de V0.1.2
+- Cada criatura aparece, se mueve, persigue o se posiciona, ataca con anticipación, recibe daño y suelta recompensa
+- Parry aturde al soldado en ataque
+- Proyectiles del alma se reciclan
+- Heraldo: arena, segunda fase, muerte y reinicio
+- Guardado de bestiario y migración v3→v4
+- Reaparición de encuentros
+- Indicador `V0.1.3 | rama | commit`
+- Tests headless: `RESULT=OK` sin bajar de la cobertura previa (152)
 
 ## Qué no se prueba automáticamente
 
@@ -37,4 +42,4 @@ Balance fino, mando real, Forward+ en Vulkan, 60 FPS en RTX 3050, arte final.
 
 ## Registro
 
-`docs/consolidated-v012-report.md`
+`docs/v013-closing-report.md`

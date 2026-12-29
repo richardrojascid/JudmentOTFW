@@ -23,15 +23,20 @@ Propuesta aplicada, pendiente de confirmación del propietario:
 
 ## Recursos provisionales
 
-Todo lo que está en `assets/provisional/` es un marcador técnico original generado para V0.0.1:
+Todo lo que está en `assets/provisional/` es un marcador técnico original:
 
 - Atlas de tiles
 - Sprite marcador de ALIA
 - Capas de cielo, ruinas, niebla y primer plano
 - Cookie de luz y partícula de ceniza
 - Shader de haze
+- Criaturas y retratos de V0.1.3 en `assets/provisional/v013/`
 
 Estos recursos no son arte final y deben sustituirse cuando exista arte aprobado.
+
+## Referencias de ALIA e IRIA
+
+Las imágenes originales pedidas no se encontraron en el repositorio, el historial git, los stores ni la búsqueda de solo lectura del PC del propietario. No se rediseña a ALIA a partir de marcadores. El sprite jugable sigue provisional. No se inventa el diseño de IRIA. Carpetas: `assets/references/alia/`, `assets/references/iria/`, `assets/characters/alia/`.
 
 ## Paleta provisional de validación
 
@@ -41,6 +46,7 @@ Uso exclusivo del sandbox:
 - Acento: ámbar de eclipse
 - ALIA: manto burdeos, halo ocre, alas rotas grises
 - Suelo: piedra cálida oscura
+- Criaturas V0.1.3: siluetas de lectura (óxido, ala, piedra, alma, heraldo)
 
 La paleta final está pendiente.
 
@@ -58,3 +64,4 @@ V0.0.1 usa CanvasModulate oscuro, una luz direccional de relleno y una luz puntu
 - Estilo de animación
 - Uso concreto de elementos 3D
 - Pipeline de producción de assets
+- Identidad visual definitiva de ALIA, IRIA y criaturas

@@ -4,7 +4,7 @@
 
 - Nombre: Judgment of the Fallen Wings
 - Estudio provisional: Nexora Games
-- Versión documentada: V0.1.2 (pendiente de confirmación del propietario)
+- Versión documentada: V0.1.3 (pendiente de confirmación del propietario)
 - Género previsto: metroidvania / hack and slash
 - Tono: fantasía oscura
 
@@ -21,6 +21,14 @@ Juego comercial multiplataforma con identidad artística original. La referencia
 - Ambientación inicial: Costa del Apocalipsis.
 - Prioridad de jugabilidad 2D con profundidad visual 2.5D.
 - Idioma de implementación: GDScript tipado sobre Godot 4.x estable.
+
+## Alcance de V0.1.3 (implementado)
+
+- Framework modular de enemigos e IA
+- Soldado condenado, Devorador alado, Guardián de las ruinas, Alma errante
+- Minijefe El Heraldo del Abismo
+- Director de encuentros, bestiario y EnemyLab
+- Se conservan ALIA, combate, Energía Celestial, Costa 2.5D, clima, parallax y CombatLab
 
 ## Alcance de V0.1.2 (implementado)
 
@@ -62,6 +70,8 @@ Estas propuestas no son decisiones confirmadas:
 - Mapa de la Costa del Apocalipsis
 - Dirección de audio y banda sonora
 - Monetización, distribución y clasificación por edades
+- Textos narrativos del bestiario
+- Diseño visual definitivo de criaturas y del Heraldo
 
 ## Pilares de diseño propuestos
 
@@ -74,4 +84,4 @@ Pendientes de aprobación:
 
 ## Fuera de alcance actual
 
-Cualquier mecánica, zona, enemigo o cinemática no listada en “Decisiones confirmadas” permanece fuera. El Documento Maestro de Preproducción V0.1 no está en el repositorio; no se reproduce aquí.
+Cualquier mecánica, zona, enemigo o cinemática no listada en “Decisiones confirmadas” permanece fuera. El Documento Maestro de Preproducción V0.1 no está en el repositorio; no se reproduce aquí. No se incluye la Bestia del Mar Escarlata.

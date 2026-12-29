@@ -2,14 +2,14 @@
 
 JudmentOTFW con Godot y Cursor.
 
-**Versión actual:** V0.1.2  
+**Versión actual:** V0.1.3  
 **Estudio provisional:** Nexora Games  
 **Motor:** Godot 4.x estable (preparado con 4.8)  
 **Lenguaje:** GDScript tipado  
 
-Metroidvania de fantasía oscura con combate hack and slash y presentación 2.5D. V0.1.2 evoluciona el combate y el movimiento de ALIA. La Costa, el clima, el parallax y el laboratorio gráfico de V0.1.1 se conservan.
+Metroidvania de fantasía oscura con combate hack and slash y presentación 2.5D. V0.1.3 añade criaturas infernales, IA modular, bestiario y el minijefe El Heraldo del Abismo. Se conservan ALIA, combate, Energía Celestial, Costa 2.5D, clima, parallax y CombatLab.
 
-**V0.1.2, V0.1.1 y V0.1.0 no se declaran aprobadas** hasta confirmación del propietario.
+**V0.1.3, V0.1.2, V0.1.1 y V0.1.0 no se declaran aprobadas** hasta confirmación del propietario.
 
 ## Cómo abrir el proyecto
 
@@ -24,13 +24,14 @@ Metroidvania de fantasía oscura con combate hack and slash y presentación 2.5D
 ```
 
 Laboratorio gráfico: `scenes/technical/graphics_lab.tscn` (teclas 1–5).  
-CombatLab (fuera de la experiencia comercial): `scenes/technical/combat_lab.tscn`.
+CombatLab (fuera de la experiencia comercial): `scenes/technical/combat_lab.tscn`.  
+EnemyLab: `scenes/technical/enemy_lab.tscn`.
 
 ### Controles
 
-Ver [CONTROLS.md](CONTROLS.md). Resumen: A/D, Espacio, J ligero, K pesado, L/Shift dash, U bloqueo/parry, F ejecución, E interactuar, Esc pausa, F3 diagnóstico.
+Ver [CONTROLS.md](CONTROLS.md). Resumen: A/D, Espacio, J ligero, K pesado, L/Shift dash, U bloqueo/parry, F ejecución, E interactuar, B bestiario, Esc pausa, F3 diagnóstico.
 
-La esquina inferior izquierda muestra `V0.1.2 | rama | commit`.
+La esquina inferior izquierda muestra `V0.1.3 | rama | commit`.
 
 ### Flag de desarrollo
 
@@ -40,8 +41,8 @@ La esquina inferior izquierda muestra `V0.1.2 | rama | commit`.
 
 - [GDD.md](GDD.md), [TDD.md](TDD.md), [ROADMAP.md](ROADMAP.md)
 - [CONTROLS.md](CONTROLS.md), [docs/alia_animation_spec.md](docs/alia_animation_spec.md)
+- [docs/v013-closing-report.md](docs/v013-closing-report.md)
 - [docs/consolidated-v012-report.md](docs/consolidated-v012-report.md)
-- [docs/consolidated-v011-report.md](docs/consolidated-v011-report.md)
 - [TEST_PLAN.md](TEST_PLAN.md), [CHANGELOG.md](CHANGELOG.md), [ASSET_LICENSES.md](ASSET_LICENSES.md)
 
-Los archivos en `assets/provisional/`, `assets/provisional/v011/` y `assets/provisional/v012/` son marcadores originales, no arte final.
+Los archivos en `assets/provisional/`, `assets/provisional/v011/`, `assets/provisional/v012/` y `assets/provisional/v013/` son marcadores originales, no arte final. Las referencias originales de ALIA no están en el repositorio.

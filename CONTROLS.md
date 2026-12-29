@@ -1,4 +1,4 @@
-# Controles — Judgment of the Fallen Wings V0.1.2
+# Controles — Judgment of the Fallen Wings V0.1.3
 
 Todas las acciones pasan por `InputMap` y se registran en `App._ensure_input_map()`. Preparado para reasignación: cambiar las teclas de una acción no exige tocar el controlador.
 
@@ -26,6 +26,11 @@ Todas las acciones pasan por `InputMap` y se registran en `App._ensure_input_map
 | Reinicio de laboratorio | `lab_restart` | R | — | Solo CombatLab |
 | Hitboxes de laboratorio | `lab_hitboxes` | H | — | Solo CombatLab |
 | Transformación de prueba | `lab_transform` | F7 | — | Solo CombatLab / desarrollo |
+| Bestiario | `bestiary_toggle` | B | — | Abre o cierra el bestiario en la Costa |
+| EnemyLab enemigo anterior / siguiente | `lab_enemy_prev` / `lab_enemy_next` | , / . | — | Solo EnemyLab |
+| EnemyLab encuentro | `lab_spawn_encounter` | G | — | Solo EnemyLab |
+| EnemyLab desde CombatLab | — | F8 | — | Cambia a EnemyLab |
+
 
 ## Parry
 

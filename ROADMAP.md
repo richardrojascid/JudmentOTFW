@@ -20,13 +20,17 @@ Estado: **implementada; pendiente de confirmación del propietario.**
 
 Estado: **implementada; pendiente de confirmación del propietario.**
 
+## V0.1.3 — Infernal Creatures & AI
+
+Estado: **implementada; pendiente de confirmación del propietario.**
+
 Entrega:
 
-1. Movimiento y combate evolucionados de ALIA, con datos editables.
-2. Energía Celestial provisional, transformación de prueba y CombatLab.
-3. Costa conservada e integrada con encuentros de prueba.
+1. Framework modular de enemigos e IA reutilizable.
+2. Cuatro criaturas originales provisionales y el minijefe El Heraldo del Abismo.
+3. Encuentros en la Costa, bestiario, EnemyLab y guardado de descubrimientos.
 
-Fuera de alcance: arte final, jefe jugable, Juicio completo, cinemáticas.
+Fuera de alcance: arte final, Bestia del Mar Escarlata, Juicio completo, cinemáticas.
 
 ## V0.2.x y posteriores
 
