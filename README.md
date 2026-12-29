@@ -41,6 +41,8 @@ Windows: `tools\run_game.ps1`, `tools\run_editor.ps1`, `tools\run_tests.ps1` (Gi
 | Pausa | Esc |
 | FPS / diagnóstico | F3 |
 
+Durante el desarrollo, la esquina inferior izquierda muestra `V0.1.0 | rama | commit`. Si esa línea no aparece, Godot no está ejecutando esta copia del proyecto.
+
 Mando: A salto, X ligero, Y pesado, B dash, LB bloqueo, stick izquierdo mover.
 
 ## Documentación

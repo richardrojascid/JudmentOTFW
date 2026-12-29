@@ -13,6 +13,7 @@ Build jugable integrada de Costa del Apocalipsis con combate y progresión bási
 - Guardado versión 3 (vida, respawn, almas)
 - Sección Costa ampliada (~96 tiles), respawn, entrada bloqueada, marcador de jefe futuro
 - Diagnóstico F3 ampliado (renderer, ms, enemigos, partículas)
+- Indicador visible de versión, rama y commit (`BuildIdentity`)
 - Scripts de automatización `.sh` / `.ps1`, `assets/art_pipeline/ESPECIFICACION_ARTE_ES.md`
 - `docs/consolidated-v010-report.md`
 

@@ -15,6 +15,7 @@
 - Salud, almas, reliquias, respawn, guardado v3
 - Costa del Apocalipsis ampliada (exploración, combate, entrada bloqueada, zona jefe futuro)
 - HUD, pausa, overlay de rendimiento (F3)
+- Indicador visible de versión, rama y commit
 - Herramientas `tools/*.sh` y `tools/*.ps1`
 - Especificación de arte externo (español)
 

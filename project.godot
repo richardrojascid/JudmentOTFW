@@ -22,6 +22,7 @@ config/icon="res://icon.svg"
 [autoload]
 
 App="*res://scripts/autoload/app.gd"
+BuildIdentity="*res://scripts/debug/build_identity.gd"
 EventBus="*res://scripts/autoload/event_bus.gd"
 SettingsManager="*res://scripts/autoload/settings_manager.gd"
 SaveManager="*res://scripts/autoload/save_manager.gd"
