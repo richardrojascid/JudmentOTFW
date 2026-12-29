@@ -65,9 +65,11 @@ No son el FPS del PC del propietario. Hardware: Mesa llvmpipe. Renderer: `gl_com
 
 | Perfil | FPS medido en esta VM |
 |--------|------------------------|
-| low | 21 |
-| medium | 13 |
-| high | 18 |
+| low | 29 |
+| medium | 21 |
+| high | 22 |
+
+Medición en HEAD `7518f99` (`V0.1.3 | develop | 7518f99`). Las capturas se tomaron en el mismo commit.
 
 Objetivo 60 FPS: PC del propietario (RTX 3050).
 
