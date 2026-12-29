@@ -1,0 +1,43 @@
+{
+  "version": "0.1.2",
+  "provisional": true,
+  "note": "Recursos provisionales. No son arte final.",
+  "sheet": "res://assets/provisional/v012/sprites/alia_sheet_provisional.png",
+  "frame_width": 16,
+  "frame_height": 32,
+  "sheet_columns": 24,
+  "pivot": {"x": 8, "y": 32, "note": "Pies en el borde inferior. Sprite2D centrado con offset (0, -16)."},
+  "sprite_offset": {"x": 0, "y": -16},
+  "filter": "nearest",
+  "anchors": {
+    "HairAnchor": {"x": 0, "y": -28},
+    "ClothAnchor": {"x": 0, "y": -12},
+    "WingAnchor": {"x": 0, "y": -18}
+  },
+  "frames": [
+    {"index": 0, "name": "idle", "file": "alia_idle"},
+    {"index": 1, "name": "idle_alt", "file": "alia_idle_alt"},
+    {"index": 2, "name": "walk", "file": "alia_walk"},
+    {"index": 3, "name": "run", "file": "alia_run"},
+    {"index": 4, "name": "jump", "file": "alia_jump"},
+    {"index": 5, "name": "double_jump", "file": "alia_double_jump"},
+    {"index": 6, "name": "fall", "file": "alia_fall"},
+    {"index": 7, "name": "land", "file": "alia_land"},
+    {"index": 8, "name": "dash", "file": "alia_dash"},
+    {"index": 9, "name": "glide", "file": "alia_glide"},
+    {"index": 10, "name": "light_1", "file": "alia_light_1"},
+    {"index": 11, "name": "light_2", "file": "alia_light_2"},
+    {"index": 12, "name": "light_3", "file": "alia_light_3"},
+    {"index": 13, "name": "heavy", "file": "alia_heavy"},
+    {"index": 14, "name": "air", "file": "alia_air"},
+    {"index": 15, "name": "down", "file": "alia_down"},
+    {"index": 16, "name": "block", "file": "alia_block"},
+    {"index": 17, "name": "parry", "file": "alia_parry"},
+    {"index": 18, "name": "counter", "file": "alia_counter"},
+    {"index": 19, "name": "hurt", "file": "alia_hurt"},
+    {"index": 20, "name": "death", "file": "alia_death"},
+    {"index": 21, "name": "execute", "file": "alia_execute"},
+    {"index": 22, "name": "transform", "file": "alia_transform"},
+    {"index": 23, "name": "wings", "file": "alia_wings"}
+  ]
+}
