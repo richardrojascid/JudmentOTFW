@@ -10,6 +10,8 @@ const PROFILE_PATHS: Dictionary = {
 
 var current_profile: GraphicsProfile
 var current_profile_id: String = "medium"
+var reduce_flashes: bool = false
+var reduce_camera_shake: bool = false
 
 
 func _ready() -> void:
@@ -27,6 +29,16 @@ func apply_profile(profile_id: String) -> void:
 	current_profile_id = current_profile.profile_id
 	Engine.max_fps = current_profile.max_fps
 	EventBus.graphics_profile_changed.emit(current_profile_id)
+
+
+func set_reduce_flashes(value: bool) -> void:
+	reduce_flashes = value
+
+
+func set_reduce_camera_shake(value: bool) -> void:
+	reduce_camera_shake = value
+	if CombatFeedback != null:
+		CombatFeedback.shake_enabled = not value
 
 
 func is_particles_enabled() -> bool:
@@ -72,4 +84,11 @@ func weather_scale() -> float:
 func vfx_scale() -> float:
 	if current_profile == null:
 		return 1.0
-	return current_profile.vfx_scale
+	var scale := current_profile.vfx_scale
+	if reduce_flashes:
+		scale *= 0.4
+	return scale
+
+
+func flash_scale() -> float:
+	return 0.25 if reduce_flashes else 1.0

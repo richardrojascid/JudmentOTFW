@@ -12,6 +12,17 @@ costa.room01.title,Apocalypse Coast — section 01,Costa del Apocalipsis — Sec
 costa.room01.hint,Provisional first playable room,Primera sala jugable provisional
 costa.v010.hint,V0.1.0 — explore fight collect souls,V0.1.0 — explora combate recoge almas
 costa.v011.hint,V0.1.1 — storm coast to the fortress,V0.1.1 — costa en tormenta hacia la fortaleza
+costa.v012.hint,V0.1.2 — combat evolution on the coast,V0.1.2 — evolución de combate en la costa
+costa.encounter.ground,Ground combat,Combate terrestre
+costa.encounter.air,Air combat,Combate aéreo
+costa.encounter.down,Down attack,Ataque descendente
+costa.encounter.parry,Parry window,Ventana de parry
+costa.encounter.execute,Execute when vulnerable,Ejecución si es vulnerable
+hud.energy,Energy: %d,Energía: %d
+lab.damage,Damage: %d,Daño: %d
+lab.combo,Combo: %d,Combo: %d
+settings.reduce_flashes,Reduce flashes,Reducir destellos
+settings.reduce_shake,Reduce camera shake,Reducir sacudida
 lab.title,Graphics lab,Laboratorio gráfico
 interact.relic_hint,Press E — test relic,Pulsa E — reliquia de prueba
 relic.test.name,Test relic (provisional),Reliquia de prueba (provisional)
@@ -23,4 +34,4 @@ hud.relics,Relics: %d,Reliquias: %d
 respawn.marker,Respawn point,Punto de respawn
 world.blocked_entrance,Blocked — progress required,Bloqueado — requiere progresión
 world.boss_zone_reserved,Boss zone reserved (future),Zona de jefe reservada (futuro)
-controls.hint,Move A/D Jump Space Attack J/K Dash L Block U,Pulsa A/D mover Espacio salto J/K atacar L dash U bloqueo
+controls.hint,Move A/D Jump Space Attack J/K Dash L Block/Parry U Execute F,Pulsa A/D mover Espacio salto J/K atacar L dash U bloqueo/parry F ejecutar

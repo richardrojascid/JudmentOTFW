@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="AbilityUnlockConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/ability_unlock_config.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+starting_abilities = PackedStringArray("move", "jump", "light_attack", "heavy_attack", "block")
+unlockable_abilities = PackedStringArray("double_jump", "dash", "air_dash", "glide", "air_attack", "down_attack", "dash_attack", "parry", "counter", "execute", "celestial_energy")
