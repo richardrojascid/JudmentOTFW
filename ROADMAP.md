@@ -2,7 +2,7 @@
 
 ## V0.0.1 — base técnica
 
-Estado: implementada, pendiente de confirmación del propietario.
+Estado: confirmada por el propietario el 2026-12-29.
 
 Entrega:
 
@@ -17,7 +17,7 @@ No incluye combate completo, enemigos finales ni cinemáticas.
 
 ## V0.0.2 — propuesta, no iniciada
 
-Esta versión no debe comenzar hasta que el propietario apruebe V0.0.1.
+V0.0.1 ya fue confirmada. V0.0.2 sigue sin iniciarse hasta que el propietario pida arrancarla.
 
 Propuesta sujeta a aprobación:
 

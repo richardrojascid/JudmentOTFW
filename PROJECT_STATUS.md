@@ -3,8 +3,8 @@
 ## Versión
 
 - Versión: V0.0.1
-- Estado: implementada, **no aprobada**
-- Aprobación: pendiente de que el propietario confirme que el proyecto abre y que TechnicalSandbox funciona
+- Estado: **aprobada por el propietario**
+- Aprobación: el propietario confirmó el 2026-12-29 que el proyecto funciona
 
 ## Completado en V0.0.1
 
@@ -18,7 +18,7 @@
 
 ## Resultado de pruebas
 
-Las pruebas se ejecutaron de verdad en esta máquina. El detalle está en el informe de cierre. La versión sigue sin aprobación del propietario.
+Las pruebas se ejecutaron de verdad en esta máquina. El detalle está en el informe de cierre. El propietario confirmó después que el proyecto funciona en su escritorio.
 
 ## No iniciado
 
@@ -34,7 +34,7 @@ Las pruebas se ejecutaron de verdad en esta máquina. El detalle está en el inf
 - El entorno de validación actual usa OpenGL por software
 - Las plantillas de exportación pueden no estar instaladas
 - 640×360 sigue siendo una propuesta aplicada, no una decisión narrativa confirmada
-- El repositorio no debe publicarse sin autorización
+- El propietario autorizó commit y push para que los cambios queden en GitHub
 
 ## Decisiones pendientes
 

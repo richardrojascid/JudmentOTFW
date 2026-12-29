@@ -2,7 +2,7 @@
 
 ## V0.0.1 — 2026-12-29
 
-Base técnica inicial. Pendiente de confirmación del propietario.
+Base técnica inicial. El propietario confirmó el 2026-12-29 que el proyecto funciona.
 
 ### Añadido
 
@@ -22,4 +22,7 @@ Base técnica inicial. Pendiente de confirmación del propietario.
 - Enemigos finales
 - Cinemáticas
 - Sistemas avanzados
-- Publicación remota
+
+### Publicación
+
+- El propietario autorizó commit y push. V0.0.1 quedó en `origin/develop`.

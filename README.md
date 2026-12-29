@@ -11,7 +11,7 @@ Este repositorio contiene la base técnica de *Judgment of the Fallen Wings*, un
 
 ## Estado
 
-La V0.0.1 está implementada y **pendiente de confirmación del propietario**. No se considera aprobada hasta que el propietario verifique que el proyecto abre y que `TechnicalSandbox` funciona.
+La V0.0.1 fue confirmada por el propietario el 2026-12-29: el proyecto funciona. V0.0.2 no se ha iniciado.
 
 ## Cómo abrir el proyecto
 
@@ -56,4 +56,4 @@ Los recursos de `assets/provisional/` son marcadores técnicos originales, no ar
 
 ## Publicación
 
-No publicar este repositorio en remoto sin autorización expresa del propietario.
+El propietario autorizó commit y push para que los cambios queden disponibles en GitHub.
