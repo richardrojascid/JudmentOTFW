@@ -63,7 +63,7 @@ Capturas de viewport 640×360 con la escena visible (no negras), tomadas con ven
 - Costa V0.1.1
 - Laboratorio gráfico
 
-Copias en el Project store: `media/v011-costa-playable.png`, `media/v011-graphics-lab.png`, `media/v011-costa-window.png`, `media/v011-lab-window.png`. El indicador visible en esas capturas es `V0.1.1 | develop | a132988`.
+Copias en el Project store: `media/v011-costa-playable.png`, `media/v011-graphics-lab.png`, `media/v011-costa-window.png`, `media/v011-lab-window.png`. El indicador visible muestra `V0.1.1`, la rama `develop` y el commit real de HEAD.
 
 ## Recursos provisionales
 
