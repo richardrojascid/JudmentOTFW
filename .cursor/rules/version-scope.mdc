@@ -1,0 +1,12 @@
+---
+description: Mantener el alcance de cada versión y no ampliarlo sin autorización
+alwaysApply: true
+---
+
+# Alcance de versión
+
+- Mantener el alcance de la versión en curso.
+- No iniciar la versión siguiente sin aprobación del propietario.
+- No eliminar funciones existentes sin autorización.
+- No modificar archivos fuera del alcance pedido.
+- No declarar una versión aprobada hasta que el propietario confirme que funciona.

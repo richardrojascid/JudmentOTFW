@@ -1,0 +1,11 @@
+---
+description: Ejecutar pruebas, corregir errores y documentar los cambios
+alwaysApply: true
+---
+
+# Pruebas y documentación
+
+- Ejecutar las pruebas del TEST_PLAN.md y corregir los errores detectados.
+- Documentar cada cambio relevante en CHANGELOG.md y PROJECT_STATUS.md.
+- No inventar resultados de pruebas, capturas ni versiones de herramientas.
+- Registrar riesgos y decisiones pendientes.

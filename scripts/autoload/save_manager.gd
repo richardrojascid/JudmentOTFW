@@ -1,0 +1,59 @@
+extends Node
+
+## Guardado local versionado en user://. V0.0.1 no cifra ni sincroniza en la nube.
+
+const SAVE_DIR: String = "user://saves"
+const CURRENT_VERSION: int = SaveGameData.CURRENT_VERSION
+
+
+func _ready() -> void:
+	DirAccess.make_dir_recursive_absolute(SAVE_DIR)
+
+
+func slot_path(slot: int) -> String:
+	return "%s/slot_%d.json" % [SAVE_DIR, slot]
+
+
+func write_save(data: SaveGameData) -> Error:
+	data.version = CURRENT_VERSION
+	var file := FileAccess.open(slot_path(data.slot), FileAccess.WRITE)
+	if file == null:
+		return FileAccess.get_open_error()
+	file.store_string(JSON.stringify(data.to_dictionary(), "\t"))
+	EventBus.save_written.emit(data.slot, data.version)
+	return OK
+
+
+func read_save(slot: int) -> SaveGameData:
+	var path := slot_path(slot)
+	if not FileAccess.file_exists(path):
+		var empty := SaveGameData.new()
+		empty.slot = slot
+		return empty
+	var file := FileAccess.open(path, FileAccess.READ)
+	if file == null:
+		var fallback := SaveGameData.new()
+		fallback.slot = slot
+		return fallback
+	var parsed: Variant = JSON.parse_string(file.get_as_text())
+	if typeof(parsed) != TYPE_DICTIONARY:
+		var invalid := SaveGameData.new()
+		invalid.slot = slot
+		return invalid
+	var data := SaveGameData.from_dictionary(parsed)
+	data = migrate(data)
+	EventBus.save_loaded.emit(data.slot, data.version)
+	return data
+
+
+func migrate(data: SaveGameData) -> SaveGameData:
+	# Hueco para migraciones futuras. V0.0.1 solo reconoce la versión 1.
+	if data.version < CURRENT_VERSION:
+		data.version = CURRENT_VERSION
+	return data
+
+
+func delete_save(slot: int) -> void:
+	var path := slot_path(slot)
+	if FileAccess.file_exists(path):
+		DirAccess.remove_absolute(path)

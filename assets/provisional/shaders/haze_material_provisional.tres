@@ -1,0 +1,8 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/provisional/shaders/haze_provisional.gdshader" id="1"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/haze_strength = 0.10
+shader_parameter/haze_color = Color(0.18, 0.12, 0.16, 1)

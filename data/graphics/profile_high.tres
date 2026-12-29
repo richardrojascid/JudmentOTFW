@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="GraphicsProfile" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/graphics_profile.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+profile_id = "high"
+display_name_key = "graphics.high"
+rendering_method = "forward_plus"
+max_fps = 60
+enable_particles = true
+enable_lights = true
+enable_shaders = true
+light_energy_scale = 1.15
+particle_amount_scale = 1.0

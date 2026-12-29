@@ -1,0 +1,10 @@
+---
+description: Leer la documentación antes de implementar cualquier cambio
+alwaysApply: true
+---
+
+# Leer la documentación antes de implementar
+
+Antes de implementar o modificar código, leer README.md, GDD.md, TDD.md, ART_BIBLE.md, STORY_BIBLE.md, ROADMAP.md, PROJECT_STATUS.md, TEST_PLAN.md, ASSET_LICENSES.md y CHANGELOG.md.
+
+Respetar las decisiones confirmadas. No tratar una propuesta pendiente como si ya estuviera aprobada.

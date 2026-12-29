@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+chmod +x "${ROOT}/tools/"*.sh
+echo "== Importación =="
+"${ROOT}/tools/detect_import_errors.sh"
+echo "== GDScript =="
+"${ROOT}/tools/validate_gdscript.sh"
+echo "== Tests headless =="
+"${ROOT}/tools/run_headless_tests.sh"
+echo "== TechnicalSandbox headless =="
+SANDBOX_HEADLESS=1 "${ROOT}/tools/run_technical_sandbox.sh"
+echo "== Exportación de desarrollo =="
+set +e
+"${ROOT}/tools/export_dev.sh"
+export_code=$?
+set -e
+if [[ "${export_code}" -eq 2 ]]; then
+  echo "Exportación omitida: faltan plantillas."
+elif [[ "${export_code}" -ne 0 ]]; then
+  exit "${export_code}"
+fi
+echo "QA V0.0.1 completado."

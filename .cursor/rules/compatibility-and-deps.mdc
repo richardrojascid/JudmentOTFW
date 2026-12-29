@@ -1,0 +1,11 @@
+---
+description: Mantener compatibilidad multiplataforma y evitar dependencias innecesarias
+alwaysApply: true
+---
+
+# Compatibilidad y dependencias
+
+- Mantener compatibilidad multiplataforma.
+- Evitar dependencias innecesarias.
+- No instalar herramientas de pago ni contratar servicios sin autorización.
+- Preferir APIs de Godot 4.x y GDScript tipado.

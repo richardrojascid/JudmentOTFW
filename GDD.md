@@ -1,0 +1,63 @@
+# GDD — Judgment of the Fallen Wings
+
+## Identificación
+
+- Nombre: Judgment of the Fallen Wings
+- Estudio provisional: Nexora Games
+- Versión documentada: V0.0.1
+- Género previsto: metroidvania / hack and slash
+- Tono: fantasía oscura
+
+## Objetivo de producto
+
+Juego comercial multiplataforma con identidad artística original. La referencia de calidad de combate es *Blasphemous*. La referencia de profundidad cinematográfica es *The Last Night*. No se copiarán assets, personajes, música ni diseños protegidos de esas obras.
+
+## Decisiones confirmadas
+
+- Protagonista: ALIA, ángel caído que desciende a través de nueve infiernos.
+- Personajes centrales: ALIA, IRIA y Sariel.
+- El juego incluye almas, reliquias, habilidades desbloqueables, exploración y backtracking.
+- Existe un sistema moral llamado Juicio, basado en Expiación y Condena.
+- Ambientación inicial: Costa del Apocalipsis.
+- Prioridad de jugabilidad 2D con profundidad visual 2.5D.
+- Idioma de implementación: GDScript tipado sobre Godot 4.x estable.
+
+## Alcance de V0.0.1
+
+V0.0.1 valida la base técnica. Incluye:
+
+- Estructura modular del proyecto
+- Escena `TechnicalSandbox`
+- Marcador provisional de ALIA
+- Cámara, suelo, plataformas, iluminación básica, capas de parallax e indicador de FPS
+- Stubs de guardado, localización, perfiles gráficos, hitbox/hurtbox, máquina de estados y Juicio
+
+V0.0.1 no incluye combate completo, enemigos finales, cinemáticas ni sistemas avanzados.
+
+## Propuestas pendientes de aprobación
+
+Estas propuestas no son decisiones confirmadas:
+
+- Resolución lógica 640×360 con escalado entero y salida 1920×1080
+- Lista exacta de plataformas comerciales
+- Moveset de combate de ALIA
+- Identidad jugable de IRIA y Sariel
+- Nombres y orden detallado de los nueve infiernos
+- Valores, reglas y consecuencias de Expiación y Condena
+- Catálogo de almas, reliquias y habilidades
+- Mapa de la Costa del Apocalipsis
+- Dirección de audio y banda sonora
+- Monetización, distribución y clasificación por edades
+
+## Pilares de diseño propuestos
+
+Pendientes de aprobación:
+
+1. Combate preciso y deliberado.
+2. Exploración con retorno a zonas ya visitadas.
+3. Atmósfera cinematográfica mediante capas, luz y composición.
+4. Juicio como lectura moral de las acciones del jugador.
+
+## Fuera de alcance actual
+
+Cualquier mecánica, zona, enemigo o cinemática no listada en “Decisiones confirmadas” permanece fuera de la V0.0.1.
