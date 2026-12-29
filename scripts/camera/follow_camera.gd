@@ -11,6 +11,11 @@ extends Camera2D
 @export var world_limit_bottom: int = 360
 @export var look_ahead_distance: float = 48.0
 @export var look_ahead_smoothing: float = 6.0
+@export var default_zoom: float = 1.0
+@export var cinematic_zoom: float = 0.92
+@export var zoom_smoothing: float = 4.0
+
+var _target_zoom: float = 1.0
 
 var _target: Node2D
 var _look_ahead_offset: float = 0.0
@@ -31,6 +36,8 @@ func _ready() -> void:
 		_target = get_node_or_null(target_path) as Node2D
 	if _target == null:
 		_target = get_tree().get_first_node_in_group("alia_marker") as Node2D
+	_target_zoom = default_zoom
+	zoom = Vector2(default_zoom, default_zoom)
 	if _target != null:
 		global_position = _compute_desired_position(0.0)
 
@@ -44,6 +51,7 @@ func _physics_process(delta: float) -> void:
 	var smooth := look_ahead_smoothing if look_ahead_smoothing > 0.0 else follow_smoothing
 	_look_ahead_offset = lerpf(_look_ahead_offset, desired_lookahead, clampf(delta * smooth, 0.0, 1.0))
 	global_position = _compute_desired_position(_look_ahead_offset)
+	zoom = zoom.lerp(Vector2(_target_zoom, _target_zoom), clampf(delta * zoom_smoothing, 0.0, 1.0))
 	if _zone_follow_smoothing > 0.0:
 		position_smoothing_speed = _zone_follow_smoothing
 	else:
@@ -58,9 +66,17 @@ func apply_zone_limits(left: int, top: int, right: int, bottom: int) -> void:
 	_apply_world_limits()
 
 
-func apply_zone_tuning(lookahead_scale: float, smoothing: float) -> void:
+func apply_zone_tuning(lookahead_scale: float, smoothing: float, zone_zoom: float = -1.0) -> void:
 	_zone_look_ahead_scale = lookahead_scale
 	_zone_follow_smoothing = smoothing
+	if zone_zoom > 0.0:
+		_target_zoom = zone_zoom
+	else:
+		_target_zoom = default_zoom
+
+
+func set_cinematic_zoom(enabled: bool) -> void:
+	_target_zoom = cinematic_zoom if enabled else default_zoom
 
 
 func reset_zone_tuning() -> void:

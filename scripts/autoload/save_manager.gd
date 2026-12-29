@@ -51,6 +51,12 @@ func migrate(data: SaveGameData) -> SaveGameData:
 		if data.last_scene_path.is_empty():
 			data.last_scene_path = ""
 		data.version = 2
+	if data.version < 3:
+		if data.player_max_health <= 0:
+			data.player_max_health = 100
+		if data.player_current_health <= 0:
+			data.player_current_health = data.player_max_health
+		data.version = 3
 	if data.version < CURRENT_VERSION:
 		data.version = CURRENT_VERSION
 	return data

@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://scripts/player/alia_marker.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/provisional/sprites/alia_marker_provisional.png" id="2"]
@@ -6,6 +6,11 @@
 [ext_resource type="Script" path="res://scripts/player/alia_idle_state.gd" id="4"]
 [ext_resource type="Script" path="res://scripts/components/hurtbox_component.gd" id="5"]
 [ext_resource type="Script" path="res://scripts/components/health_component.gd" id="6"]
+[ext_resource type="Script" path="res://scripts/components/damageable.gd" id="7"]
+[ext_resource type="Script" path="res://scripts/player/alia_combat.gd" id="8"]
+[ext_resource type="Resource" path="res://data/player/alia_movement_default.tres" id="9"]
+[ext_resource type="Resource" path="res://data/player/alia_combat_default.tres" id="10"]
+[ext_resource type="Script" path="res://scripts/components/hitbox_component.gd" id="11"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
 size = Vector2(10, 28)
@@ -13,10 +18,20 @@ size = Vector2(10, 28)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_hurt"]
 size = Vector2(12, 30)
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_light"]
+size = Vector2(18, 14)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_heavy"]
+size = Vector2(24, 18)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_air"]
+size = Vector2(20, 16)
+
 [node name="AliaMarker" type="CharacterBody2D"]
 collision_layer = 2
 collision_mask = 1
 script = ExtResource("1")
+movement_config = ExtResource("9")
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
 texture_filter = 1
@@ -44,11 +59,10 @@ script = ExtResource("3")
 script = ExtResource("4")
 
 [node name="HurtboxComponent" type="Area2D" parent="."]
-collision_layer = 0
-collision_mask = 0
+collision_layer = 8
+collision_mask = 16
 script = ExtResource("5")
 team = &"player"
-invulnerable = true
 
 [node name="HurtboxShape" type="CollisionShape2D" parent="HurtboxComponent"]
 position = Vector2(0, -14)
@@ -56,4 +70,50 @@ shape = SubResource("RectangleShape2D_hurt")
 
 [node name="HealthComponent" type="Node" parent="."]
 script = ExtResource("6")
-enabled = false
+max_health = 100
+enabled = true
+
+[node name="Damageable" type="Node" parent="."]
+script = ExtResource("7")
+hurtbox_path = NodePath("../HurtboxComponent")
+health_path = NodePath("../HealthComponent")
+
+[node name="AliaCombat" type="Node" parent="."]
+script = ExtResource("8")
+combat_config = ExtResource("10")
+owner_body_path = NodePath("..")
+
+[node name="AttackHitboxes" type="Node2D" parent="AliaCombat"]
+
+[node name="LightHitbox" type="Area2D" parent="AliaCombat/AttackHitboxes"]
+position = Vector2(14, -14)
+collision_layer = 16
+collision_mask = 8
+script = ExtResource("11")
+damage = 8
+team = &"player"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="AliaCombat/AttackHitboxes/LightHitbox"]
+shape = SubResource("RectangleShape2D_light")
+
+[node name="HeavyHitbox" type="Area2D" parent="AliaCombat/AttackHitboxes"]
+position = Vector2(16, -12)
+collision_layer = 16
+collision_mask = 8
+script = ExtResource("11")
+damage = 18
+team = &"player"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="AliaCombat/AttackHitboxes/HeavyHitbox"]
+shape = SubResource("RectangleShape2D_heavy")
+
+[node name="AirHitbox" type="Area2D" parent="AliaCombat/AttackHitboxes"]
+position = Vector2(12, -18)
+collision_layer = 16
+collision_mask = 8
+script = ExtResource("11")
+damage = 12
+team = &"player"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="AliaCombat/AttackHitboxes/AirHitbox"]
+shape = SubResource("RectangleShape2D_air")

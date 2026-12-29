@@ -10,6 +10,7 @@ extends Area2D
 @export var limit_bottom: int = 360
 @export var look_ahead_scale: float = 1.0
 @export var follow_smoothing: float = -1.0
+@export var zone_zoom: float = -1.0
 
 var _camera: FollowCamera
 var _alia_inside: bool = false
@@ -57,4 +58,4 @@ func _apply_zone() -> void:
 	if _camera == null or not _alia_inside:
 		return
 	_camera.apply_zone_limits(limit_left, limit_top, limit_right, limit_bottom)
-	_camera.apply_zone_tuning(look_ahead_scale, follow_smoothing)
+	_camera.apply_zone_tuning(look_ahead_scale, follow_smoothing, zone_zoom)

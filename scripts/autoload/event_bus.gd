@@ -10,3 +10,9 @@ signal save_loaded(slot: int, version: int)
 signal debug_overlay_toggled(visible: bool)
 signal relic_collected(relic_id: String)
 signal room_position_saved(slot: int, scene_path: String)
+signal player_damaged(amount: int, current_health: int)
+signal player_died
+signal player_respawned
+signal player_respawn_requested(position: Vector2)
+signal souls_changed(total: int)
+signal soul_collected(amount: int)

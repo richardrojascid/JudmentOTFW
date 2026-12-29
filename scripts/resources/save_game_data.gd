@@ -3,7 +3,7 @@ extends Resource
 
 ## Contenedor versionado del guardado local. V0.0.2 añade posición de sala/sandbox.
 
-const CURRENT_VERSION: int = 2
+const CURRENT_VERSION: int = 3
 
 @export var version: int = CURRENT_VERSION
 @export var slot: int = 0
@@ -17,6 +17,11 @@ const CURRENT_VERSION: int = 2
 @export var last_scene_path: String = ""
 @export var player_position_x: float = 0.0
 @export var player_position_y: float = 0.0
+@export var player_current_health: int = 100
+@export var player_max_health: int = 100
+@export var last_respawn_x: float = 0.0
+@export var last_respawn_y: float = 0.0
+@export var soul_count_runtime: int = 0
 
 
 func to_dictionary() -> Dictionary:
@@ -33,6 +38,11 @@ func to_dictionary() -> Dictionary:
 		"last_scene_path": last_scene_path,
 		"player_position_x": player_position_x,
 		"player_position_y": player_position_y,
+		"player_current_health": player_current_health,
+		"player_max_health": player_max_health,
+		"last_respawn_x": last_respawn_x,
+		"last_respawn_y": last_respawn_y,
+		"soul_count_runtime": soul_count_runtime,
 	}
 
 
@@ -50,4 +60,9 @@ static func from_dictionary(data: Dictionary) -> SaveGameData:
 	save.last_scene_path = str(data.get("last_scene_path", ""))
 	save.player_position_x = float(data.get("player_position_x", 0.0))
 	save.player_position_y = float(data.get("player_position_y", 0.0))
+	save.player_current_health = int(data.get("player_current_health", 100))
+	save.player_max_health = int(data.get("player_max_health", 100))
+	save.last_respawn_x = float(data.get("last_respawn_x", 0.0))
+	save.last_respawn_y = float(data.get("last_respawn_y", 0.0))
+	save.soul_count_runtime = int(data.get("soul_count_runtime", 0))
 	return save

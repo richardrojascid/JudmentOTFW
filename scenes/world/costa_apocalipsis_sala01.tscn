@@ -1,4 +1,4 @@
-[gd_scene load_steps=20 format=3]
+[gd_scene load_steps=21 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/costa_apocalipsis_sala01.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/provisional/backgrounds/sky_provisional.png" id="2"]
@@ -11,6 +11,7 @@
 [ext_resource type="Texture2D" path="res://assets/provisional/ui/light_cookie_provisional.png" id="9"]
 [ext_resource type="Texture2D" path="res://assets/provisional/ui/ash_particle_provisional.png" id="10"]
 [ext_resource type="PackedScene" path="res://scenes/ui/fps_overlay.tscn" id="11"]
+[ext_resource type="PackedScene" path="res://scenes/ui/game_hud.tscn" id="18"]
 [ext_resource type="Material" path="res://assets/provisional/shaders/haze_material_provisional.tres" id="12"]
 [ext_resource type="Script" path="res://scripts/systems/juicio_system.gd" id="13"]
 [ext_resource type="Script" path="res://scripts/systems/exploration_stub.gd" id="14"]
@@ -146,7 +147,7 @@ collision_layer = 0
 collision_mask = 2
 script = ExtResource("16")
 camera_path = NodePath("../../FollowCamera")
-limit_right = 768
+limit_right = 1536
 limit_bottom = 360
 look_ahead_scale = 1.15
 follow_smoothing = 7.0
@@ -159,7 +160,7 @@ position = Vector2(80, 280)
 script = ExtResource("8")
 target_path = NodePath("../AliaMarker")
 look_ahead_distance = 40.0
-world_limit_right = 768
+world_limit_right = 1536
 world_limit_bottom = 360
 
 [node name="JuicioSystem" type="Node" parent="."]
@@ -204,5 +205,7 @@ offset_right = 300.0
 offset_bottom = 356.0
 theme_override_colors/font_color = Color(0.82, 0.78, 0.66, 1)
 theme_override_font_sizes/font_size = 8
+
+[node name="GameHud" parent="UI" instance=ExtResource("18")]
 
 [node name="FpsOverlay" parent="UI" instance=ExtResource("11")]

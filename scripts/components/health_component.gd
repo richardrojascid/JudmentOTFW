@@ -6,14 +6,26 @@ extends Node
 signal health_changed(current: int, maximum: int)
 signal depleted
 
-@export var max_health: int = 1
-@export var enabled: bool = false
+@export var max_health: int = 100
+@export var enabled: bool = true
 
-var current_health: int = 1
+var current_health: int = 100
 
 
 func _ready() -> void:
 	current_health = max_health
+
+
+func reset_health() -> void:
+	current_health = max_health
+	health_changed.emit(current_health, max_health)
+
+
+func heal(amount: int) -> void:
+	if not enabled or amount <= 0:
+		return
+	current_health = mini(current_health + amount, max_health)
+	health_changed.emit(current_health, max_health)
 
 
 func apply_damage(amount: int) -> void:

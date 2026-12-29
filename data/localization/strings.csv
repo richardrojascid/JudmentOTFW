@@ -8,10 +8,17 @@ graphics.low,Low,Bajo
 graphics.medium,Medium,Medio
 graphics.high,High,Alto
 debug.fps,FPS,FPS
-costa.room01.title,Apocalypse Coast — Room 01,Costa del Apocalipsis — Sala 01
-costa.room01.hint,Provisional first playable room (V0.0.2),Primera sala jugable provisional (V0.0.2)
+costa.room01.title,Apocalypse Coast — section 01,Costa del Apocalipsis — Sección 01
+costa.room01.hint,Provisional first playable room,Primera sala jugable provisional
+costa.v010.hint,V0.1.0 — explore fight collect souls,V0.1.0 — explora combate recoge almas
 interact.relic_hint,Press E — test relic,Pulsa E — reliquia de prueba
 relic.test.name,Test relic (provisional),Reliquia de prueba (provisional)
 relic.test.desc,Sandbox pickup without a final catalog.,Recogida de sandbox sin catálogo definitivo.
 relic.collected_yes,Relic collected: test,Reliquia recogida: prueba
 relic.collected_no,Relic pending on the path,Reliquia pendiente en el recorrido
+hud.souls,Souls: %d,Almas: %d
+hud.relics,Relics: %d,Reliquias: %d
+respawn.marker,Respawn point,Punto de respawn
+world.blocked_entrance,Blocked — progress required,Bloqueado — requiere progresión
+world.boss_zone_reserved,Boss zone reserved (future),Zona de jefe reservada (futuro)
+controls.hint,Move A/D Jump Space Attack J/K Dash L Block U,Pulsa A/D mover Espacio salto J/K atacar L dash U bloqueo

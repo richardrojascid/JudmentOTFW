@@ -1,8 +1,8 @@
 extends Node
 
-## Punto de arranque de servicios. No contiene reglas de combate ni narrativa jugable.
+## Punto de arranque de servicios. V0.1.0 registra combate y movimiento.
 
-const GAME_VERSION: String = "0.0.2"
+const GAME_VERSION: String = "0.1.0"
 const GAME_TITLE: String = "Judgment of the Fallen Wings"
 const STUDIO_NAME: String = "Nexora Games"
 
@@ -21,6 +21,17 @@ func _ensure_input_map() -> void:
 	_bind_keys("pause", [KEY_ESCAPE])
 	_bind_keys("interact", [KEY_E, KEY_ENTER])
 	_bind_keys("debug_toggle", [KEY_F3])
+	_bind_keys("attack_light", [KEY_J, KEY_KP_1])
+	_bind_keys("attack_heavy", [KEY_K, KEY_KP_2])
+	_bind_keys("dash", [KEY_L, KEY_SHIFT, KEY_KP_3])
+	_bind_keys("block", [KEY_U, KEY_KP_4])
+	_bind_joypad_button("jump", JOY_BUTTON_A)
+	_bind_joypad_button("attack_light", JOY_BUTTON_X)
+	_bind_joypad_button("attack_heavy", JOY_BUTTON_Y)
+	_bind_joypad_button("dash", JOY_BUTTON_B)
+	_bind_joypad_button("block", JOY_BUTTON_LEFT_SHOULDER)
+	_bind_joy_axis("move_left", JOY_AXIS_LEFT_X, -1.0)
+	_bind_joy_axis("move_right", JOY_AXIS_LEFT_X, 1.0)
 
 
 func _bind_keys(action: String, keys: Array) -> void:
@@ -31,3 +42,22 @@ func _bind_keys(action: String, keys: Array) -> void:
 		event.physical_keycode = key
 		if not InputMap.action_has_event(action, event):
 			InputMap.action_add_event(action, event)
+
+
+func _bind_joypad_button(action: String, button: JoyButton) -> void:
+	if not InputMap.has_action(action):
+		InputMap.add_action(action)
+	var event := InputEventJoypadButton.new()
+	event.button_index = button
+	if not InputMap.action_has_event(action, event):
+		InputMap.action_add_event(action, event)
+
+
+func _bind_joy_axis(action: String, axis: JoyAxis, sign: float) -> void:
+	if not InputMap.has_action(action):
+		InputMap.add_action(action)
+	var event := InputEventJoypadMotion.new()
+	event.axis = axis
+	event.axis_value = sign
+	if not InputMap.action_has_event(action, event):
+		InputMap.action_add_event(action, event)

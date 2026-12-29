@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="CombatConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/combat_config.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+light_damage = 8
+heavy_damage = 18
+air_attack_damage = 12
+combo_window_sec = 0.38
+light_hit_count = 3
+light_active_start = 0.06
+light_active_end = 0.14
+heavy_windup = 0.18
+heavy_active_end = 0.32
+air_active_start = 0.05
+air_active_end = 0.16
+dodge_duration = 0.22
+dodge_i_frames = 0.2
+block_damage_reduction = 0.55
+counter_window_sec = 0.14
+counter_damage = 24
+knockback_light = 120.0
+knockback_heavy = 200.0
+hitstop_sec = 0.045
+recovery_light = 0.12
+recovery_heavy = 0.28
+camera_shake_strength = 2.5

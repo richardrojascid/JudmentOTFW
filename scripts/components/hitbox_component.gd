@@ -6,6 +6,7 @@ extends Area2D
 signal hit_hurtbox(hurtbox: HurtboxComponent)
 
 @export var damage: int = 0
+@export var knockback_x: float = 0.0
 @export var team: StringName = &"neutral"
 @export var active: bool = false
 
@@ -29,4 +30,6 @@ func _on_area_entered(area: Area2D) -> void:
 		if hurtbox.team == team:
 			return
 		hit_hurtbox.emit(hurtbox)
+		if CombatFeedback != null:
+			CombatFeedback.request_hitstop(0.04)
 		hurtbox.receive_hit(self)

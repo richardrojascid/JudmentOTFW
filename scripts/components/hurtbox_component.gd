@@ -15,6 +15,10 @@ func _ready() -> void:
 
 
 func receive_hit(hitbox: HitboxComponent) -> void:
-	if invulnerable:
+	if invulnerable or hitbox == null:
 		return
 	hit_received.emit(hitbox)
+
+
+func set_invulnerable(value: bool) -> void:
+	invulnerable = value
