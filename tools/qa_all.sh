@@ -14,6 +14,8 @@ echo "== TechnicalSandbox headless =="
 SANDBOX_HEADLESS=1 "${ROOT}/tools/run_technical_sandbox.sh"
 echo "== Laboratorio gráfico headless =="
 SANDBOX_HEADLESS=1 PLAYABLE_SCENE=res://scenes/technical/graphics_lab.tscn "${ROOT}/tools/run_playable_scene.sh"
+echo "== CombatLab headless =="
+SANDBOX_HEADLESS=1 PLAYABLE_SCENE=res://scenes/technical/combat_lab.tscn "${ROOT}/tools/run_playable_scene.sh"
 echo "== Exportación de desarrollo =="
 set +e
 "${ROOT}/tools/export_dev.sh"
@@ -24,4 +26,4 @@ if [[ "${export_code}" -eq 2 ]]; then
 elif [[ "${export_code}" -ne 0 ]]; then
   exit "${export_code}"
 fi
-echo "QA V0.1.1 completado."
+echo "QA V0.1.2 completado."
