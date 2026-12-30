@@ -58,7 +58,7 @@ La hitbox pesada estaba fija en `(16, -12)`, abajo. La pose era `attack_heavy`. 
 - Soldado 28→20; a los 4.5 s sigue en 20.
 - Muerte y reentrada: `key_count=0`. `start_all`: sigue en 0 y el total no sube.
 - Heraldo derrotado: cuenta 0, arena inactiva, guardado true; reactivar no lo revive.
-- `./tools/qa_all.sh`: tests headless `passed=382 failed=0`, `RESULT=OK`. Exportación omitida: faltan plantillas.
+- `./tools/qa_all.sh` tras la implementación: tests headless `passed=382 failed=0`, `RESULT=OK`. Exportación omitida: faltan plantillas. Tras el ajuste de la estela, la suite headless volvió a dar `passed=382 failed=0`.
 - Captura del Heraldo visible y videos cortos de K y de un golpe del soldado, tomados en la Costa con el indicador de versión.
 
 ## Pendiente
@@ -71,4 +71,6 @@ La hitbox pesada estaba fija en `(16, -12)`, abajo. La pose era `attack_heavy`. 
 
 ## Commit
 
-Commit de implementación: `539fd3f` en `develop`. La documentación de este archivo se actualiza en el commit siguiente. Las capturas posteriores deben mostrar el HEAD publicado.
+- Implementación: `539fd3f`
+- Estela del tajo: `b59b317`
+- HEAD publicado: el indicador de las capturas posteriores a este documento.
