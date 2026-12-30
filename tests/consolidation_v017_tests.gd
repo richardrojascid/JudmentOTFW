@@ -14,11 +14,13 @@ func run(host: Node, assert_fn: Callable) -> void:
 	JudgmentSystem.load_from_save()
 	SettingsManager.apply_profile("medium")
 	_test_combat_poses()
+	_test_grips()
 	_test_springs()
 	_test_breathing()
 	_test_idle_unit()
 	_test_assets()
 	_test_settings()
+	await _test_soldier_patrol()
 	await _test_main_scene()
 	await _test_runtime_motion()
 	await _test_runtime_idle()
@@ -62,6 +64,109 @@ func _test_combat_poses() -> void:
 		var tex: Texture2D = AliaAnimationLibrary.clean_texture(pose)
 		all_loaded = all_loaded and tex != null and tex.get_size() == VisualRecoveryCatalog.pose_region_size(AliaAnimationLibrary.pose_data(pose))
 	_ok(all_loaded, "las poses derivadas cargan con el tamaño de su pose base")
+
+
+func _pose_image(pose: String) -> Image:
+	var tex: Texture2D = AliaAnimationLibrary.clean_texture(pose)
+	var image: Image
+	if tex != null:
+		image = tex.get_image()
+	else:
+		var r: Array = AliaAnimationLibrary.pose_data(pose)["region"]
+		image = VisualRecoveryCatalog.alia_atlas().get_image().get_region(Rect2i(int(r[0]), int(r[1]), int(r[2]), int(r[3])))
+	if image.is_compressed():
+		image.decompress()
+	return image
+
+
+func _test_grips() -> void:
+	var seen: Dictionary = {}
+	var broken: PackedStringArray = PackedStringArray()
+	for clip: String in ["light_1", "light_2", "light_3", "heavy"]:
+		for pose: String in AliaAnimationLibrary.poses(clip):
+			if seen.has(pose):
+				continue
+			seen[pose] = true
+			var chain: PackedVector2Array = AliaAnimationLibrary.grip_chain(pose)
+			if chain.size() != 4:
+				broken.append(pose)
+				continue
+			var image: Image = _pose_image(pose)
+			var joined: bool = true
+			for i in 3:
+				var steps: int = maxi(1, ceili(chain[i].distance_to(chain[i + 1]) / 2.0))
+				for k in steps + 1:
+					var t: float = float(k) / float(steps)
+					if i == 2 and t > 0.9:
+						break
+					var p: Vector2i = Vector2i(chain[i].lerp(chain[i + 1], t).round())
+					joined = joined and image.get_pixelv(p).a > 0.5
+			var blue: float = 0.0
+			for k in 10:
+				var blade: Color = image.get_pixelv(Vector2i(chain[2].lerp(chain[3], 0.3 + k * 0.05).round()))
+				blue += blade.b - blade.r
+			if not joined or blue <= 0.0:
+				broken.append(pose)
+	_ok(broken.is_empty() and seen.size() >= 14, "la hoja sigue unida a la mano en todas las poses de J y K %s" % ",".join(broken))
+	_ok(AliaAnimationLibrary.grip_point("attack_diag_high", 3).distance_to(AliaLightSlashVfx.DIAGONAL_TIP) < 1.5, "la punta del diagonal coincide con su pose")
+
+	var heavy: PackedStringArray = AliaAnimationLibrary.poses("heavy")
+	var top: String = heavy[3]
+	var hand: Vector2 = AliaAnimationLibrary.grip_point(top, 1)
+	var tip: Vector2 = AliaAnimationLibrary.grip_point(top, 3)
+	_ok(heavy[4] == top and hand.x > 5.0 and tip.x > hand.x and tip.y < -55.0 and tip.y < hand.y - 10.0, "K culmina y sostiene la hoja arriba y al frente")
+	for side: float in SIDES:
+		var end: Vector2 = AliaAnimationLibrary.grip_point(top, 3, side) + AliaHeavySlashVfx.body_offset("ACTIVE", 1.0) * Vector2(side, 1.0)
+		_ok(end.distance_to(AliaHeavySlashVfx.arc_point(1.0, side)) < 2.5, "la estela de K termina en la punta de la hoja (%s)" % ("derecha" if side > 0.0 else "izquierda"))
+	var worst: float = 0.0
+	for i in 101:
+		var t: float = i / 100.0
+		var at: Vector2 = AliaAnimationLibrary.grip_point(heavy[AliaHeavySlashVfx.pose_index("ACTIVE", t)], 3) + AliaHeavySlashVfx.body_offset("ACTIVE", t)
+		worst = maxf(worst, at.distance_to(AliaHeavySlashVfx.arc_point(AliaHeavySlashVfx.sweep_at(t))))
+	_ok(worst < 10.0, "la estela de K acompaña la hoja durante el barrido (%.1f px)" % worst)
+	var smooth: bool = true
+	for i in range(4, heavy.size() - 1):
+		var a: Vector2 = AliaAnimationLibrary.grip_point(heavy[i], 3)
+		var b: Vector2 = AliaAnimationLibrary.grip_point(heavy[i + 1], 3)
+		smooth = smooth and b.y > a.y and b.x > 0.0 and a.distance_to(b) < 30.0
+	_ok(smooth, "K baja la hoja por delante y sin saltos")
+	var fx: AliaHeavySlashVfx = AliaHeavySlashVfx.new()
+	runner.add_child(fx)
+	fx.sync("RECOVERY", 0.45, 1.0)
+	_ok(not fx.is_trail_visible() and AliaHeavySlashVfx.pose_index("RECOVERY", 0.45) == 5, "la estela de K se apaga antes de bajar la hoja")
+	fx.free()
+
+
+func _test_soldier_patrol() -> void:
+	var world: Node2D = _world()
+	var alia: AliaMarker = _alia(world, 1.0)
+	alia.global_position.x = 1300.0
+	# Origen por encima del suelo, como en la Costa.
+	var enemy: EnemyBase = EnemyFactory.spawn("condemned_soldier", world, Vector2(1000, FLOOR_Y - 16.0))
+	enemy.combat.cooldown = 99.0
+	await _tick(30)
+	var start: float = enemy.global_position.x
+	var turns: int = 0
+	var last: float = enemy.get_facing_sign()
+	for _i in 200:
+		await _tick()
+		if enemy.get_facing_sign() != last:
+			turns += 1
+			last = enemy.get_facing_sign()
+	_ok(not enemy.sensors.at_ledge and enemy.get_ai_state_name() == "PATROL" and turns >= 1 and turns <= 3 and absf(enemy.global_position.x - start) > 5.0, "el soldado patrulla en suelo llano sin dar vueltas en el sitio (%d giros)" % turns)
+	for side: float in SIDES:
+		enemy.global_position.x = 1000.0
+		enemy.brain._change_state(EnemyBrain.BrainState.PATROL)
+		enemy.movement.facing = -side
+		alia.global_position = Vector2(1000.0 + side * 110.0, FLOOR_Y)
+		await _tick(4)
+		var turned: bool = enemy.get_ai_state_name() == "ALERT" and enemy.facing_controller.visual_direction() == side
+		await _tick(40)
+		_ok(turned and enemy.get_ai_state_name() == "CHASE" and (enemy.global_position.x - 1000.0) * side > 20.0, "el soldado gira hacia ALIA al detectarla y la persigue (%s)" % ("derecha" if side > 0.0 else "izquierda"))
+	alia.global_position.x = 1400.0
+	await _tick(120)
+	_ok(enemy.get_ai_state_name() == "PATROL", "el soldado vuelve a patrullar tras regresar a su origen")
+	await _free(world)
 
 
 func _test_springs() -> void:

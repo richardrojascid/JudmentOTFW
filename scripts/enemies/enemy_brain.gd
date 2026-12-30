@@ -63,7 +63,7 @@ func tick(delta: float) -> void:
 		BrainState.IDLE:
 			host.movement.stop_horizontal()
 			host.movement.hover(delta)
-			if host.sensors.in_detect_range():
+			if host.sensors.in_detect_range() and not host.sensors.outside_zone:
 				_change_state(BrainState.ALERT, 0.28)
 			elif timer <= 0.0:
 				_change_state(BrainState.PATROL)
@@ -73,7 +73,7 @@ func tick(delta: float) -> void:
 			else:
 				host.movement.patrol(stats.move_speed, host.sensors)
 			host.movement.hover(delta)
-			if host.sensors.in_detect_range():
+			if host.sensors.in_detect_range() and not host.sensors.outside_zone:
 				_change_state(BrainState.ALERT, 0.22)
 		BrainState.ALERT:
 			host.movement.stop_horizontal()
@@ -116,7 +116,9 @@ func tick(delta: float) -> void:
 				_change_state(BrainState.RECOVERY, stats.recovery_sec)
 		BrainState.RETURN:
 			host.movement.return_home(host.home_position, stats.move_speed, _watching_target())
-			if host.global_position.distance_to(host.home_position) < 6.0:
+			# En tierra el punto de origen puede estar por encima del suelo.
+			var to_home: float = host.global_position.distance_to(host.home_position) if stats.flying else absf(host.global_position.x - host.home_position.x)
+			if to_home < 6.0:
 				_change_state(BrainState.PATROL)
 			elif host.sensors.in_detect_range() and not host.sensors.outside_zone:
 				_change_state(BrainState.CHASE)

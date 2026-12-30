@@ -85,9 +85,10 @@ func _detect_ledge() -> bool:
 	var facing := 1.0
 	if host.has_method("get_facing_sign"):
 		facing = float(host.call("get_facing_sign"))
-	var origin := host.global_position + Vector2(10.0 * facing, 2.0)
+	# El rayo nace por encima de los pies: si empieza dentro del suelo no lo detecta.
+	var origin := host.global_position + Vector2(10.0 * facing, -8.0)
 	var space := host.get_world_2d().direct_space_state
-	var query := PhysicsRayQueryParameters2D.create(origin, origin + Vector2(0, 28))
+	var query := PhysicsRayQueryParameters2D.create(origin, origin + Vector2(0, 38))
 	query.collision_mask = 1
 	query.exclude = [host.get_rid()]
 	var hit := space.intersect_ray(query)
