@@ -213,9 +213,9 @@ La animación actual es **provisional**. Encadena poses prestadas y un desplazam
 | Fase | Duración | Pose usada hoy | Carencia |
 | --- | --- | --- | --- |
 | Anticipación | 0.18 s | `land` | Es una pose de aterrizaje; falta una carga propia con la espada baja y atrás |
-| Arranque | 0–20 % de 0.24 s | `attack_heavy` | Trae una estela pintada en el sprite |
-| Recorrido medio | 20–55 % de 0.24 s | `attack_2` | Trae una media luna pintada que adelanta a la estela del motor |
-| Culminación | 55–100 % de 0.24 s | `attack_1` | La espada queda sobre el hombro contrario; falta la extensión final hacia arriba |
+| Arranque | 0–30 % de 0.24 s | `attack_heavy` | Trae una estela pintada en el sprite |
+| Recorrido medio | 30–60 % de 0.24 s | `attack_2` | Trae una media luna pintada que adelanta a la estela del motor |
+| Culminación | 60–100 % de 0.24 s | `attack_1` | La espada queda sobre el hombro contrario; falta la extensión final hacia arriba |
 | Sostén | 0–55 % de 0.28 s | `attack_1` | Pose fija |
 | Recuperación | 55–100 % de 0.28 s | `idle_0` | Salto brusco desde la espada en alto hasta el reposo |
 

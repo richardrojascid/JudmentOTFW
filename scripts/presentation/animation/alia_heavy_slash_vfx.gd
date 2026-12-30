@@ -462,11 +462,11 @@ static func timeline_for_frames(frames: float) -> Array:
 		0:
 			return ["WINDUP", lerpf(0.6, 1.0, local)]
 		1:
-			return ["ACTIVE", lerpf(0.08, 0.2, local)]
+			return ["ACTIVE", lerpf(0.1, 0.29, local)]
 		2:
-			return ["ACTIVE", lerpf(0.3, 0.55, local)]
+			return ["ACTIVE", lerpf(0.4, 0.59, local)]
 		3:
-			return ["ACTIVE", lerpf(0.7, 1.0, local)]
+			return ["ACTIVE", lerpf(0.75, 1.0, local)]
 		4:
 			return ["RECOVERY", lerpf(0.2, 0.55, local)]
 	return ["RECOVERY", 1.0]
@@ -478,9 +478,9 @@ static func pose_index(at_phase: String, t: float) -> int:
 		"WINDUP":
 			return 0
 		"ACTIVE":
-			if t < 0.2:
+			if t < 0.3:
 				return 1
-			return 2 if t < 0.55 else 3
+			return 2 if t < 0.6 else 3
 		"RECOVERY":
 			return 4 if t < 0.55 else 5
 	return 5
