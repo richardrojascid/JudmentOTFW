@@ -3,7 +3,7 @@ extends Node
 ## Medición de rendimiento de V0.1.7 en la Costa.
 ## No lee ni escribe guardados (SaveManager en memoria) y no genera eventos de entrada:
 ## mueve a ALIA con `scripted_axis` y llama directamente a AliaCombat.
-## Uso: godot --path . res://tools/benchmark_v017.tscn -- --isolated-save [--seconds=8] [--out=ruta.json] [--uncapped]
+## Uso: godot --path . res://tools/benchmark_v017.tscn -- --isolated-save [--seconds=8] [--out=ruta.json] [--uncapped] [--turns]
 
 const SCENE: String = "res://scenes/world/costa_apocalipsis_sala01.tscn"
 ## [nombre, perfil, render clásico, física secundaria]
@@ -19,6 +19,8 @@ var seconds: float = 8.0
 var out_path: String = ""
 var uncapped: bool = false
 var only: String = ""
+## Recorrido de ida y vuelta para medir giros y transferencia.
+var turns: bool = false
 var _room: CostaApocalipsisSala01
 var _alia: AliaMarker
 var _view: AliaPresentation
@@ -33,6 +35,8 @@ func _ready() -> void:
 			seconds = maxf(float(arg.get_slice("=", 1)), 0.5)
 		elif arg.begins_with("--out="):
 			out_path = arg.substr(6)
+		elif arg == "--turns":
+			turns = true
 		elif arg == "--uncapped":
 			uncapped = true
 		elif arg.begins_with("--case="):
@@ -68,6 +72,9 @@ func _physics_process(delta: float) -> void:
 		_alia.global_position = Vector2(500, 318)
 		_alia.velocity = Vector2.ZERO
 	_alia.scripted_axis = 1.0 if fmod(_clock, 4.0) < 2.4 else 0.0
+	if turns:
+		var leg: float = fmod(_clock, 3.0)
+		_alia.scripted_axis = 1.0 if leg < 1.2 else (-1.0 if leg < 2.4 else 0.0)
 	if _clock < _next_action:
 		return
 	_next_action = _clock + 0.45
@@ -90,10 +97,11 @@ func _run() -> void:
 		"gpu": RenderingServer.get_video_adapter_name(), "os": OS.get_name(),
 		"window": "%dx%d" % [get_window().size.x, get_window().size.y],
 		"uncapped": uncapped, "seconds": seconds, "isolated_save": SaveManager.isolated,
-		"secondary_cpu_us": _cpu_cost(), "cases": [],
+		"secondary_cpu_us": _cpu_cost(), "turn_cpu_us": _turn_cost(), "turns": turns, "cases": [],
 	}
 	print("[bench] V%s %s gpu=%s ventana=%s sin_limite=%s guardado_aislado=%s" % [report["version"], report["commit"], report["gpu"], report["window"], uncapped, SaveManager.isolated])
 	print("[bench] coste CPU de la física secundaria: %.1f us por fotograma" % report["secondary_cpu_us"])
+	print("[bench] coste CPU de giro, paso y anclajes: %.1f us por fotograma" % report["turn_cpu_us"])
 	for c: Array in CASES:
 		if only != "" and only != str(c[0]):
 			continue
@@ -149,6 +157,19 @@ func _stats(case_name: String, times: PackedFloat32Array) -> Dictionary:
 		"p50_ms": times[n / 2], "p95_ms": times[mini(int(n * 0.95), n - 1)], "p99_ms": p99,
 		"low1_fps": 1000.0 / maxf(p99, 0.001),
 	}
+
+
+func _turn_cost() -> float:
+	var t: AliaTurnController = AliaTurnController.new()
+	var g: AliaGait = AliaGait.new()
+	var start: int = Time.get_ticks_usec()
+	for i in 600:
+		if i % 30 == 0:
+			t.request(-t.facing, 148.0)
+		t.update(1.0 / 60.0, 148.0)
+		g.advance(1.0 / 60.0, 148.0)
+		_view.rig.update_hands(t, Vector2.ZERO, _view.secondary)
+	return float(Time.get_ticks_usec() - start) / 600.0
 
 
 func _cpu_cost() -> float:

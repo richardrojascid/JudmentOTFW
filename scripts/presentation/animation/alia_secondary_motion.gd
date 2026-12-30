@@ -7,21 +7,28 @@ extends RefCounted
 
 signal wing_event(kind: String, strength: float)
 
-const CHANNELS: PackedStringArray = ["breath", "hair", "hair_mid", "hair_tip", "torso", "chest", "cloth", "cape", "ribbons", "straps", "accessories", "wings", "feathers", "armor"]
-const GROUPS: PackedStringArray = ["hair", "torso", "wings", "cloth"]
+const CHANNELS: PackedStringArray = ["breath", "hair", "hair_mid", "hair_tip", "hair_front", "torso", "chest", "cloth", "cape", "ribbons", "straps", "accessories", "wings", "feathers", "armor"]
+const GROUPS: PackedStringArray = ["hair", "torso", "chest", "wings", "cloth"]
 ## Máximo tiempo simulado en un fotograma, para absorber tirones.
 const MAX_FRAME: float = 0.1
 const TORSO_LIMIT: float = 1.2
-## La armadura recorta el recorrido del pecho.
-const ARMOR_DAMPING: float = 0.35
+## Recorrido del pecho con intensidad 1 y tope absoluto que impone la armadura.
+const CHEST_LIMIT: float = 1.2
+const CHEST_HARD_LIMIT: float = 1.6
+## La armadura contiene más el movimiento horizontal del pecho.
+const CHEST_SIDE_SCALE: float = 0.6
+## Tramos del cabello, de la raíz a la punta, y segundos que retienen la inercia tras un giro.
+const HAIR_CHAIN: PackedStringArray = ["hair", "hair_mid", "hair_tip"]
+const HAIR_HOLD: Dictionary = {"hair": 0.12, "hair_mid": 0.22, "hair_tip": 0.32, "hair_front": 0.08}
 
 ## id: parámetros independientes de cada componente.
 const COMPONENTS: Dictionary = {
 	"hair": {"group": "hair", "mass": 1.0, "stiffness": 55.0, "damping": 7.5, "gravity": 0.3, "inertia": 1.0, "drag": 0.022, "wind_gain": 2.4, "max_offset": 4.0, "max_rotation": 0.22, "length": 20.0, "sway": 0.7, "sway_rate": 1.7, "breath_gain": 0.35},
 	"hair_mid": {"group": "hair", "mass": 1.1, "stiffness": 45.0, "damping": 6.5, "gravity": 0.3, "inertia": 1.1, "drag": 0.024, "wind_gain": 2.6, "max_offset": 4.5, "max_rotation": 0.25, "length": 24.0, "sway": 0.9, "sway_rate": 1.7, "phase": -0.7, "breath_gain": 0.3},
 	"hair_tip": {"group": "hair", "mass": 1.2, "stiffness": 36.0, "damping": 5.5, "gravity": 0.4, "inertia": 1.2, "drag": 0.026, "wind_gain": 3.0, "max_offset": 5.0, "max_rotation": 0.3, "length": 28.0, "sway": 1.1, "sway_rate": 1.7, "phase": -1.4, "breath_gain": 0.25},
+	"hair_front": {"group": "hair", "mass": 0.7, "stiffness": 90.0, "damping": 10.0, "gravity": 0.1, "inertia": 0.8, "drag": 0.01, "wind_gain": 1.2, "max_offset": 1.5, "max_rotation": 0.15, "length": 8.0, "sway": 0.25, "sway_rate": 2.1, "phase": 0.8, "breath_gain": 0.15},
 	"torso": {"group": "torso", "mass": 2.0, "stiffness": 260.0, "damping": 30.0, "inertia": 0.8, "drag": 0.004, "wind_gain": 0.0, "max_offset": 1.2, "max_rotation": 0.05, "length": 30.0},
-	"chest": {"group": "torso", "mass": 1.0, "stiffness": 180.0, "damping": 20.0, "inertia": 0.5, "drag": 0.002, "wind_gain": 0.0, "max_offset": 0.5, "max_rotation": 0.02, "length": 20.0, "breath_gain": 0.3},
+	"chest": {"group": "chest", "mass": 1.0, "stiffness": 200.0, "damping": 12.5, "min_damping_ratio": 0.3, "inertia": 1.0, "drag": 0.0012, "wind_gain": 0.0, "max_offset": CHEST_LIMIT, "max_rotation": 0.04, "length": 12.0, "breath_gain": 0.6},
 	"cloth": {"group": "cloth", "mass": 1.3, "stiffness": 50.0, "damping": 7.5, "gravity": 0.4, "inertia": 1.0, "drag": 0.02, "wind_gain": 2.2, "max_offset": 3.5, "max_rotation": 0.2, "length": 20.0, "sway": 0.5, "sway_rate": 1.4, "phase": 1.0},
 	"cape": {"group": "cloth", "mass": 1.8, "stiffness": 45.0, "damping": 9.0, "gravity": 0.6, "inertia": 1.0, "drag": 0.022, "wind_gain": 2.4, "max_offset": 4.0, "max_rotation": 0.2, "length": 30.0, "sway": 0.4, "sway_rate": 1.1},
 	"ribbons": {"group": "cloth", "mass": 0.6, "stiffness": 30.0, "damping": 4.0, "gravity": 0.2, "inertia": 1.3, "drag": 0.028, "wind_gain": 3.2, "max_offset": 5.0, "max_rotation": 0.35, "length": 18.0, "sway": 0.9, "sway_rate": 2.3, "phase": 2.0},
@@ -46,6 +53,20 @@ const EVENTS: Dictionary = {
 	"hurt": [-30.0, 14.0, -0.5],
 }
 
+## evento: impulso propio del pecho [x hacia delante, y].
+const CHEST_EVENTS: Dictionary = {
+	"start": [-18.0, 18.0],
+	"brake": [24.0, 14.0],
+	"turn": [-22.0, 16.0],
+	"jump_impulse": [0.0, 26.0],
+	"double_jump": [0.0, 32.0],
+	"land": [0.0, 34.0],
+	"dash": [-28.0, 8.0],
+	"attack": [-20.0, 18.0],
+	"attack_heavy": [-26.0, 26.0],
+	"hurt": [-22.0, 16.0],
+}
+
 var enabled: bool = true
 var intensity: float = 1.0
 var elasticity: float = 1.0
@@ -54,7 +75,13 @@ var wind: Vector2 = Vector2.ZERO
 var wind_scale: float = 1.0
 ## Escala del perfil de rendimiento o de la preferencia del jugador.
 var quality_scale: float = 1.0
-var group_gain: Dictionary = {"hair": 1.0, "torso": 1.0, "wings": 1.0, "cloth": 1.0}
+var group_gain: Dictionary = {"hair": 1.0, "torso": 1.0, "chest": 1.0, "wings": 1.0, "cloth": 1.0}
+## Amortiguación propia del pecho, además de la global.
+var chest_damping: float = 1.0
+## Fase del paso en radianes, fijada por el ciclo real. Negativa = reloj propio.
+var gait_phase: float = -1.0
+## Balanceo de hombros y cadera en el paso actual (-1..1).
+var gait_swing: float = 0.0
 var breathing: AliaBreathing = AliaBreathing.new()
 var facing: float = 1.0
 ## Apertura de alas: -1 plegadas, 0 reposo, 1 abiertas.
@@ -73,6 +100,10 @@ var _flap_strength: float = 0.0
 var _burst_open: float = 0.0
 var _gait: float = 0.0
 var _last_state: String = ""
+var _hold: Dictionary = {}
+var _hold_left: float = 0.0
+var _hold_age: float = 0.0
+var _stride: float = 0.0
 
 
 func _init() -> void:
@@ -96,6 +127,11 @@ func reset() -> void:
 	wing_override = 0.0
 	glide_amount = 0.0
 	_last_state = ""
+	_hold.clear()
+	_hold_left = 0.0
+	_stride = 0.0
+	gait_phase = -1.0
+	gait_swing = 0.0
 	breathing.reset()
 
 
@@ -127,7 +163,14 @@ func notify(event: String, strength: float = 1.0) -> void:
 	var e: Array = EVENTS[event]
 	var kick: Vector2 = Vector2(float(e[0]) * facing, float(e[1])) * strength
 	for s: SecondarySpring in _order:
+		if s.group == "chest":
+			var c: Array = CHEST_EVENTS.get(event, [0.0, 0.0])
+			s.kick(Vector2(float(c[0]) * facing, float(c[1])) * clampf(strength, 0.0, 1.5) * s.mass)
+			continue
 		var share: float = 0.6 if s.group == "torso" else clampf(s.max_offset / 4.0, 0.3, 1.2)
+		if event == "turn" and HAIR_HOLD.has(s.id):
+			# Con impulso previo manda la inercia; desde el reposo manda el latigazo.
+			share *= 1.0 - clampf(s.offset.length() / 2.0, 0.0, 0.85)
 		s.kick(kick * share * s.mass)
 	_burst_open = clampf(float(e[2]) * strength, -1.0, 1.0)
 	if event == "double_jump":
@@ -140,7 +183,37 @@ func set_facing(side: float) -> void:
 	if next == facing:
 		return
 	facing = next
+	if is_active():
+		# Cada tramo recuerda dónde estaba en el mundo antes del giro.
+		for id: String in HAIR_HOLD.keys():
+			_hold[id] = offset(id)
+		_hold_age = 0.0
+		_hold_left = float(HAIR_HOLD["hair_tip"])
 	notify("turn")
+
+
+## Peso con el que un tramo del cabello conserva la inercia previa al giro.
+func hair_hold(id: String) -> float:
+	if _hold_left <= 0.0:
+		return 0.0
+	if not HAIR_HOLD.has(id):
+		return 0.0
+	var span: float = HAIR_HOLD[id]
+	return 1.0 - smoothstep(span * 0.4, span, _hold_age)
+
+
+## Pisada: el apoyo empuja hacia abajo pecho, cabello y ropa.
+func footstep(strength: float = 1.0) -> void:
+	if not is_active():
+		return
+	var k: float = clampf(strength, 0.0, 1.3)
+	var chest: SecondarySpring = spring("chest")
+	chest.kick(Vector2(0.0, 24.0) * k * chest.mass)
+	spring("hair_mid").kick(Vector2(0.0, 8.0) * k)
+	spring("hair_tip").kick(Vector2(0.0, 10.0) * k)
+	spring("hair_front").kick(Vector2(0.0, 8.0) * k)
+	spring("cloth").kick(Vector2(0.0, 8.0) * k)
+	spring("accessories").kick(Vector2(0.0, 10.0) * k)
 
 
 # --- Ganchos de alas para aleteo, planeo y poderes aéreos ---
@@ -177,6 +250,8 @@ func update(delta: float, velocity: Vector2, state: String) -> void:
 			s.velocity = Vector2.ZERO
 			s.rotation = 0.0
 		wing_open = 0.0
+		_hold_left = 0.0
+		gait_swing = 0.0
 		_last_velocity = velocity
 		return
 	time += frame
@@ -194,15 +269,32 @@ func update(delta: float, velocity: Vector2, state: String) -> void:
 	var bias: Vector2 = Vector2.ZERO
 	var torso_bias: Vector2 = Vector2.ZERO
 	var open: float = 0.0
+	var chest_bias: Vector2 = Vector2.ZERO
+	gait_swing = 0.0
+	if _hold_left > 0.0:
+		_hold_age += frame
+		_hold_left = maxf(_hold_left - frame, 0.0)
 	match state:
 		"walk", "run":
-			var rate: float = 11.0 if state == "run" else 7.0
-			_gait += frame * rate * PI * 0.5
-			torso_bias = Vector2(0.3 * facing, sin(_gait) * (0.5 if state == "run" else 0.3))
-			bias.y = sin(_gait + 1.0) * 0.6
+			var amp: float = 1.0 if state == "run" else 0.6
+			if gait_phase >= 0.0:
+				_gait = gait_phase
+			else:
+				var rate: float = 11.0 if state == "run" else 7.0
+				_gait += frame * rate * PI * 0.5
+				_stride += frame * rate * 0.5
+				if _stride >= 1.0:
+					_stride -= 1.0
+					footstep(amp)
+			gait_swing = sin(_gait * 0.5) * amp
+			torso_bias = Vector2(0.3 * facing, cos(_gait) * 0.5 * amp)
+			bias.y = sin(_gait) * 0.6
 			open = -0.35 if state == "run" else -0.1
 		"brake":
 			torso_bias = Vector2(0.5 * facing, 0.3)
+			chest_bias = Vector2(0.4 * facing, 0.2)
+		"turn":
+			torso_bias = Vector2(-0.3 * facing, 0.3)
 		"jump_rise", "jump_impulse":
 			open = 0.3
 		"jump_apex":
@@ -210,20 +302,24 @@ func update(delta: float, velocity: Vector2, state: String) -> void:
 			open = 0.5
 		"fall":
 			torso_bias = Vector2(0.0, -0.3)
+			chest_bias = Vector2(0.0, -clampf(0.3 + velocity.y * 0.0012, 0.3, 0.7))
 			open = 0.4
 		"glide":
 			bias = Vector2(0.0, -1.0)
 		"land", "land_recover":
 			bias = Vector2(0.0, 0.8)
 			torso_bias = Vector2(0.0, 0.7)
+			chest_bias = Vector2(0.0, 0.3)
 		"dash":
 			torso_bias = Vector2(0.6 * facing, 0.2)
+			chest_bias = Vector2(-0.5 * facing, 0.1)
 			open = -0.8
 		"hurt":
 			bias = Vector2(0.0, 0.6)
 			torso_bias = Vector2(-0.8 * facing, 0.4)
 		"light_1", "light_2", "light_3", "heavy", "air", "down", "counter", "execute":
 			torso_bias = Vector2(0.5 * facing, 0.3)
+			chest_bias = Vector2(0.3 * facing, 0.2)
 			open = 0.3
 	if glide_amount > 0.0:
 		open = maxf(open, glide_amount)
@@ -239,6 +335,8 @@ func update(delta: float, velocity: Vector2, state: String) -> void:
 
 	for s: SecondarySpring in _order:
 		s.gain = gain * float(group_gain.get(s.group, 1.0))
+		if s.group == "chest":
+			s.gain = minf(s.gain, CHEST_HARD_LIMIT / maxf(s.max_offset, 0.01))
 
 	_accumulator += frame
 	var steps: int = 0
@@ -247,8 +345,15 @@ func update(delta: float, velocity: Vector2, state: String) -> void:
 		steps += 1
 	for s: SecondarySpring in _order:
 		var ext: Vector2
+		if s.group == "chest":
+			ext = chest_bias
+			ext.y -= breathing.value * s.breath_gain
+			ext.x += breathing.value * s.breath_gain * 0.3 * facing
+			for _i in steps:
+				s.step(SecondarySpring.STEP, velocity, accel, air, ext, elasticity, damping * chest_damping)
+			continue
 		if s.group == "torso":
-			ext = torso_bias * (ARMOR_DAMPING if s.id == "chest" else 1.0)
+			ext = torso_bias
 			ext.y -= breathing.value * s.breath_gain
 		else:
 			var wave: float = sin(time * s.sway_rate + s.phase)
@@ -260,6 +365,18 @@ func update(delta: float, velocity: Vector2, state: String) -> void:
 				ext += (spring("hair").offset - s.offset) * 0.3
 			elif s.id == "hair_tip":
 				ext += (spring("hair_mid").offset - s.offset) * 0.3
+			elif s.id == "hair_front":
+				ext += (spring("hair").offset * 0.3 - s.offset) * 0.2
+		var hold: float = hair_hold(s.id) if _hold_left > 0.0 else 0.0
+		if hold > 0.0:
+			# Mientras dura la retención, el arrastre nuevo entra de forma gradual.
+			var kept: Vector2 = _hold[s.id]
+			var held: Vector2 = (kept - Vector2(0.0, s.gravity) - air * s.wind_gain) / maxf(s.gain, 0.01)
+			var now: Vector2 = ext - velocity * s.drag
+			ext = now.lerp(held, hold)
+			for _i in steps:
+				s.step(SecondarySpring.STEP, Vector2.ZERO, accel * (1.0 - hold), air, ext, elasticity, damping)
+			continue
 		for _i in steps:
 			s.step(SecondarySpring.STEP, velocity, accel, air, ext, elasticity, damping)
 
@@ -279,8 +396,14 @@ func rotation(channel: String) -> float:
 ## Desplazamiento del torso visible: resorte más respiración, siempre acotado.
 func torso_offset() -> Vector2:
 	var g: float = float(group_gain.get("torso", 1.0))
-	var total: Vector2 = offset("torso") + offset("chest") * 0.5 - offset("breath") * minf(g, 1.5)
+	var total: Vector2 = offset("torso") - offset("breath") * minf(g, 1.5)
 	return total.limit_length(TORSO_LIMIT * 1.5 if g * effective_gain() > 1.0 else TORSO_LIMIT)
+
+
+## Desplazamiento visible del pecho respecto al torso, contenido por la armadura.
+func chest_offset() -> Vector2:
+	var v: Vector2 = offset("chest")
+	return Vector2(v.x * CHEST_SIDE_SCALE, v.y).limit_length(CHEST_HARD_LIMIT)
 
 
 ## Desplazamiento ajustado a la rejilla de píxeles.

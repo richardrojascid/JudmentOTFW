@@ -88,7 +88,7 @@ func _ready() -> void:
 	panel.setup(self)
 	panel.visible = false
 	$UI.add_child(panel)
-	for text_value: String in ["ANTES (clásico)", "DESPUÉS (V0.1.7)"]:
+	for text_value: String in ["ANTES (clásico)", "DESPUÉS (V0.1.8)"]:
 		var caption: Label = Label.new()
 		caption.text = text_value
 		caption.add_theme_font_size_override("font_size", 10)
@@ -100,7 +100,7 @@ func _ready() -> void:
 	set_mode(Mode.PREVIEW)
 	if OS.get_cmdline_user_args().has("--panel"):
 		set_panel_open(true)
-	print("[AnimationLab] , . clip  P pausa  N/M fotograma  -/+ velocidad  O pivotes  H hitboxes  C comparar  Tab modo  Y panel  Z antes/después  7/8/9 inactividad")
+	print("[AnimationLab] , . clip  P pausa  N/M fotograma  -/+ velocidad  O pivotes  H hitboxes  C comparar  Tab modo  Y panel  Z antes/después  7/8/9 inactividad  F2 anclajes de manos")
 
 
 func _exit_tree() -> void:
@@ -198,6 +198,10 @@ func handle_key(code: Key) -> void:
 			play_idle(AliaIdleController.VARIATIONS[code - KEY_7])
 		KEY_0:
 			play_idle("")
+		KEY_F2:
+			toggle_hands()
+		KEY_F5:
+			presentation.turn.play_gesture()
 		KEY_G:
 			cycle_wind()
 		KEY_I:
@@ -410,6 +414,10 @@ func flip_facing() -> void:
 		alia.set("_facing", facing)
 
 
+func toggle_hands() -> void:
+	overlay.show_hands = not overlay.show_hands
+
+
 func cycle_wind() -> void:
 	wind_index = (wind_index + 1) % WINDS.size()
 	presentation.secondary.wind = Vector2(WINDS[wind_index], 0.0)
@@ -594,14 +602,19 @@ func _refresh() -> void:
 	var m: AliaSecondaryMotion = presentation.secondary
 	lines.append("secundario (provisional): resp %.2f (%s)  cabello (%.1f, %.1f)  ropa (%.1f, %.1f)  alas %.2f  viento %.1f" % [
 		m.offset("breath").y, m.breathing.label(), hair.x, hair.y, cloth.x, cloth.y, m.wing_open, m.wind.x])
+	var t: AliaTurnController = presentation.turn
+	var chest: Vector2 = m.chest_offset()
+	lines.append("pecho (%.2f, %.2f)  giro %s  vista %s (%s)  espada %s  pasos %d" % [
+		chest.x, chest.y, t.state, t.view(), "con arte" if presentation.rig.has_turn_art() else "sin arte",
+		"der." if t.weapon_hand == AliaTurnController.RIGHT else "izq.", presentation.gait.steps])
 	if mode == Mode.LIVE and not presentation.idle_controller.is_playing():
 		lines.append("próxima inactividad en %.1f s" % presentation.idle_controller.remaining())
 	detail_label.text = "\n".join(lines)
 	detail_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if panel.visible else TextServer.AUTOWRAP_OFF
 	detail_label.size.x = 430.0 if panel.visible else 624.0
-	help_label.text = ", . clip   P pausa   N/M fotograma   -/+ velocidad   T girar   O pivotes   H hitboxes   C comparar   X/V clip B\nTab vista/en vivo   1 salto  2 doble  3 aterrizaje  4 giro  5 carrera  6 dash   G viento   I FPS   R reinicio   F6 Costa\nY panel de física secundaria   Z antes/después   7/8/9 inactividad A/B/C   0 inactividad al azar"
+	help_label.text = ", . clip   P pausa   N/M fotograma   -/+ velocidad   T girar   O pivotes   H hitboxes   C comparar   X/V clip B\nTab vista/en vivo   1 salto  2 doble  3 aterrizaje  4 giro  5 carrera  6 dash   G viento   I FPS   R reinicio   F6 Costa\nY panel de física secundaria   Z antes/después   7/8/9 inactividad A/B/C   0 al azar   F2 anclajes   F5 gesto"
 	if panel.visible:
-		help_label.text = "Y cerrar panel   Z antes/después   , . clip   P pausa   T girar   G viento\n7/8/9 inactividad A/B/C   0 al azar   Tab en vivo   1-6 pruebas   R reinicio"
+		help_label.text = "Y cerrar panel   Z antes/después   , . clip   P pausa   T girar   G viento\n7/8/9 inactividad A/B/C   0 al azar   Tab en vivo   F2 anclajes   R reinicio"
 	_refresh_overlay()
 
 
@@ -630,6 +643,16 @@ func _collect(body: AliaMarker, view: AliaPresentation, clip: String, dir: float
 	for layer: String in ["wings", "hair_back", "cloth_front", "head", "weapon"]:
 		var point: Vector2 = points.get(layer, Vector2.ZERO)
 		overlay.anchors.append(origin + point)
+	if overlay.show_hands:
+		var t: AliaTurnController = view.turn
+		var pose: String = view.current_pose()
+		var region: Vector4 = AliaBodyRenderer.chest_region(pose)
+		var center: Vector2 = origin + view.body_sprite.position + AliaBodyRenderer.to_world(pose, [region.x, region.y], dir)
+		var half: Vector2 = Vector2(region.z, region.w) * VisualRecoveryCatalog.alia_scale()
+		overlay.hands.append({
+			"armed": origin + view.rig.socket(t.weapon_hand).position,
+			"free": origin + view.rig.socket(t.free_hand()).position,
+			"angle": t.blade_angle, "chest": Rect2(center - half, half * 2.0)})
 	if not overlay.show_hitboxes:
 		return
 	overlay.add_box(_shape_rect(body.get_node("CollisionShape2D") as CollisionShape2D), Color(0.3, 0.7, 1.0))

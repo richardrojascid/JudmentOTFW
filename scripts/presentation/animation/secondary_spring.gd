@@ -31,6 +31,8 @@ var phase: float = 0.0
 var breath_gain: float = 0.0
 ## Escala final aplicada por el perfil, el grupo y la intensidad global.
 var gain: float = 1.0
+## Fracción mínima de la amortiguación crítica.
+var min_damping_ratio: float = 0.25
 ## Las piezas rígidas no oscilan.
 var rigid: bool = false
 
@@ -74,7 +76,7 @@ func step(dt: float, body_velocity: Vector2, accel: Vector2, wind: Vector2, exte
 	var k: float = clampf(stiffness * stiffness_scale / m, 1.0, 900.0)
 	# La amortiguación nunca baja de una fracción de la crítica: no hay oscilación perpetua.
 	var critical: float = 2.0 * sqrt(k)
-	var c: float = clampf(damping * damping_scale / m, critical * 0.25, critical * 1.5)
+	var c: float = clampf(damping * damping_scale / m, critical * min_damping_ratio, critical * 1.5)
 	var force: Vector2 = (target - offset) * k - velocity * c - accel * drag * inertia * 4.0 * gain
 	velocity += force * dt
 	offset += velocity * dt

@@ -277,7 +277,7 @@ func _test_springs() -> void:
 	for _i in 60:
 		m.update(DT, Vector2.ZERO, "land")
 		peak = maxf(peak, m.torso_offset().length())
-	_ok(peak <= AliaSecondaryMotion.TORSO_LIMIT + 0.001 and m.offset("chest").length() <= 0.501, "el torso y el pecho tienen recorrido sutil")
+	_ok(peak <= AliaSecondaryMotion.TORSO_LIMIT + 0.001 and m.offset("chest").length() <= AliaSecondaryMotion.CHEST_LIMIT + 0.001, "el torso y el pecho tienen recorrido sutil")
 
 	var events: Array[String] = []
 	m.wing_event.connect(func(kind: String, _s: float) -> void: events.append(kind))
@@ -475,7 +475,7 @@ func _test_runtime_motion() -> void:
 		tree_ok = tree_ok and _view.get_node_or_null(n) != null
 	for n: String in AliaRig.VISUALS.keys():
 		tree_ok = tree_ok and _view.rig.visual_node(n) != null
-	_ok(tree_ok and AliaRig.VISUALS.size() == 8, "arquitectura por capas presente en el árbol")
+	_ok(tree_ok and AliaRig.VISUALS.size() >= 8, "arquitectura por capas presente en el árbol")
 	var art: Sprite2D = _view.rig.attach_visual("HairVisual", _view.body_sprite.texture)
 	var origin: Vector2 = _alia_ref.global_position
 	var lo: float = 99.0

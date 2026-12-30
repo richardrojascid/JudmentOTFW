@@ -7,6 +7,7 @@ extends Node2D
 enum Appearance { BASE, EXPIACION, CONDENA }
 
 signal locomotion_phase_changed(previous: String, current: String)
+signal footstep(foot: int, at: Vector2, strength: float)
 
 const SHEET_PATH := "res://assets/provisional/v012/sprites/alia_sheet_provisional.png"
 const FALLBACK_SHEET := "res://assets/provisional/v011/sprites/alia_sheet_provisional.png"
@@ -79,6 +80,11 @@ var _threat_timer: float = 0.0
 var _threat_near: bool = false
 var _facing_known: bool = false
 var _look_back: bool = false
+var turn: AliaTurnController = AliaTurnController.new()
+var gait: AliaGait = AliaGait.new()
+var _turn_known: bool = false
+var _anchor_key: String = ""
+const COMBAT_CLIPS: PackedStringArray = ["light_1", "light_2", "light_3", "heavy", "air", "down", "block", "parry", "counter", "execute", "transform"]
 const IDLE_BREAKERS: PackedStringArray = ["move_left", "move_right", "move_down", "jump", "attack_light", "attack_heavy", "dash", "block", "execute", "interact", "judgment_ability"]
 
 
@@ -141,6 +147,10 @@ func _setup_organic_animation() -> void:
 	animation_node.name = "AnimationController"
 	animation_node.controller = animator
 	animation_node.idle = idle_controller
+	animation_node.turn = turn
+	animation_node.gait = gait
+	gait.stepped.connect(_on_step)
+	animator.gait = gait
 	add_child(animation_node)
 	idle_controller.finished.connect(_on_idle_finished)
 	motion_vfx = AliaMotionVfx.new()
@@ -195,6 +205,7 @@ func _setup_organic_animation() -> void:
 		animator.apex_threshold = cfg.apex_threshold
 		animator.run_speed = cfg.run_speed
 	_alia.jumped.connect(animator.notify_jump)
+	_alia.jumped.connect(func(_double: bool) -> void: turn.interrupt("jump"))
 	_alia.landed.connect(animator.notify_land)
 	_alia.turned.connect(func(_dir: float) -> void: animator.notify_turn())
 	_alia.dash_started.connect(_on_dash_started)
@@ -227,6 +238,7 @@ func _apply_filter() -> void:
 func _on_owner_damaged(amount: int, _team: StringName) -> void:
 	if amount > 0:
 		idle_controller.interrupt("damage")
+		turn.interrupt("damage")
 		secondary.notify("hurt")
 
 
@@ -270,7 +282,10 @@ func play_idle_variation(id: String = "") -> String:
 func reset_locomotion() -> void:
 	idle_controller.interrupt("reset")
 	_facing_known = false
+	_turn_known = false
 	animator.reset()
+	gait.reset()
+	turn.reset(_facing_sign())
 	secondary.reset()
 	if motion_vfx != null:
 		motion_vfx.clear()
@@ -306,6 +321,8 @@ func play_manual(clip: String, facing: float = 1.0) -> void:
 	_clear_idle_pose()
 	_feather_clock = 0.0
 	_facing_known = false
+	_turn_known = false
+	gait.reset()
 	if motion_vfx != null:
 		motion_vfx.clear_feathers()
 	if _manual_clip == "wing_flap":
@@ -329,6 +346,8 @@ func stop_manual() -> void:
 	_manual_clip = ""
 	_clear_idle_pose()
 	_facing_known = false
+	_turn_known = false
+	gait.reset()
 	_clip_time = 0.0
 	if heavy_slash != null:
 		heavy_slash.clear()
@@ -360,6 +379,7 @@ func step_frame(direction: int = 1) -> void:
 
 
 func _on_dash_started(_direction: float) -> void:
+	turn.interrupt("dash")
 	_streak_timer = 0.0
 	secondary.notify("dash")
 
@@ -482,7 +502,13 @@ func _update_organic(delta: float) -> void:
 		var keep: bool = _clip in ["walk", "run"] and next in ["walk", "run"]
 		_clip_time = _clip_time * AliaAnimationLibrary.fps(_clip) / AliaAnimationLibrary.fps(next) if keep else 0.0
 		_clip = next
-	_clip_time += delta * animator.cadence(_owner.velocity.x) * playback_speed
+	if _clip in ["walk", "run"]:
+		gait.advance(delta * playback_speed, _owner.velocity.x, animator.run_speed)
+		_clip_time = (gait.frames + 0.001) / AliaAnimationLibrary.fps(_clip)
+	else:
+		if _clip in ["idle", "idle_alt", "start"]:
+			gait.reset()
+		_clip_time += delta * animator.cadence(_owner.velocity.x) * playback_speed
 	if not wind_override:
 		secondary.wind = _sample_wind()
 	if _clip == "dash" and motion_vfx != null:
@@ -599,13 +625,25 @@ func _render_clip(delta: float) -> void:
 			offset.x *= facing
 	_apply_idle_pose(facing)
 	var shown: float = _shown_facing()
+	_update_turn(delta, facing, velocity)
 	if _facing_known:
 		secondary.set_facing(shown)
 	else:
 		secondary.facing = shown
 		_facing_known = true
+	if _clip in ["walk", "run"]:
+		if manual:
+			var frames: float = _clip_time * AliaAnimationLibrary.fps(_clip)
+			if delta > 0.0 and frames > gait.frames:
+				gait.advance(delta, (frames - gait.frames) / delta / float(AliaGait.FRAMES) * AliaGait.STRIDE, animator.run_speed)
+			gait.frames = frames
+		secondary.gait_phase = gait.phase()
+	else:
+		secondary.gait_phase = -1.0
+	_apply_turn_motion()
 	secondary.update(delta, velocity, _clip)
 	rig.update(shown, offset, secondary)
+	rig.update_hands(turn, offset, secondary)
 	if body_sprite == null or not _recovery or _recovery_atlas == null:
 		return
 	if manual and _clip == "heavy":
@@ -645,10 +683,87 @@ func _render_clip(delta: float) -> void:
 		var pivot: Array = info.get("pivot", [0.0])
 		var feet: float = (float(info.get("feet_x", pivot[0])) - float(pivot[0])) * VisualRecoveryCatalog.alia_scale()
 		body_sprite.position.x += roundf(feet * 2.0) * facing
+	_sync_anchors(facing)
+	var replaced: bool = rig.show_turn_view(turn)
 	if body_renderer != null and body_renderer.active:
+		body_renderer.visible = not replaced
 		body_renderer.show_pose(_current_pose, shown)
 		var fighting: bool = _clip == "heavy" or _clip.begins_with("light_")
 		body_renderer.apply_motion(secondary, 0.5 if fighting else 1.0)
+
+
+func _update_turn(delta: float, facing: float, velocity: Vector2) -> void:
+	if not _turn_known:
+		turn.reset(facing)
+		_turn_known = true
+		_anchor_key = ""
+	var blocker: String = ""
+	if COMBAT_CLIPS.has(_clip):
+		blocker = "attack"
+	elif _clip in ["hurt", "death"]:
+		blocker = "damage"
+	elif _clip == "dash":
+		blocker = "dash"
+	elif _clip in ["jump_anticipation", "jump_impulse", "jump_rise", "jump_apex", "fall", "double_jump", "glide", "air_power"]:
+		blocker = "jump"
+	if facing != turn.facing:
+		if blocker == "":
+			turn.request(facing, velocity.x, _manual_clip != "" or secondary.breathing.variant != AliaBreathing.COMBAT)
+		else:
+			turn.interrupt(blocker)
+			turn.reset(facing)
+			turn.interrupt_reason = blocker
+		_anchor_key = ""
+	if blocker != "":
+		turn.interrupt(blocker)
+	turn.update(delta, velocity.x)
+
+
+## Asentamiento escalonado tras el volteo y balanceo del paso. Solo regiones ya móviles.
+func _apply_turn_motion() -> void:
+	var front: SecondarySpring = secondary.spring("hair_front")
+	front.bias = turn.hair_push()
+	if body_renderer == null:
+		return
+	var g: float = minf(secondary.effective_gain(), 1.5)
+	var head: float = turn.settle("head")
+	var torso: float = turn.settle("shoulders")
+	body_renderer.turn_head = Vector2(-1.0 * head, 0.3 * head) * g
+	body_renderer.turn_torso = Vector2(-1.2 * torso, 0.6 * torso) * g
+	body_renderer.turn_wings = -0.5 * turn.settle("waist")
+	if _clip in ["walk", "run"] and not turn.is_turning():
+		var amp: float = (1.0 if _clip == "run" else 0.6) * g
+		body_renderer.turn_head = Vector2(0.0, -0.35 * cos(gait.phase())) * amp
+
+
+func _sync_anchors(facing: float) -> void:
+	var key: String = _current_pose + ("r" if facing > 0.0 else "l")
+	if key == _anchor_key:
+		return
+	_anchor_key = key
+	var info: Dictionary = AliaBodyRenderer.extra(_current_pose)
+	if info.is_empty():
+		return
+	var grip: Array = info["grip"]
+	var free: Array = info["free"]
+	var hand: Vector2 = AliaBodyRenderer.to_world(_current_pose, grip[1], facing)
+	var tip: Vector2 = AliaBodyRenderer.to_world(_current_pose, grip[3], facing)
+	turn.set_rest(hand, AliaBodyRenderer.to_world(_current_pose, free[1], facing), (tip - hand).angle())
+	rig.set_pose_anchors(AliaBodyRenderer.to_world(_current_pose, info["chest"]), AliaTurnController.hand_for(facing),
+		AliaBodyRenderer.to_world(_current_pose, grip[0]), AliaBodyRenderer.to_world(_current_pose, free[0]))
+	rig.update_hands(turn, body_sprite.position, secondary)
+
+
+func _on_step(foot: int, strength: float) -> void:
+	secondary.footstep(strength)
+	var pose: String = AliaAnimationLibrary.pose_at("run", AliaGait.CONTACTS[foot])
+	var at: Vector2 = global_position
+	var point: Array = AliaBodyRenderer.extra(pose).get("foot", [])
+	if _recovery and not point.is_empty():
+		at.x += AliaBodyRenderer.to_world(pose, point, _facing_sign()).x
+	footstep.emit(foot, at, strength)
+	if _manual_clip == "" and motion_vfx != null and _clip == "run":
+		motion_vfx.dust(at, -_facing_sign(), 2, 0.5)
 
 
 func _preview_velocity(clip: String, facing: float) -> Vector2:
@@ -994,6 +1109,7 @@ func _update_trail() -> void:
 
 
 func _on_attack_started(kind: StringName) -> void:
+	turn.interrupt("attack")
 	idle_controller.interrupt("state")
 	secondary.breathing.notify_combat()
 	_heavy_struck = false

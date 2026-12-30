@@ -6,3 +6,5 @@ extends Node
 
 var controller: RefCounted
 var idle: AliaIdleController
+var turn: AliaTurnController
+var gait: AliaGait

@@ -25,6 +25,7 @@ var phase_time: float = 0.0
 var apex_threshold: float = 55.0
 var land_strength: float = 0.0
 var run_speed: float = 148.0
+var gait: AliaGait
 
 var _jump_time: float = -1.0
 var _double_time: float = -1.0
@@ -161,7 +162,11 @@ func _resolve(velocity: Vector2, on_floor: bool, wants_move: bool, move_state: S
 
 ## Desplazamiento provisional en píxeles enteros. x positivo = hacia delante.
 func body_offset(facing: float) -> Vector2:
-	var offset: Vector2 = sample_offset(phase, phase_time, land_strength)
+	var t: float = phase_time
+	if (phase == "walk" or phase == "run") and gait != null:
+		# El balanceo sigue el mismo fotograma que muestra el ciclo.
+		t = (gait.frames + 0.001) / AliaAnimationLibrary.fps(phase)
+	var offset: Vector2 = sample_offset(phase, t, land_strength)
 	offset.x += roundf(_inertia * facing)
 	return Vector2(roundf(offset.x) * facing, roundf(offset.y))
 
@@ -172,7 +177,7 @@ static func sample_offset(clip: String, t: float, strength: float = 1.0) -> Vect
 		"start":
 			return Vector2(2.0, 0.0)
 		"walk":
-			return Vector2(0.0, -1.0 if int(t * 7.0) % 2 == 1 else 0.0)
+			return Vector2(0.0, -1.0 if int(t * 7.0) % 4 == 2 else 0.0)
 		"run":
 			return Vector2(1.0, -1.0 if int(t * 11.0) % 4 == 2 else 0.0)
 		"brake":
@@ -206,7 +211,7 @@ static func sample_offset(clip: String, t: float, strength: float = 1.0) -> Vect
 
 func cadence(speed: float) -> float:
 	if phase == "run" or phase == "walk":
-		return clampf(absf(speed) / (run_speed if phase == "run" else 90.0), 0.6, 1.25)
+		return AliaGait.rate(speed, run_speed) / AliaAnimationLibrary.fps(phase)
 	return 1.0
 
 

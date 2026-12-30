@@ -10,7 +10,9 @@ const SLIDERS: Dictionary = {
 	"damping": ["Amortiguación", 0.4, 2.5, 0.05, 1.0],
 	"wind": ["Viento", -1.5, 1.5, 0.05, 0.0],
 	"hair": ["Cabello", 0.0, 1.5, 0.05, 1.0],
-	"torso": ["Pecho y torso", 0.0, 1.5, 0.05, 1.0],
+	"torso": ["Torso", 0.0, 1.5, 0.05, 1.0],
+	"chest": ["Pecho: intens.", 0.0, 1.5, 0.05, 1.0],
+	"chest_damping": ["Pecho: amort.", 0.5, 2.5, 0.05, 1.0],
 	"wings": ["Alas", 0.0, 1.5, 0.05, 1.0],
 	"cloth": ["Vestimenta", 0.0, 1.5, 0.05, 1.0],
 	"breath": ["Respiración", 0.0, 2.0, 0.05, 1.0],
@@ -56,7 +58,7 @@ func setup(host: AnimationLab) -> void:
 			theme_small.set_stylebox(st, kind, sb)
 	theme = theme_small
 	var box: VBoxContainer = VBoxContainer.new()
-	box.add_theme_constant_override("separation", 1)
+	box.add_theme_constant_override("separation", 0)
 	add_child(box)
 	var title: Label = _label("Física secundaria de ALIA (Y)")
 	title.add_theme_color_override("font_color", Color(1, 0.86, 0.55))
@@ -88,6 +90,11 @@ func setup(host: AnimationLab) -> void:
 		var id: String = AliaIdleController.VARIATIONS[i]
 		_button(row2, ["A", "B", "C"][i], func() -> void: lab.play_idle(id))
 	_button(row2, "Restablecer", reset_values)
+	var row3: HBoxContainer = HBoxContainer.new()
+	box.add_child(row3)
+	_button(row3, "Girar", func() -> void: lab.flip_facing())
+	_button(row3, "Gesto", func() -> void: lab.presentation.turn.play_gesture())
+	_button(row3, "Anclajes", func() -> void: lab.toggle_hands())
 
 
 func _label(text_value: String) -> Label:
@@ -176,6 +183,8 @@ func apply_value(id: String, value: float) -> void:
 			m.elasticity = value
 		"damping":
 			m.damping = value
+		"chest_damping":
+			m.chest_damping = value
 		"wind":
 			m.wind = Vector2(value, 0.0)
 			lab.compare_presentation.secondary.wind = m.wind

@@ -9,8 +9,12 @@ const SHADER_PATH: String = "res://assets/characters/alia/shaders/alia_body.gdsh
 ## Tope de desplazamiento visible en px lógicos, para no estirar la imagen.
 const MAX_SHIFT: float = 4.5
 const LIGHT_GAIN: float = 0.7
+const EXTRA_PATH: String = "res://assets/characters/alia/derived_v018/rig_v018.json"
+## Realce suave del detalle interior.
+const SHARPEN: float = 0.5
 
 static var _rig: Dictionary = {}
+static var _extra: Dictionary = {}
 static var _textures: Dictionary = {}
 static var _atlas_image: Image
 static var _quad: ImageTexture
@@ -23,6 +27,12 @@ var head_offset: Vector2 = Vector2.ZERO
 var posture: Vector2 = Vector2.ZERO
 var extra_spread: float = 0.0
 var last_params: Dictionary = {}
+## Aportes del giro y del paso, en px lógicos de la pose (x hacia delante).
+var turn_head: Vector2 = Vector2.ZERO
+var turn_torso: Vector2 = Vector2.ZERO
+var turn_wings: float = 0.0
+var _chest_region: Vector4 = Vector4(0, 0, 1, 1)
+var _chest_gain: float = 0.0
 
 var _mat: ShaderMaterial
 var _size: Vector2 = Vector2.ZERO
@@ -41,6 +51,54 @@ static func rig_data() -> Dictionary:
 static func entry(pose_name: String) -> Dictionary:
 	var poses: Dictionary = rig_data().get("poses", {})
 	return poses.get(pose_name, {})
+
+
+static func extra_data() -> Dictionary:
+	if _extra.is_empty() and FileAccess.file_exists(EXTRA_PATH):
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(EXTRA_PATH))
+		if parsed is Dictionary:
+			_extra = parsed
+	return _extra
+
+
+static func extra(pose_name: String) -> Dictionary:
+	var poses: Dictionary = extra_data().get("poses", {})
+	return poses.get(pose_name, {})
+
+
+static func chest_region(pose_name: String) -> Vector4:
+	var c: Array = extra(pose_name).get("chest", [0, 0, 1, 1])
+	return Vector4(float(c[0]), float(c[1]), float(c[2]), float(c[3]))
+
+
+## Mismo peso que calcula el shader para un texel de la pose.
+static func chest_weight(pose_name: String, texel: Vector2) -> float:
+	if extra(pose_name).is_empty():
+		return 0.0
+	var r: Vector4 = chest_region(pose_name)
+	var dist: float = ((texel - Vector2(r.x, r.y)) / Vector2(r.z, r.w)).length()
+	if dist >= 1.0:
+		return 0.0
+	return 1.0 - smoothstep(float(extra_data().get("chest_core", 0.4)), 1.0, dist)
+
+
+## Pasa un texel de la pose a px lógicos respecto a los pies.
+static func to_world(pose_name: String, point: Array, side: float = 1.0) -> Vector2:
+	var info: Dictionary = AliaAnimationLibrary.pose_data(pose_name)
+	if info.is_empty() or point.size() < 2:
+		return Vector2.ZERO
+	var region: Array = info["region"]
+	var pivot: Array = info["pivot"]
+	var local: Vector2 = Vector2(float(point[0]) - (float(pivot[0]) - float(region[0])), float(point[1]) - (float(pivot[1]) - float(region[1]))) * VisualRecoveryCatalog.alia_scale()
+	return Vector2(local.x * (-1.0 if side < 0.0 else 1.0), local.y)
+
+
+## Desplazamiento en texels que el último fotograma aplicó a un punto del tronco.
+func displacement_at(texel: Vector2) -> Vector2:
+	var hip: Array = entry(pose).get("hip", [0, 0])
+	var torso: Vector2 = last_params.get("torso", Vector2.ZERO)
+	var chest: Vector2 = last_params.get("chest", Vector2.ZERO)
+	return torso * smoothstep(0.0, 70.0, float(hip[1]) - texel.y) + chest * chest_weight(pose, texel)
 
 
 static func available() -> bool:
@@ -116,6 +174,8 @@ func setup(body: Sprite2D) -> void:
 	_pad = float(rig_data().get("pad", 32))
 	_mat.set_shader_parameter("pad", _pad)
 	_mat.set_shader_parameter("light_gain", LIGHT_GAIN)
+	_mat.set_shader_parameter("chest_core", float(extra_data().get("chest_core", 0.4)))
+	_mat.set_shader_parameter("sharpen", SHARPEN)
 	material = _mat
 	visible = false
 
@@ -141,6 +201,9 @@ func show_pose(pose_name: String, side: float) -> void:
 		_mat.set_shader_parameter("head_at", _vec(info["head"]))
 		_mat.set_shader_parameter("wing_at", _vec(info["wing"]))
 		_mat.set_shader_parameter("hip_at", _vec(info["hip"]))
+		_chest_region = chest_region(pose_name)
+		_chest_gain = float(extra(pose_name).get("chest_gain", 0.0))
+		_mat.set_shader_parameter("chest_region", _chest_region)
 		queue_redraw()
 	facing = -1.0 if side < 0.0 else 1.0
 	scale = Vector2(facing, 1.0)
@@ -163,7 +226,9 @@ func apply_motion(motion: AliaSecondaryMotion, damping_scale: float = 1.0) -> vo
 	var k: float = damping_scale if on else 0.0
 	var texel: float = 1.0 / VisualRecoveryCatalog.alia_scale()
 	var wing_gain: float = minf(motion.effective_gain() * float(motion.group_gain["wings"]), 1.5)
-	var open: float = (motion.wing_open + extra_spread) * wing_gain
+	var open: float = (motion.wing_open + extra_spread + turn_wings) * wing_gain
+	# En combate el pecho conserva más recorrido que el resto: su región no toca la hoja.
+	var chest_k: float = (maxf(k, 0.75) if on else 0.0) * _chest_gain
 	var wing_world: Vector2 = motion.offset("wings")
 	# En la pose el ala queda a la izquierda de su raíz: girar en positivo la sube.
 	var angle: float = clampf(open * 0.11 + wing_world.y * -0.015 * k, -0.18, 0.18)
@@ -175,8 +240,9 @@ func apply_motion(motion: AliaSecondaryMotion, damping_scale: float = 1.0) -> vo
 		"hair_tip": to_texels(motion.offset("hair_tip") * k),
 		"cloth": to_texels(motion.offset("cloth") * k, 3.5),
 		"wing": to_texels(wing_world * 0.5 * k, 2.0),
-		"torso": to_texels(motion.torso_offset() * k, 1.8) + (posture * texel if on else Vector2.ZERO),
-		"head": head_offset * texel if on else Vector2.ZERO,
+		"torso": to_texels(motion.torso_offset() * k, 1.8) + ((posture + turn_torso) * texel if on else Vector2.ZERO),
+		"head": (head_offset + turn_head) * texel if on else Vector2.ZERO,
+		"chest": to_texels(motion.chest_offset() * chest_k, AliaSecondaryMotion.CHEST_HARD_LIMIT),
 		"wing_angle": angle,
 		"wing_spread": spread,
 		"flutter": minf(flutter, 0.6) * texel,

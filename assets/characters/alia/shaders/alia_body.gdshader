@@ -26,6 +26,11 @@ uniform float wing_spread = 0.0;
 uniform float flutter = 0.0;
 uniform float clock = 0.0;
 uniform float light_gain = 0.5;
+// Región del pecho por pose: centro y radios exteriores.
+uniform vec4 chest_region = vec4(140.0, 92.0, 22.0, 24.0);
+uniform float chest_core = 0.4;
+uniform vec2 chest = vec2(0.0);
+uniform float sharpen = 0.0;
 
 varying vec4 tint;
 
@@ -61,8 +66,22 @@ void fragment() {
 	float wave = sin(clock * 5.0 - p.y * 0.07) * flutter;
 	d += (cloth + vec2(wave, 0.0)) * m.b;
 
+	// Pecho: solo dentro de su elipse. Fuera de ella el peso es exactamente cero.
+	float cr = length((p - d - chest_region.xy) / max(chest_region.zw, vec2(1.0)));
+	if (cr < 1.0) {
+		d += chest * (1.0 - smoothstep(chest_core, 1.0, cr));
+	}
+
 	vec2 q = (p - d) / size;
-	vec4 c = texture(body_tex, clamp(q, vec2(0.0), vec2(1.0)), lod_bias);
+	vec2 uv = clamp(q, vec2(0.0), vec2(1.0));
+	vec4 c = texture(body_tex, uv, lod_bias);
+	if (sharpen > 0.0 && c.a > 0.9) {
+		// Realce suave del detalle interior, sin halos en la silueta.
+		vec4 soft = texture(body_tex, uv, lod_bias + 1.5);
+		if (soft.a > 0.9) {
+			c.rgb = clamp(c.rgb + clamp((c.rgb - soft.rgb) * sharpen, vec3(-0.08), vec3(0.08)), vec3(0.0), vec3(1.0));
+		}
+	}
 	vec2 inside = step(vec2(0.0), q) * step(q, vec2(1.0));
 	c.a *= inside.x * inside.y;
 	COLOR = vec4(c.rgb, c.a) * tint;
