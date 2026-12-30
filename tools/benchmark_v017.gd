@@ -44,6 +44,9 @@ func _ready() -> void:
 		Bestiary.call("_seed_catalog")
 	# La ventana ignora teclado, ratón y mando durante la medición.
 	get_tree().root.gui_disable_input = true
+	# El juego consulta InputMap directamente: se desvinculan las teclas solo en este proceso.
+	for action: StringName in InputMap.get_actions():
+		InputMap.action_erase_events(action)
 	_room = (load(SCENE) as PackedScene).instantiate() as CostaApocalipsisSala01
 	add_child(_room)
 	_alia = _room.get_node("World/AliaMarker") as AliaMarker

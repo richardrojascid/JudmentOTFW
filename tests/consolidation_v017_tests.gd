@@ -354,6 +354,7 @@ func _test_main_scene() -> void:
 	JudgmentSystem.set_meter_for_lab(0)
 	var menu: PauseMenu = room.find_child("PauseMenu", true, false) as PauseMenu
 	if menu != null and menu.secondary_option != null:
+		_ok(not menu.secondary_option.get_item_text(0).begins_with("settings."), "la opción de física secundaria tiene texto traducido")
 		menu.secondary_option.item_selected.emit(1)
 		_ok(is_equal_approx(_view.secondary.quality_scale, 0.5), "el menú de pausa reduce la física secundaria")
 		menu.secondary_option.item_selected.emit(0)

@@ -88,7 +88,7 @@ func _ready() -> void:
 	panel.setup(self)
 	panel.visible = false
 	$UI.add_child(panel)
-	for text_value: String in ["ANTES (V0.1.6)", "DESPUÉS (V0.1.7)"]:
+	for text_value: String in ["ANTES (clásico)", "DESPUÉS (V0.1.7)"]:
 		var caption: Label = Label.new()
 		caption.text = text_value
 		caption.add_theme_font_size_override("font_size", 10)
@@ -100,7 +100,7 @@ func _ready() -> void:
 	set_mode(Mode.PREVIEW)
 	if OS.get_cmdline_user_args().has("--panel"):
 		set_panel_open(true)
-	print("[AnimationLab] , . clip  P pausa  N/M fotograma  -/+ velocidad  O pivotes  H hitboxes  C comparar  Tab modo")
+	print("[AnimationLab] , . clip  P pausa  N/M fotograma  -/+ velocidad  O pivotes  H hitboxes  C comparar  Tab modo  Y panel  Z antes/después  7/8/9 inactividad")
 
 
 func _exit_tree() -> void:

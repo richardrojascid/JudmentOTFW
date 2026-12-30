@@ -46,6 +46,9 @@ lab.damage,Damage: %d,Daño: %d
 lab.combo,Combo: %d,Combo: %d
 settings.reduce_flashes,Reduce flashes,Reducir destellos
 settings.reduce_shake,Reduce camera shake,Reducir sacudida
+settings.secondary_full,Secondary motion: full,Movimiento secundario: completo
+settings.secondary_reduced,Secondary motion: reduced,Movimiento secundario: reducido
+settings.secondary_off,Secondary motion: off,Movimiento secundario: apagado
 lab.title,Graphics lab,Laboratorio gráfico
 interact.relic_hint,Press E — test relic,Pulsa E — reliquia de prueba
 relic.test.name,Test relic (provisional),Reliquia de prueba (provisional)
