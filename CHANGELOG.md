@@ -11,6 +11,7 @@ Corrección del ataque ligero (J). **Pendiente de que el propietario lo juegue.*
 - La ventana de combo dejaba solo unos 0.1 s tras el golpe
 - Una cuarta pulsación repetía el golpe final
 - La pose de aterrizaje ocultaba un ataque iniciado al tocar el suelo
+- El empuje acumulaba velocidad y sacaba al enemigo del combo. K pasa de unos 505 a 41 px
 
 ### Añadido
 
@@ -21,6 +22,7 @@ Corrección del ataque ligero (J). **Pendiente de que el propietario lo juegue.*
 ### Cambiado
 
 - Recuperación de 0.12 a 0.24 s (golpes 1 y 2) y de 0.20 a 0.30 s (golpe 3)
+- Empuje de los golpes 1 y 2 de 120 a 16; el remate conserva 120
 - Encadenado a los 0.08 s de recuperación y ventana de 0.30 s tras el golpe
 - Detalle en `docs/hotfix-v0162-ataque-j.md`
 

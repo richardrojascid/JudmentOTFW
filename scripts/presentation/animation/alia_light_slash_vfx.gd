@@ -9,10 +9,11 @@ extends AliaHeavySlashVfx
 const CURVES: Dictionary = {
 	# Tajo horizontal: arco aplanado que barre hacia delante a la altura del pecho.
 	1: [Vector2(2, -24), Vector2(20, -19), Vector2(44, -20), Vector2(51, -32), -1.0, 8.0, 1.0, 0.0],
-	# Tajo diagonal: de arriba abajo y hacia delante.
-	2: [Vector2(12, -68), Vector2(30, -58), Vector2(42, -36), Vector2(48, -12), 1.0, 8.0, 0.95, 10.5],
+	# Tajo diagonal: gira alrededor del hombro y termina en la punta de la hoja de attack_3,
+	# (31, -7) en la pose más el avance corporal de (4, 1).
+	2: [Vector2(6, -62), Vector2(24, -56), Vector2(40, -34), Vector2(35, -6), 1.0, 8.0, 0.95, 10.5],
 	# Golpe final: arco amplio y pesado que termina contra el suelo.
-	3: [Vector2(2, -72), Vector2(52, -74), Vector2(58, -24), Vector2(42, -2), 1.0, 12.0, 1.0, 15.0],
+	3: [Vector2(0, -73), Vector2(58, -76), Vector2(62, -20), Vector2(44, -4), 1.0, 12.0, 1.0, 15.0],
 }
 ## golpe: [retroceso en anticipación, avance al golpear, desplazamiento vertical al golpear]
 const BODY: Dictionary = {
@@ -113,7 +114,7 @@ func set_hit(index: int) -> void:
 	_thickness = c[5]
 	_tail_length = c[6]
 	_gap = c[7] if float(c[7]) > 0.0 else 99.0
-	_profile_power = 0.8
+	_profile_power = 1.2 if hit == 2 else 0.8
 	_drawn_key = Vector3(-1, -1, -1)
 
 
@@ -153,10 +154,10 @@ func sync(next_phase: String, progress: float, side: float) -> void:
 			tail = 0.0
 			opacity = 0.0
 		"ACTIVE":
-			_sweep(t * 0.8)
+			_sweep(t * _active_share())
 		"RECOVERY":
 			if t < FOLLOW:
-				_sweep(0.8 + 0.2 * t / FOLLOW)
+				_sweep(lerpf(_active_share(), 1.0, t / FOLLOW))
 			else:
 				var fade: float = clampf((t - FOLLOW) / (LIGHT_FADE - FOLLOW), 0.0, 1.0)
 				head = 1.0
@@ -167,6 +168,11 @@ func sync(next_phase: String, progress: float, side: float) -> void:
 	if opacity > 0.0:
 		_rasterize()
 	queue_redraw()
+
+
+## El golpe diagonal llega a la punta de la hoja dentro de la fase activa.
+func _active_share() -> float:
+	return 0.95 if hit == 2 else 0.8
 
 
 func _sweep(t: float) -> void:

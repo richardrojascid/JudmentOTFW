@@ -177,7 +177,8 @@ func try_light_attack() -> bool:
 	if _mash_penalty:
 		dmg = maxi(1, int(round(float(dmg) * combat_config.mash_damage_scale)))
 	light_hitbox.damage = dmg
-	light_hitbox.knockback_x = combat_config.knockback_light * _facing
+	var push: float = combat_config.knockback_light if _combo_index >= combat_config.light_hit_count else combat_config.knockback_light_chain
+	light_hitbox.knockback_x = push * _facing
 	light_hitbox.stun_sec = combat_config.stun_light_sec
 	light_hitbox.hitstop_sec = combat_config.hitstop_sec
 	light_hitbox.attack_kind = &"light"

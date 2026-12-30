@@ -71,7 +71,7 @@ Contraataque: J / X durante la ventana posterior a un parry perfecto.
 
 ## Combos y precisión
 
-El combo ligero son tres golpes con J: horizontal, diagonal y final. Cada pulsación ejecuta un golpe completo aunque se suelte la tecla, y mantenerla no repite. Una pulsación durante los golpes 1 y 2 queda guardada para el siguiente. Tras terminar un golpe hay 0.3 s para continuar el combo. Pulsar demasiado rápido aplica penalización de daño (`mash_damage_scale`). El buffer de entrada guarda un ataque pulsado un poco antes de poder ejecutarlo.
+El combo ligero son tres golpes con J: horizontal, diagonal y final. Cada pulsación ejecuta un golpe completo aunque se suelte la tecla, y mantenerla no repite. Una pulsación durante los golpes 1 y 2 queda guardada para el siguiente. Tras terminar un golpe hay 0.3 s para continuar el combo. Los dos primeros golpes apenas empujan y el tercero aleja al enemigo. Pulsar demasiado rápido aplica penalización de daño (`mash_damage_scale`). El buffer de entrada guarda un ataque pulsado un poco antes de poder ejecutarlo.
 
 Dash ofensivo: L + J a la vez, si hay energía.
 

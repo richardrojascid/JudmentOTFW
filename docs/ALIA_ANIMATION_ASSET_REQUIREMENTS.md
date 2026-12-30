@@ -255,15 +255,15 @@ Reparto de los fotogramas ya pedidos, en celda de 160 × 160 con pivote (80, 144
 | Clip | Anticipación | Activo | Recuperación | Movimiento |
 | --- | --- | --- | --- | --- |
 | `light_1` (0.06 / 0.14 / 0.24 s) | 1 | 2–3 | 4–6 | Giro de cadera y tajo horizontal a la altura del pecho. Punta de (2, -24) a (51, -32), pasando por (31, -22) |
-| `light_2` (0.05 / 0.13 / 0.24 s) | 1 | 2–3 | 4–6 | Enlaza desde el fotograma 4 de `light_1`. Tajo diagonal descendente de (12, -68) a (48, -12) |
-| `light_3` (0.08 / 0.18 / 0.30 s) | 1–2 | 3–5 | 6–8 | Enlaza desde el fotograma 4 de `light_2`. Carga alta, paso largo y remate hasta el suelo de (2, -72) por (47, -46) a (42, -2) |
+| `light_2` (0.05 / 0.13 / 0.24 s) | 1 | 2–3 | 4–6 | Enlaza desde el fotograma 4 de `light_1`. Tajo diagonal descendente de (6, -62) a (35, -6) |
+| `light_3` (0.08 / 0.18 / 0.30 s) | 1–2 | 3–5 | 6–8 | Enlaza desde el fotograma 4 de `light_2`. Carga alta, paso largo y remate hasta el suelo de (0, -73) por (50, -45) a (44, -4) |
 
 Recursos adicionales:
 
 | Recurso | Fotogramas | Celda | Notas |
 | --- | --- | --- | --- |
 | `vfx_front` de `light_1` | 4 | 160 × 160 | Media luna horizontal aplanada, hasta 8 px |
-| `vfx_front` de `light_2` | 4 | 160 × 160 | Media luna diagonal, hasta 8 px |
+| `vfx_front` de `light_2` | 4 | 160 × 160 | Media luna diagonal, hasta 8 px, que termina en la punta de la hoja |
 | `vfx_front` de `light_3` | 6 | 160 × 160 | Arco amplio, hasta 12 px, con onda breve en el suelo |
 | Impacto ligero | 3 | 24 × 24 | Unos 0.12 s |
 | Impacto final | 4 | 32 × 32 | Unos 0.14 s |

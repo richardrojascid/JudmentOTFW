@@ -4,6 +4,8 @@ extends Node
 ## Movimiento terrestre o aéreo. No atraviesa paredes; se detiene en bordes.
 
 const GRAVITY: float = 640.0
+## Amortiguación del empuje. La distancia recorrida es aproximadamente fuerza / KNOCKBACK_DECAY.
+const KNOCKBACK_DECAY: float = 5.0
 
 var host: CharacterBody2D
 var stats: EnemyStats
@@ -20,6 +22,7 @@ var facing: float:
 var _facing: float = 1.0
 var patrol_origin: float = 0.0
 var knockback: Vector2 = Vector2.ZERO
+var _knockback_fresh: bool = false
 
 
 func setup(owner_body: CharacterBody2D, owner_stats: EnemyStats) -> void:
@@ -111,7 +114,32 @@ func hover(delta: float) -> void:
 	host.global_position.y += sin(Time.get_ticks_msec() * 0.003 + patrol_origin) * 8.0 * delta
 
 
+func start_knockback(impulse: Vector2) -> void:
+	knockback = impulse
+	_knockback_fresh = true
+
+
+## El empuje fija la velocidad mientras dura. Sumarlo en cada cuadro la acumulaba.
 func apply_knockback(delta: float) -> void:
-	if knockback.length_squared() > 4.0:
-		host.velocity += knockback
-		knockback = knockback.lerp(Vector2.ZERO, clampf(delta * 8.0, 0.0, 1.0))
+	if knockback == Vector2.ZERO:
+		return
+	var decay: float = exp(-KNOCKBACK_DECAY * delta)
+	if stats != null and stats.flying:
+		# Sin gravedad, el impulso vertical también se amortigua.
+		if knockback.y != 0.0:
+			if absf(knockback.y) < 4.0:
+				knockback.y = 0.0
+			host.velocity.y = knockback.y
+			knockback.y *= decay
+	elif _knockback_fresh:
+		if knockback.y != 0.0:
+			host.velocity.y = knockback.y
+		knockback.y = 0.0
+	_knockback_fresh = false
+	if absf(knockback.x) < 4.0:
+		if knockback.x != 0.0:
+			host.velocity.x = 0.0
+		knockback.x = 0.0
+		return
+	host.velocity.x = knockback.x
+	knockback.x *= decay

@@ -256,7 +256,11 @@ func apply_stun_from_hit(hitbox: HitboxComponent) -> void:
 func apply_knockback_from_hit(hitbox: HitboxComponent) -> void:
 	if hitbox == null or movement == null:
 		return
-	movement.knockback = Vector2(hitbox.knockback_x, hitbox.knockback_y if hitbox.knockback_y != 0.0 else -28.0)
+	var lift: float = hitbox.knockback_y
+	if lift == 0.0 and absf(hitbox.knockback_x) >= 100.0:
+		# Pequeño salto solo en empujes fuertes; los golpes de enlace dejan al enemigo en el suelo.
+		lift = -absf(hitbox.knockback_x) * 0.5
+	movement.start_knockback(Vector2(hitbox.knockback_x, lift))
 
 
 func receive_execute(amount: int) -> void:
@@ -302,6 +306,8 @@ func reset_enemy() -> void:
 	block_timer = 0.0
 	global_position = home_position
 	velocity = Vector2.ZERO
+	if movement != null:
+		movement.knockback = Vector2.ZERO
 	if health != null:
 		health.reset_health()
 	if hurtbox != null:

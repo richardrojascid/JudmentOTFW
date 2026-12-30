@@ -20,6 +20,7 @@ Fallos reales encontrados además:
 4. En estado `LAND`, la pose de aterrizaje ocultaba el inicio del ataque.
 5. Las pulsaciones durante el hitstop se descartaban.
 6. La penalización por machaque medía tiempo real, de modo que se activaba en cámara lenta o con fps fijo.
+7. `EnemyMovement.apply_knockback()` sumaba el empuje a la velocidad en cada cuadro. El primer golpe lanzaba al soldado unos 78 px y lo elevaba 30 px, fuera del alcance del segundo. Afectaba a todos los ataques de ALIA.
 
 ## Cambios
 
@@ -31,6 +32,8 @@ Fallos reales encontrados además:
 - Tras el golpe 3 el combo vuelve al 1.
 - La pose de ataque tiene prioridad sobre la de aterrizaje.
 - El intervalo de machaque se mide en tiempo de juego.
+- El empuje fija la velocidad horizontal y se amortigua (`KNOCKBACK_DECAY = 5`). Los empujes de fuerza 100 o más añaden un pequeño salto, aplicado una sola vez en el suelo y amortiguado en los enemigos voladores.
+- La estela del golpe 2 sigue el giro de la espada alrededor del hombro y termina en la punta de la hoja. Es más estrecha y corta que la del remate.
 
 ## Valores
 
@@ -42,13 +45,30 @@ Fallos reales encontrados además:
 | Encadenado desde el inicio de la recuperación | 0.04 s | 0.08 s (`combo_chain_delay_sec`) |
 | Ventana de combo | 0.42 s desde el inicio | 0.30 s desde el final |
 | Buffer durante golpes 1 y 2 | 0.14 s | hasta el encadenado |
+| Fuerza de empuje golpes 1 y 2 | 120 | 16 (`knockback_light_chain`) |
 
-Sin cambios: daño 8 / 9 / 13, anticipación, fase activa, hitbox, empuje, aturdimiento, hitstop, cancelación en dash (0.04 s), buffer de 0.14 s en el resto de casos y `recovery_light` de 0.12 s para aéreo, dash ofensivo y contraataque.
+Sin cambios: daño 8 / 9 / 13, anticipación, fase activa, hitbox, fuerza de empuje del remate, de K y del resto de ataques, aturdimiento, hitstop, cancelación en dash (0.04 s), buffer de 0.14 s en el resto de casos y `recovery_light` de 0.12 s para aéreo, dash ofensivo y contraataque.
 
 ## Provisional
 
 Estelas y efectos generados por código. El cuerpo usa poses prestadas. Para `attack_2` y `attack_heavy` se derivaron copias sin la estela pintada (`tools/clean_v0162_slash_poses.py`); el ataque K conserva las originales. Cabello y alas solo se moverán por separado cuando exista arte por capas.
 
-## Límite conocido
+## Distancia de empuje
 
-El empuje acumula velocidad en cada cuadro y lanza a los enemigos ligeros fuera del alcance del segundo golpe. No se modificó en este hotfix.
+Medida con golpes reales sobre un soldado condenado en suelo plano, a 60 fps.
+
+| Ataque | Antes | Después |
+| --- | --- | --- |
+| J, golpes 1 y 2 | 78 px y 30 px de altura | 2.5 px, sin elevar |
+| J, remate | 78 px y 30 px de altura | 24 px y 3 px de altura |
+| K | 505 px y 42 px de altura | 41 px y 9 px de altura |
+| Contraataque | 513 px y 30 px de altura | 41 px y 9 px de altura |
+| Aéreo y dash ofensivo | 78 px y 30 px de altura | 24 px y 3 px de altura |
+
+El ataque descendente sigue sin desplazamiento horizontal. Con el soldado entre 14 y 24 px, antes conectaba un golpe del combo y ahora conectan los tres.
+
+## Límites
+
+- El combo completo conecta con el soldado hasta unos 24 px. Desde unos 26 px el remate puede quedar corto. El soldado empieza su ataque a 36 px, fuera del alcance de J en reposo (unos 30 px), así que hay que acercarse.
+- La vida normal del soldado es 28, por lo que el remate lo derrota y su cuerpo desaparece sin desplazarse.
+- El empuje que recibe ALIA al ser golpeada conserva su cálculo anterior.

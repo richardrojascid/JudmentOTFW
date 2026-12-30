@@ -32,6 +32,8 @@ Cubiertos por `tests/light_combo_v0162_tests.gd` con eventos `InputEventKey`.
 - Pulsaciones rápidas se guardan en el buffer; mantener J con eco da un solo golpe
 - Esperar, hacer dash o recibir daño interrumpe el combo
 - Daño real y orientación correcta hacia ambos lados
+- Los tres golpes conectan con un enemigo libre hacia ambos lados, sin perseguirlo
+- El empuje no acumula velocidad y la estela del golpe 2 termina en la punta de la hoja
 - Alternar J y K, atacar en movimiento, al aterrizar y en el aire
 
 ## Criterios de aceptación V0.1.6.1

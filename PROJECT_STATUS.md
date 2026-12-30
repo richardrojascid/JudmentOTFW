@@ -20,7 +20,7 @@
 ## Completado en V0.1.6.2
 
 - Ataque ligero completo con una pulsación y combo de tres golpes distinguibles
-- Buffer y ventana de combo corregidos
+- Buffer, ventana de combo y empuje de enemigos corregidos
 - Animación corporal y efectos provisionales. Detalle en `docs/hotfix-v0162-ataque-j.md`
 
 ## Completado en V0.1.6.1

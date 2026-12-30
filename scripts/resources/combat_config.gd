@@ -65,6 +65,8 @@ extends Resource
 
 @export_group("Impacto")
 @export var knockback_light: float = 120.0
+## Empuje de los golpes 1 y 2: mantiene al enemigo al alcance del siguiente.
+@export var knockback_light_chain: float = 16.0
 @export var knockback_heavy: float = 200.0
 @export var knockback_down: float = 40.0
 @export var hitstop_sec: float = 0.045

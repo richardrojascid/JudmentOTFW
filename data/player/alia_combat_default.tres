@@ -49,6 +49,7 @@ parry_window_sec = 0.12
 counter_window_sec = 0.28
 block_move_scale = 0.25
 knockback_light = 120.0
+knockback_light_chain = 16.0
 knockback_heavy = 200.0
 knockback_down = 40.0
 hitstop_sec = 0.045

@@ -25,7 +25,7 @@ En `data/player/alia_combat_default.tres`:
 - `hitstop_heavy_sec`: 0.07 s, rango de 0 a 0.2. `Damageable` mantiene un mínimo de 0.03 s cuando hay daño.
 - `heavy_impact_shake_scale`: 0.8 × `camera_shake_strength` al conectar. 0 la desactiva.
 
-Daño (18), coste (8), tiempos (0.18 / 0.24 / 0.28 s), recorrido de la hitbox, empuje y aturdimiento no cambian.
+Daño (18), coste (8), tiempos (0.18 / 0.24 / 0.28 s), recorrido de la hitbox, empuje y aturdimiento no cambian. En V0.1.6.2 se corrigió la acumulación del empuje (ver `docs/hotfix-v0162-ataque-j.md`).
 
 ## Depuración
 

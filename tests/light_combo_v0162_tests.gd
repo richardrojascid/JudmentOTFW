@@ -21,6 +21,8 @@ func run(host: Node, assert_fn: Callable) -> void:
 	await _test_interruptions()
 	for side: float in SIDES:
 		await _test_damage(side)
+		await _test_free_enemy(side)
+	await _test_knockback()
 	await _test_mixed()
 	await _test_moving()
 	JudgmentSystem.state = previous_state
@@ -112,7 +114,9 @@ func _test_shapes() -> void:
 	var a: Vector2 = AliaLightSlashVfx.curve_point(1, 1.0) - AliaLightSlashVfx.curve_point(1, 0.0)
 	var b: Vector2 = AliaLightSlashVfx.curve_point(2, 1.0) - AliaLightSlashVfx.curve_point(2, 0.0)
 	_ok(absf(a.x) > absf(a.y) * 3.0, "el golpe 1 es horizontal")
-	_ok(b.x > 20.0 and b.y > 30.0, "el golpe 2 es diagonal")
+	_ok(b.x > 15.0 and b.y > 30.0, "el golpe 2 es diagonal")
+	var tip: Vector2 = Vector2(31.0, -7.0) + AliaLightSlashVfx.light_offset(2, "ACTIVE", 1.0)
+	_ok(AliaLightSlashVfx.curve_point(2, 1.0).distance_to(tip) < 3.0, "la estela del golpe 2 termina en la punta de la hoja")
 	var atlas: Texture2D = VisualRecoveryCatalog.alia_atlas()
 	var fx: AliaLightSlashVfx = AliaLightSlashVfx.new()
 	runner.add_child(fx)
@@ -369,4 +373,72 @@ func _test_moving() -> void:
 	await _tap(KEY_SPACE, 6)
 	await _tap()
 	_ok(_seq() == "air", "J en el aire sigue siendo ataque aéreo")
+	await _done(world)
+
+
+## Enemigo libre, con su IA y su empuje. Solo se amplía la vida y se apaga el bloqueo.
+func _free_enemy(world: Node2D, side: float, distance: float) -> EnemyBase:
+	var enemy: EnemyBase = EnemyFactory.spawn("condemned_soldier", world, Vector2(1000 + side * distance, FLOOR_Y - 1.0))
+	enemy.stats.block_chance = 0.0
+	enemy.health.max_health = 300
+	enemy.health.current_health = 300
+	return enemy
+
+
+func _test_free_enemy(side: float) -> void:
+	var label: String = "derecha" if side > 0.0 else "izquierda"
+	var world: Node2D = await _setup(side)
+	var enemy: EnemyBase = _free_enemy(world, side, 20.0)
+	await _tick(5)
+	var start: float = enemy.global_position.x
+	var pushes: Array[float] = []
+	var lift: float = 0.0
+	var floor_y: float = enemy.global_position.y
+	for i in 3:
+		var from: float = enemy.global_position.x
+		await _next(i + 1)
+		await _until_phase("RECOVERY")
+		if i < 2:
+			lift = maxf(lift, floor_y - enemy.global_position.y)
+			pushes.append((enemy.global_position.x - from) * side)
+		else:
+			var far: float = 0.0
+			for _k in 40:
+				await _tick()
+				far = maxf(far, (enemy.global_position.x - from) * side)
+			pushes.append(far)
+	_ok(_seq() == "J1,J2,J3" and _view.light_slash.impact_count == 3, "%s: los tres golpes conectan con un enemigo libre" % label)
+	_ok(absf(_alia_ref.global_position.x - 1000.0) < 1.0, "%s: ALIA no necesita perseguir" % label)
+	_ok(pushes[0] > 0.5 and pushes[0] < 5.0 and pushes[1] < 5.0 and lift < 2.0, "%s: los golpes 1 y 2 empujan poco (%s)" % [label, str(pushes)])
+	_ok(pushes[2] > 15.0 and pushes[2] < 40.0 and (enemy.global_position.x - start) * side > 10.0, "%s: el remate empuja con claridad" % label)
+	await _done(world)
+
+
+func _test_knockback() -> void:
+	var world: Node2D = await _setup()
+	var enemy: EnemyBase = _free_enemy(world, 1.0, 20.0)
+	enemy.combat.cooldown = 99.0
+	await _tick(5)
+	var from: float = enemy.global_position.x
+	await _tap(KEY_K)
+	var far: float = 0.0
+	var top_speed: float = 0.0
+	for _k in 90:
+		await _tick()
+		far = maxf(far, enemy.global_position.x - from)
+		top_speed = maxf(top_speed, absf(enemy.velocity.x))
+	_ok(enemy.health.current_health < 300 and top_speed <= 200.5, "el empuje de K no acumula velocidad")
+	_ok(far > 30.0 and far < 60.0, "K conserva un empuje razonable (%.1f px)" % far)
+	_ok(enemy.movement.knockback == Vector2.ZERO, "el empuje se extingue")
+	var flyer: EnemyBase = EnemyFactory.spawn("winged_devourer", world, Vector2(1100, FLOOR_Y - 80.0))
+	flyer.combat.cooldown = 99.0
+	await _tick(2)
+	var from_y: float = flyer.global_position.y
+	flyer.apply_knockback_from_hit(_alia_ref.combat.heavy_hitbox)
+	flyer.apply_stun_from_hit(_alia_ref.combat.heavy_hitbox)
+	var rise: float = 0.0
+	for _k in 30:
+		await _tick()
+		rise = maxf(rise, from_y - flyer.global_position.y)
+	_ok(rise > 5.0 and rise < 30.0, "el impulso vertical de un enemigo volador se amortigua (%.1f px)" % rise)
 	await _done(world)
