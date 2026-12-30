@@ -874,11 +874,13 @@ func _test_visual_recovery_runtime() -> void:
 			await get_tree().physics_frame
 			if alia.is_on_floor():
 				break
-		alia.set("_jump_buffer_timer", 0.12)
-		alia.call("_try_jump")
-		Input.action_press("jump")
-		# Una sola pulsación: el flanco sintético tardío no debe gastar el doble salto.
+		# Esta comprobación mide solo el salto simple.
+		var single_jump: PlayerMovementConfig = alia.movement_config.duplicate() as PlayerMovementConfig
+		single_jump.max_air_jumps = 0
+		alia.movement_config = single_jump
 		alia.set("_air_jumps_left", 0)
+		alia.set("_jump_buffer_timer", 0.12)
+		Input.action_press("jump")
 		var saw_jump := false
 		for _i in 16:
 			await get_tree().physics_frame

@@ -48,6 +48,8 @@ var _held_actions: Array[String] = []
 
 
 func _ready() -> void:
+	# El texto se actualiza después de que la presentación elige el clip del fotograma.
+	process_priority = 10
 	clips = AliaAnimationLibrary.clip_ids()
 	clip_index = maxi(clips.find("run"), 0)
 	compare_index = maxi(clips.find("walk"), 0)
