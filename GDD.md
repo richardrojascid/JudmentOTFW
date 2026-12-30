@@ -4,7 +4,7 @@
 
 - Nombre: Judgment of the Fallen Wings
 - Estudio provisional: Nexora Games
-- Versión documentada: V0.1.7 (pendiente de confirmación del propietario)
+- Versión documentada: V0.1.8 (pendiente de confirmación del propietario)
 - Género previsto: metroidvania / hack and slash
 - Tono: fantasía oscura
 
@@ -21,6 +21,13 @@ Juego comercial multiplataforma con identidad artística original. La referencia
 - Ambientación inicial: Costa del Apocalipsis.
 - Prioridad de jugabilidad 2D con profundidad visual 2.5D.
 - Idioma de implementación: GDScript tipado sobre Godot 4.x estable.
+
+## Alcance de V0.1.8 (implementado)
+
+- Al girar, ALIA pasa la espada de una mano a otra y, en calma, se aparta el cabello con la mano libre. La lógica está lista; la representación espera arte
+- El pecho responde al movimiento con un recorrido breve contenido por la armadura
+- El cabello conserva un instante la inercia al girar y los pasos siguen la velocidad real
+- Detalle en `docs/turn-physics-v018-alia.md`
 
 ## Alcance de V0.1.7 (implementado)
 

@@ -50,6 +50,10 @@ Estado: **implementada; pendiente de confirmación del propietario.** Detalle en
 
 Estado: **implementada; pendiente de confirmación del propietario.** Cubre de forma provisional las etapas de respiración, animación secundaria e inactividades. Quedan para etapas siguientes la voz japonesa, los poderes aéreos completos y el deterioro visual definitivo. Detalle en `docs/consolidation-v017-alia.md`.
 
+## V0.1.8 — Giro y física secundaria de ALIA
+
+Estado: **implementada; pendiente de confirmación del propietario.** Las vistas de giro y las capas separadas esperan arte. Detalle en `docs/turn-physics-v018-alia.md`.
+
 ## V0.2.x y posteriores
 
 Sin planificar en detalle hasta validar V0.1.x en el PC del propietario y definir mapa, Juicio y catálogo de reliquias.

@@ -1,9 +1,9 @@
 # Requisitos de recursos de animación de ALIA
 
-Versión del documento: V0.1.7, etapa Organic Character Evolution. Destinatario: dirección artística.
+Versión del documento: V0.1.8, etapa Organic Character Evolution. Destinatario: dirección artística.
 Plan general: [organic-character-evolution.md](organic-character-evolution.md).
 
-Todo lo que se ve hoy procede del atlas provisional de V0.1.4. V0.1.7 añade cuatro poses derivadas y máscaras de movimiento, ambas provisionales. La clasificación de cada característica y el arte por capas están en el apartado 8.
+Todo lo que se ve hoy procede del atlas provisional de V0.1.4. V0.1.7 añade cuatro poses derivadas y máscaras de movimiento, ambas provisionales. La clasificación de cada característica y el arte por capas están en el apartado 8. El giro, la transferencia de espada y las capas independientes de V0.1.8 están en el apartado 9.
 
 ## 1. Auditoría del arte integrado
 
@@ -398,3 +398,114 @@ Mismas celdas y pivotes del apartado 5. Sustituyen las filas equivalentes.
 | `feather_particle` | 4 | 8 | sí | 8 × 8 | Pluma luminosa suelta, pivote (4, 4) |
 
 Las tres inactividades empiezan y terminan en el primer fotograma de `idle` y deben poder cortarse en cualquier fotograma.
+
+## 9. V0.1.8: giro, transferencia de espada y capas independientes
+
+Detalle técnico en [turn-physics-v018-alia.md](turn-physics-v018-alia.md). Este apartado prevalece sobre los anteriores cuando difieren.
+
+### Auditoría de separación
+
+| Parte | ¿Separable del atlas actual? | Motivo |
+| --- | --- | --- |
+| Cuerpo | No | Brazos, cabello, faldones y espada lo cubren en todas las poses |
+| Pecho | Solo como región | Se puede desplazar localmente; no existe el dibujo que hay detrás |
+| Brazo armado | Parcial | Visible, pero cruza el torso o el cabello. Ya se giró en las derivadas de ataque de V0.1.7 |
+| Brazo libre | No | Oculto en reposo, salto, caída y aterrizaje; en carrera solo asoma el antebrazo |
+| Cabello | Solo como región | Los mechones se mezclan con alas y espalda |
+| Espada | No con calidad | En reposo cruza las dos piernas; en carrera la empuñadura se funde con cabello y faldones. Quitarla obliga a repintar lo tapado |
+| Vestimenta | Solo como región | Faldones fundidos con las piernas |
+| Alas | Solo como región | La raíz queda bajo el cabello |
+
+Vistas frontales evaluadas:
+
+- Las 16 poses del atlas son laterales. `idle_0` a `idle_3` tienen un leve tres cuartos, insuficiente para un giro.
+- `assets/references/alia/` (y su copia en `assets/visual_recovery_v014/references/alia/`) contiene figuras frontales con fondo y paneles, alas grises opacas distintas de las alas de luz del sprite y sin espada. Su `README.md` excluye el uso en gameplay. Sirven como referencia de diseño.
+- Las hojas `assets/provisional/v011` y `v012` son de 16 × 32 y de otro estilo.
+
+No se generó arte con IA ni se inventaron vistas deformando el sprite.
+
+### Clasificación
+
+| Comportamiento | Clasificación | Qué hay en V0.1.8 |
+| --- | --- | --- |
+| Respuesta inmediata al girar | Implementado | La dirección lógica y el movimiento cambian en el mismo cuadro |
+| Máquina de estados del giro | Implementado | `lead`, `transfer`, `release`, `settle`, `gesture`; 0.32 s en reposo y 0.2 s en carrera |
+| Coordinación lógica de cabeza, hombros, brazos, cintura y piernas | Implementado | Cada parte tiene su ángulo y su retraso; la cabeza guía y las piernas cierran |
+| Asentamiento visible del giro | Provisional | El sprite sigue volteándose al instante. Después cabeza y hombros se asientan hasta 1.2 px y las alas se recogen un momento |
+| Vista frontal y de tres cuartos | Pendiente de recursos gráficos | La lógica elige la vista. `AliaRig.attach_turn_view()` la mostrará cuando existan ambas |
+| Transferencia lógica de la espada | Implementado | Dos anclajes independientes y una sola espada, que cambia de mano en el punto de encuentro |
+| Transferencia visible de la espada | Pendiente de recursos gráficos | Solo se ve como depuración en AnimationLab (F2) |
+| Gesto lógico de la mano libre | Implementado | Tras un giro en calma, con 6 s de espera; mueve el anclaje libre y el resorte del flequillo |
+| Gesto visible de apartar el cabello | Pendiente de recursos gráficos | No hay pose con la mano en el cabello |
+| Interrupciones del giro | Implementado | Ataque, salto, daño, dash y nuevo giro |
+| Resorte del pecho y sus controles | Implementado | Masa, elasticidad, inercia, amortiguación y límite propios |
+| Movimiento visible del pecho | Provisional | Región elíptica por pose sobre el sprite fusionado, hasta 1.2 px (tope 1.6 px) |
+| Capa de pecho realmente separada | Pendiente de recursos gráficos | `ChestVisual` espera arte propio |
+| Cabello por segmentos e inercia al girar | Provisional | Tres tramos sobre la región enmascarada; las puntas retienen la inercia hasta 0.32 s |
+| Flequillo independiente | Pendiente de recursos gráficos | Resorte `hair_front` y nodo `HairFrontVisual` sin región visible |
+| Cadencia y pisadas según la velocidad real | Implementado | Ciclo de 54 px con dos pisadas, señal `footstep` |
+| Ausencia de deslizamiento de pies | Provisional | La cadencia coincide con la distancia, pero el ciclo tiene solo cuatro dibujos |
+| Balanceo de hombros y cabeza al andar | Provisional | Desplazamiento de hasta 0.5 px ligado al paso |
+| Balanceo de brazos y flexión de piernas | Pendiente de recursos gráficos | Solo los que traen los cuatro dibujos de carrera |
+| Alas, plumas y faldones | Provisional | Se conservan de V0.1.7 y reaccionan al giro y a las pisadas |
+| Capa, cintas y accesorios | Pendiente de recursos gráficos | Resortes activos sin arte propio |
+| Armadura rígida | Provisional | Canal rígido sin oscilación; fuera de la región del pecho el tronco no se deforma |
+| Arquitectura por nodos | Implementado | 14 nodos visuales, incluidos los dos anclajes de mano, sin colisiones |
+| Nitidez | Implementado | Realce suave del detalle interior sobre el filtrado de V0.1.7 |
+
+### Vistas requeridas
+
+Medidas en unidades lógicas. Entregar a 3× (multiplicar por 3) salvo que dirección artística decida 1×. Altura 64 en las tres vistas, misma línea de ojos (y = −53), hombros (y = −47), cintura (y = −36) y rodillas (y = −16).
+
+| Vista | Ángulo | Ancho de hombros | Ancho de cadera | Ojos visibles | Uso |
+| --- | --- | --- | --- | --- | --- |
+| Lateral | 90° | 8–10 | 8–10 | 1 | Locomoción y combate |
+| Tres cuartos | 45° | 12–14 | 11–12 | 2, el lejano más estrecho | Entrada y salida del giro |
+| Frontal | 0° | 15–17 | 13–14 | 2 | Centro del giro |
+
+Hoja de modelo `alia_turnaround.png` con las tres vistas alineadas, a 3× y a 1×, más una versión con la espada en cada mano. Rostro: cada ojo con al menos 2 × 2 píxeles a 3× y contraste claro con la piel. Silueta legible a 1×.
+
+### Capas por nodo
+
+De atrás hacia delante. Anclajes en vista lateral mirando a la derecha, respecto al pivote.
+
+| Nodo | Archivo | Contenido | Anclaje | Recorrido / giro máx. | Solape |
+| --- | --- | --- | --- | --- | --- |
+| `WingsVisual` | `wing_far`, `wing_near` | Cada ala por separado, raíz completa | (−2, −44) | 3 / 10° | 3 |
+| `WingsVisual` | `feathers` | Plumas exteriores largas | (−2, −44) | 5 / 17° | 2 |
+| `HairBackVisual` | `hair_root`, `hair_mid`, `hair_tip` | Melena en tres tramos encadenados | (4, −52), (−4, −46), (−12, −40) | 4, 4.5, 5 / 13°, 14°, 17° | 2 |
+| `ClothingVisual` | `cape` | Capa, si el diseño la incluye | (2, −44) | 4 / 11° | 3 |
+| `ClothingVisual` | `cloth_back` | Faldones traseros | (2, −30) | 3.5 / 11° | 3 |
+| `LeftArmVisual` | `arm_far_upper`, `arm_far_fore`, `hand_far` | Brazo lejano completo en tres piezas | (8, −45) | Según clip | 2 |
+| `BodyVisual` | `body` | Pelvis y piernas, sin brazos, cabello ni espada | (0, 0) | 0 | — |
+| `TorsoVisual` | `torso` | Tronco completo bajo el pecho y los brazos | (6, −38) | 1.2 / 3° | 2 |
+| `ChestVisual` | `chest` | Peto del pecho como una pieza, unos 7 × 7 | (10, −43) | 1.2, tope 1.6 / 2° | 2 |
+| `ArmorVisual` | `armor` | Hombreras, cinturón y placas rígidas | (6, −36) | Rígida | 1 |
+| `ClothingVisual` | `cloth_front`, `ribbons`, `accessories` | Faldón delantero, cintas y colgantes | (4, −30) | 3.5 / 11°, 5 / 20°, 1.5 / 11° | 2 |
+| `HeadVisual` | `head` | Cabeza y rostro sin flequillo | (6, −50) | 1.2 | 2 |
+| `HairFrontVisual` | `hair_front` | Flequillo y mechones junto al rostro | (6, −54) | 1.5 / 9° | 1 |
+| `RightArmVisual` | `arm_near_upper`, `arm_near_fore`, `hand_near` | Brazo cercano en tres piezas | (4, −44) | Según clip | 2 |
+| `WeaponVisual` | `weapon` | Espada sola, horizontal, punta hacia +x | Empuñadura en el origen | Rígida | — |
+
+- Manos: tres variantes por mano (`grip`, `open`, `brush`). La mano que empuña lleva una subcapa `fingers` por delante de la empuñadura.
+- Espada: 26–30 de largo, sin estela. El origen del archivo es el centro de la empuñadura.
+- Pecho: pieza de armadura sobria que se traslada entera. No dibujar deformación ni rebote en los fotogramas; el movimiento lo aporta el motor.
+- Cada fotograma anota en `anchors.json`: `right_hand`, `left_hand`, `blade_angle`, `weapon_hand`, `chest`, `head`, `hair_root`, `wing_root` y `weapon_behind` (si la hoja pasa detrás del cuerpo).
+- Carga actual: `assets/characters/alia/layers/<Nodo>/idle.png` y `assets/characters/alia/layers/turn/three_quarter.png` y `front.png` (celda 128 × 128, pivote (64, 112)). La reproducción de tiras por capa se conectará con el primer lote.
+
+### Clips de giro y locomoción
+
+| Clip | Fotogramas | fps | Bucle | Celda 1× | Contenido y marcas |
+| --- | --- | --- | --- | --- | --- |
+| `turn_stand` | 6 | 20 | no | 128 × 128 | 0 lateral, 1 tres cuartos, 2–3 frente, 4 tres cuartos opuesto, 5 lateral opuesto. `swap_frame` = 2 |
+| `turn_run` | 4 | 20 | no | 128 × 128 | Freno en tres cuartos, frente con cambio de mano, tres cuartos y salida al primer contacto de `run`. `swap_frame` = 1 |
+| `turn_walk` | 5 | 18 | no | 128 × 128 | Igual, enlazando con `walk`. `swap_frame` = 2 |
+| `hair_gesture` | 10 | 14 | no | 128 × 128 | Solo brazo libre, cabeza y `hair_front`. `touch_frame` = 3, `release_frame` = 7 |
+| `hair_gesture_walk` | 10 | 14 | no | 128 × 128 | El mismo gesto sobre el ciclo de `walk` |
+| `walk` | 8 | 10 | sí | 128 × 128 | Contactos en 0 y 4. Ciclo de 54 unidades; el pie apoyado retrocede 6.75 por fotograma |
+| `run` | 8 | 22 | sí | 128 × 128 | Contactos en 0 y 4, vuelo en 3 y 7. Ciclo de 54 unidades a 148 por segundo. Si se prefiere un ciclo de dos pasos más largo, declarar `stride` en `clip.json` |
+
+- Los clips de giro se dibujan de derecha a izquierda con la espada pasando de la mano derecha a la izquierda. El sentido contrario se obtiene reflejando, salvo que el diseño sea asimétrico; en ese caso entregar `turn_*_rl` y `turn_*_lr`.
+- En `swap_frame` ambas manos tocan la empuñadura. Una sola espada visible en todos los fotogramas.
+- Todos estos clips deben poder cortarse en cualquier fotograma hacia `light_1`, `heavy`, `jump_impulse` o `hurt`.
+- Prioridad: hoja de modelo, `turn_stand`, `turn_run`, capas de `idle` y `run`, `hair_gesture`, `walk`.

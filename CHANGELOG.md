@@ -1,5 +1,25 @@
 # Changelog
 
+## V0.1.8 — 2026-12-30
+
+Giro corporal y física secundaria de ALIA. **Pendiente de que el propietario la juegue.** No se declara aprobada.
+
+### Añadido
+
+- `AliaTurnController`: fases del giro, vistas lógicas, anclajes de ambas manos, transferencia de espada, gesto de la mano libre e interrupciones
+- Resorte del pecho independiente del torso, con región por pose y controles de intensidad y amortiguación
+- Retención escalonada de la inercia del cabello al girar y resorte de flequillo
+- `AliaGait`: cadencia proporcional a la velocidad real y pisadas sincronizadas
+- Nodos de pecho, cabello delantero y trasero, brazos y anclajes de mano
+- `tools/measure_chest_v018.tscn` y opción `--turns` en la medición de rendimiento
+
+### Cambiado
+
+- Realce suave de nitidez en ALIA
+- `WingVisual` y `HairVisual` pasan a `WingsVisual` y `HairBackVisual`
+
+Las vistas frontal y de tres cuartos, la transferencia visible y el gesto visible quedan pendientes de arte. Detalle en `docs/turn-physics-v018-alia.md`.
+
 ## V0.1.7 — 2026-12-30
 
 Consolidación de combate y animación de ALIA. **Pendiente de que el propietario la juegue.** No se declara aprobada.

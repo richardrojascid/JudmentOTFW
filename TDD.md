@@ -24,7 +24,7 @@ assets/provisional/v011/     marcadores provisionales V0.1.1
 assets/provisional/v012/     marcadores provisionales V0.1.2
 assets/provisional/v013/     marcadores provisionales V0.1.3
 assets/references/           manifiesto de referencias ALIA/IRIA (originales ausentes)
-assets/characters/alia/      carpetas de producción, derivados provisionales y shader de V0.1.7
+assets/characters/alia/      carpetas de producción, derivados provisionales y shader de V0.1.7–V0.1.8
 data/player/                 movimiento, combate, energía, habilidades, manifiesto
 data/enemies/                EnemyStats por arquetipo
 data/encounters/             catálogo de encuentros de la Costa
@@ -72,6 +72,14 @@ scripts/systems/             clima, combate, bestiario, stubs
 - `CombatVfx`: impactos, parry, ejecución, onda descendente; tope de ráfagas activas
 - Manifiesto de ALIA: `data/player/alia_animation_manifest.json`
 - Manifiesto de referencias: `assets/references/alia_iria_manifest.json`
+
+## Animación de ALIA V0.1.8
+
+- `AliaTurnController`: giro, anclajes de mano y transferencia de espada
+- `AliaGait`: ciclo de pasos por distancia
+- `AliaSecondaryMotion`: grupo `chest`, `chest_damping`, `hair_front` y retención de inercia
+- `assets/characters/alia/derived_v018/rig_v018.json`: región del pecho y manos por pose
+- Detalle en `docs/turn-physics-v018-alia.md`
 
 ## Animación de ALIA V0.1.7
 

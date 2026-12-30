@@ -1,13 +1,13 @@
 extends Node
 
-## Runner de V0.1.7. Se ejecuta como escena para disponer de autoloads.
+## Runner de V0.1.8. Se ejecuta como escena para disponer de autoloads.
 
 var _failures: PackedStringArray = PackedStringArray()
 var _passed: int = 0
 
 
 func _ready() -> void:
-	print("[tests] Inicio V0.1.7")
+	print("[tests] Inicio V0.1.8")
 	_clear_hotfix_save_flags()
 	_test_required_files()
 	_test_project_settings()
@@ -151,16 +151,16 @@ func _test_required_files() -> void:
 func _test_project_settings() -> void:
 	_assert(int(ProjectSettings.get_setting("display/window/size/viewport_width")) == 640, "viewport_width es 640")
 	_assert(str(ProjectSettings.get_setting("application/run/main_scene")) == "res://scenes/world/costa_apocalipsis_sala01.tscn", "main_scene es Costa")
-	_assert(str(App.GAME_VERSION) == "0.1.7", "App.GAME_VERSION es 0.1.7")
-	_assert(str(ProjectSettings.get_setting("application/config/version")) == "0.1.7", "project.godot version es 0.1.7")
+	_assert(str(App.GAME_VERSION) == "0.1.8", "App.GAME_VERSION es 0.1.8")
+	_assert(str(ProjectSettings.get_setting("application/config/version")) == "0.1.8", "project.godot version es 0.1.8")
 	_assert(InputMap.has_action("interact"), "existe acción interact")
 	_assert(InputMap.has_action("attack_light"), "existe attack_light")
 	_assert(InputMap.has_action("dash"), "existe dash")
-	_assert(BuildIdentity.version == "0.1.7", "el indicador usa la versión 0.1.7")
+	_assert(BuildIdentity.version == "0.1.8", "el indicador usa la versión 0.1.8")
 	_assert(BuildIdentity.branch != "" and BuildIdentity.branch != "desconocida", "el indicador resuelve la rama")
 	_assert(BuildIdentity.commit != "" and BuildIdentity.commit != "desconocido", "el indicador resuelve el commit")
 	_assert(BuildIdentity.display_text().contains(BuildIdentity.commit), "el texto visible incluye el commit")
-	_assert(BuildIdentity.display_text().contains("V0.1.7"), "el indicador muestra V0.1.7")
+	_assert(BuildIdentity.display_text().contains("V0.1.8"), "el indicador muestra V0.1.8")
 	_assert(bool(ProjectSettings.get_setting("judgment/dev_unlock_all_abilities", false)), "flag de desarrollo de habilidades activo")
 
 
@@ -287,7 +287,7 @@ func _test_costa_scene() -> void:
 	_assert(scene.get_node_or_null("World/FollowCamera") is Camera2D, "existe cámara en la sala")
 	_assert(scene.get_node_or_null("UI/GameHud") != null, "existe HUD")
 	var stamp := get_tree().root.find_child("BuildStampLabel", true, false) as Label
-	_assert(stamp != null and stamp.text.contains("V0.1.7"), "el indicador de versión es visible")
+	_assert(stamp != null and stamp.text.contains("V0.1.8"), "el indicador de versión es visible")
 	_assert(scene.get_node_or_null("World/TestRelic") != null, "existe reliquia de prueba")
 	var floor_layer := scene.find_child("FloorLayer", true, false) as TileMapLayer
 	_assert(floor_layer.get_used_cells().size() > 0, "el suelo de la sala tiene tiles")

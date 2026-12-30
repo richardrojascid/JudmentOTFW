@@ -397,7 +397,8 @@ func _on_phase_changed(_previous: String, current: String) -> void:
 		"brake", "turn":
 			motion_vfx.dust(origin, signf(_owner.velocity.x), 5, 1.0)
 			if current == "brake":
-				secondary.notify("brake")
+				# Un toque breve para girar en el sitio no suma un frenado completo.
+				secondary.notify("brake", 0.4 if turn.is_turning() and turn.duration > 0.28 else 1.0)
 		"jump_impulse":
 			motion_vfx.dust(origin, 0.0, 4, 0.8)
 			secondary.notify("jump_impulse")

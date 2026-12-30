@@ -1,4 +1,4 @@
-# Plan de pruebas — V0.1.7
+# Plan de pruebas — V0.1.8
 
 ## Objetivo
 
@@ -24,6 +24,17 @@ Validar el hotfix de combate: Heraldo visible, enemigos que dañan, derrotas per
 11. Captura: `godot --path . --scene res://tools/capture_v014.tscn -- --out-dir=ruta --shot=idle`
 
 12. Rendimiento aislado: `godot --path . res://tools/benchmark_v017.tscn -- --isolated-save`
+
+## Criterios de aceptación V0.1.8
+
+Cubiertos por `tests/turn_physics_v018_tests.gd`.
+
+- Giro a ambos lados con respuesta inmediata y paso lógico por tres cuartos y frente
+- Transferencia con una sola espada, gesto de la mano libre, giros rápidos e interrupciones
+- El pecho responde a cada evento, se extingue y se mueve sin arrastrar el resto del torso
+- Inercia escalonada del cabello; cadencia y pisadas proporcionales a la velocidad
+- Combo de J y ataque K intactos; coste de CPU menor de 1 ms
+- Medición sobre píxeles: `godot --path . res://tools/measure_chest_v018.tscn`
 
 ## Criterios de aceptación V0.1.7
 

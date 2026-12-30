@@ -242,7 +242,7 @@ func set_panel_open(open: bool) -> void:
 	panel.sync()
 
 
-## Izquierda: render clásico sin física secundaria. Derecha: V0.1.7 con los ajustes del panel.
+## Izquierda: render clásico sin física secundaria. Derecha: versión actual con los ajustes del panel.
 func set_before_after(value: bool) -> void:
 	if value:
 		compare_index = clip_index

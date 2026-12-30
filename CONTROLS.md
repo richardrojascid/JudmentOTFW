@@ -1,4 +1,4 @@
-# Controles — Judgment of the Fallen Wings V0.1.7
+# Controles — Judgment of the Fallen Wings V0.1.8
 
 Todas las acciones pasan por `InputMap` y se registran en `App._ensure_input_map()`. Preparado para reasignación: cambiar las teclas de una acción no exige tocar el controlador.
 
@@ -48,7 +48,7 @@ godot --path . --scene res://scenes/technical/animation_lab.tscn
 | P | Pausar o reanudar |
 | N / M | Avanzar / retroceder un fotograma (en vivo solo avanza) |
 | - / + | Bajar / subir la velocidad (0.1× a 2×). También la tecla a la derecha de - |
-| T | Cambiar de lado |
+| T | Girar al otro lado |
 | O | Mostrar pivotes y anclajes |
 | H | Mostrar colisión, hurtbox y hitbox |
 | C | Comparar dos animaciones |
@@ -60,6 +60,8 @@ godot --path . --scene res://scenes/technical/animation_lab.tscn
 | Z | Comparar antes y después |
 | 7 / 8 / 9 | Inactividad A / B / C sin esperar |
 | 0 | Inactividad al azar |
+| F2 | Mostrar anclajes de manos, hoja lógica y región del pecho |
+| F5 | Lanzar el gesto de la mano libre |
 | G | Cambiar el viento |
 | I | Iniciar o detener el registro de FPS (`user://animation_lab_fps.csv`) |
 | R | Reiniciar |
@@ -84,5 +86,7 @@ Dash ofensivo: L + J a la vez, si hay energía.
 En builds de depuración, `judgment/dev_unlock_all_abilities=true` y `App.DEV_UNLOCK_ALL_ABILITIES` dejan todas las habilidades disponibles para probar. En una exportación comercial hay que desactivar ese flag para respetar el desbloqueo progresivo.
 
 ## Movimiento secundario
+
+En el panel de AnimationLab (Y), "Pecho: intens." y "Pecho: amort." ajustan solo el pecho.
 
 En el menú de pausa (Esc) se elige completo, reducido o apagado. Las inactividades aparecen tras 10–18 s sin tocar nada y se cortan con cualquier entrada.

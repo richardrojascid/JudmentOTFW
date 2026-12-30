@@ -21,6 +21,12 @@ Propuesta aplicada, pendiente de confirmación del propietario:
 - Filtro nearest
 - Sin distorsión de escala no entera como objetivo
 
+## Presentación de ALIA en V0.1.8
+
+- Realce suave del detalle interior, limitado al 8 % por canal
+- Pecho: hasta 1.2 px en una región por pose, sobrio y contenido por la armadura
+- No se inventan vistas frontales deformando el sprite. Especificación en el apartado 9 de `docs/ALIA_ANIMATION_ASSET_REQUIREMENTS.md`
+
 ## Presentación de ALIA en V0.1.7
 
 Propuesta aplicada, pendiente de confirmación del propietario:

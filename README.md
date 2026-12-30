@@ -2,14 +2,14 @@
 
 JudmentOTFW con Godot y Cursor.
 
-**Versión actual:** V0.1.7  
+**Versión actual:** V0.1.8  
 **Estudio provisional:** Nexora Games  
 **Motor:** Godot 4.x estable (preparado con 4.8)  
 **Lenguaje:** GDScript tipado  
 
-Metroidvania de fantasía oscura con combate hack and slash y presentación 2.5D. V0.1.7 consolida el combate de ALIA y añade física secundaria, respiración, tres inactividades provisionales y un render más nítido. V0.1.6.2 da a cada golpe ligero una animación completa y corrige el encadenado del combo. V0.1.6.1 sustituye el rectángulo del ataque pesado por una estela curva provisional. V0.1.6 inicia Organic Character Evolution: corrige la orientación de los enemigos y mejora la locomoción de ALIA. V0.1.5 añadió el sistema de Juicio. Se conservan el combate de jefe, el hotfix V0.1.4.1, combate, IA, Energía Celestial, Costa 2.5D, clima, parallax y CombatLab. No incluye la Bestia del Mar Escarlata.
+Metroidvania de fantasía oscura con combate hack and slash y presentación 2.5D. V0.1.8 añade la lógica de giro y transferencia de espada, movimiento provisional e independiente del pecho, inercia del cabello y pisadas sincronizadas. V0.1.7 consolida el combate de ALIA y añade física secundaria, respiración, tres inactividades provisionales y un render más nítido. V0.1.6.2 da a cada golpe ligero una animación completa y corrige el encadenado del combo. V0.1.6.1 sustituye el rectángulo del ataque pesado por una estela curva provisional. V0.1.6 inicia Organic Character Evolution: corrige la orientación de los enemigos y mejora la locomoción de ALIA. V0.1.5 añadió el sistema de Juicio. Se conservan el combate de jefe, el hotfix V0.1.4.1, combate, IA, Energía Celestial, Costa 2.5D, clima, parallax y CombatLab. No incluye la Bestia del Mar Escarlata.
 
-**V0.1.7, V0.1.6.2, V0.1.6.1, V0.1.6, V0.1.5, V0.1.4.2, V0.1.4.1, V0.1.4, V0.1.3, V0.1.2, V0.1.1 y V0.1.0 no se declaran aprobadas** hasta confirmación del propietario.
+**V0.1.8, V0.1.7, V0.1.6.2, V0.1.6.1, V0.1.6, V0.1.5, V0.1.4.2, V0.1.4.1, V0.1.4, V0.1.3, V0.1.2, V0.1.1 y V0.1.0 no se declaran aprobadas** hasta confirmación del propietario.
 
 ## Cómo abrir el proyecto
 
@@ -26,13 +26,13 @@ Metroidvania de fantasía oscura con combate hack and slash y presentación 2.5D
 Laboratorio gráfico: `scenes/technical/graphics_lab.tscn` (teclas 1–5).  
 CombatLab (fuera de la experiencia comercial): `scenes/technical/combat_lab.tscn`.  
 EnemyLab: `scenes/technical/enemy_lab.tscn`.  
-AnimationLab: `scenes/technical/animation_lab.tscn` o F9 en el juego. Y abre el panel de física secundaria y 7/8/9 lanzan las inactividades.
+AnimationLab: `scenes/technical/animation_lab.tscn` o F9 en el juego. Y abre el panel de física secundaria y 7/8/9 lanzan las inactividades. F2 muestra los anclajes de las manos.
 
 ### Controles
 
 Ver [CONTROLS.md](CONTROLS.md). Resumen: A/D, Espacio, J ligero, K pesado, L/Shift dash, U bloqueo/parry, F ejecución, E interactuar, B bestiario, Esc pausa, F3 diagnóstico, F4 hitboxes de ALIA en desarrollo.
 
-La esquina inferior izquierda muestra `V0.1.7 | rama | commit`.
+La esquina inferior izquierda muestra `V0.1.8 | rama | commit`.
 
 ### Flag de desarrollo
 
