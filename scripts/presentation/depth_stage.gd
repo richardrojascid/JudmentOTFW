@@ -10,27 +10,39 @@ extends Node2D
 @onready var mid_layer: Parallax2D = $MidArchitecture
 @onready var sea_sprite: Sprite2D = $SeaLayer/SeaSprite
 @onready var foreground_layer: Parallax2D = $Foreground
+@onready var foreground_sprite: Sprite2D = $Foreground/ForegroundSprite
+@onready var foreground_plane: Node2D = $ForegroundPlane
 @onready var extra_lights: Node2D = $AccentLights
 
 var _layers: Array[Parallax2D] = []
+var _foreground_copies: Array[Sprite2D] = []
 
 
 func _ready() -> void:
 	add_to_group("depth_stage")
 	_layers = [sky_layer, distant_layer, mid_layer, foreground_layer]
 	for layer in _layers:
-		if layer != null:
-			layer.repeat_size.x = maxf(layer.repeat_size.x, playable_width)
+		if layer == null or layer == foreground_layer:
+			continue
+		layer.repeat_size.x = maxf(layer.repeat_size.x, playable_width)
+	# El primer plano mide 1280 px. Estirar su repetición al ancho de la sala deja huecos.
 	_repeat_sea()
+	_build_foreground_plane()
 	_apply_profile()
 	EventBus.graphics_profile_changed.connect(_on_profile_changed)
+	# Diferido: el laboratorio pinta el suelo en su _ready y todavía busca World/FloorLayer.
+	call_deferred("_install_draw_canvases")
+
+
+func _process(_delta: float) -> void:
+	_sync_foreground_plane()
 
 
 func plane_count() -> int:
 	var count := 0
-	for child in get_children():
-		if child is Parallax2D:
-			count += 1
+	var scope: Node = get_parent() if get_parent() != null else self
+	for node in scope.find_children("*", "Parallax2D", true, false):
+		count += 1
 	if get_node_or_null("PlayablePlane") != null:
 		count += 1
 	return count
@@ -46,9 +58,15 @@ func _apply_profile() -> void:
 	if mid_layer != null:
 		mid_layer.visible = complexity >= 1
 	if foreground_layer != null:
-		# El Parallax2D de primer plano se dibuja delante de ALIA aunque su z sea negativo.
-		# En el punto de aparición tapa las piernas con un rectángulo oscuro. Queda fuera del gameplay.
-		foreground_layer.visible = false
+		# El Parallax2D sigue el desplazamiento, pero su sprite no se dibuja:
+		# en Godot 4.8 esa repetición queda delante de los actores aunque el z sea negativo.
+		foreground_layer.visible = complexity >= 0
+	if foreground_sprite != null:
+		foreground_sprite.visible = false
+	if foreground_plane != null:
+		foreground_plane.visible = complexity >= 0
+		foreground_plane.z_as_relative = true
+		foreground_plane.z_index = 0
 	if extra_lights != null:
 		extra_lights.visible = SettingsManager.is_lights_enabled() and complexity >= 1
 		var max_lights := 1
@@ -102,6 +120,96 @@ func _make_haze_material() -> ShaderMaterial:
 
 func _on_profile_changed(_id: String) -> void:
 	_apply_profile()
+
+
+func _build_foreground_plane() -> void:
+	if foreground_plane == null or foreground_sprite == null or foreground_sprite.texture == null:
+		return
+	foreground_plane.z_as_relative = true
+	foreground_plane.z_index = 0
+	for child in foreground_plane.get_children():
+		child.queue_free()
+	_foreground_copies.clear()
+	for _i in 4:
+		var copy := foreground_sprite.duplicate() as Sprite2D
+		copy.visible = true
+		copy.z_as_relative = true
+		copy.z_index = 0
+		foreground_plane.add_child(copy)
+		_foreground_copies.append(copy)
+	_sync_foreground_plane()
+
+
+func _sync_foreground_plane() -> void:
+	if foreground_plane == null or foreground_sprite == null or foreground_layer == null:
+		return
+	if _foreground_copies.is_empty() or not foreground_plane.visible:
+		return
+	var step := float(foreground_sprite.texture.get_width()) * absf(foreground_sprite.scale.x)
+	step = maxf(step, 1.0)
+	var base := foreground_sprite.global_position
+	var focus_x := base.x
+	var camera := get_viewport().get_camera_2d()
+	if camera != null:
+		focus_x = camera.get_screen_center_position().x
+	var first_x := base.x
+	while first_x > focus_x - step:
+		first_x -= step
+	while first_x + foreground_sprite.texture.get_width() < focus_x - 360.0:
+		first_x += step
+	for i in _foreground_copies.size():
+		var copy := _foreground_copies[i]
+		copy.global_position = Vector2(first_x + step * float(i), base.y)
+		copy.visible = true
+
+
+func _install_draw_canvases() -> void:
+	# En Godot 4.8 el z negativo no deja el primer plano detrás de los actores:
+	# el Parallax2D y el mismo sprite en el canvas principal se dibujan encima.
+	# Capas propias, de atrás hacia delante: fondos, mar, suelo, primer plano, actores.
+	var world := get_parent()
+	if world == null or world.get_node_or_null("FgCanvas") != null:
+		return
+	var bg := _make_follow_canvas(world, "BgCanvas", -4)
+	var sea := _make_follow_canvas(world, "SeaCanvas", -3)
+	var ground := _make_follow_canvas(world, "GroundCanvas", -2)
+	var front := _make_follow_canvas(world, "FgCanvas", -1)
+	_reparent_keep(sky_layer, bg)
+	_reparent_keep(distant_layer, bg)
+	_reparent_keep(mid_layer, bg)
+	_reparent_keep(get_node_or_null("SeaLayer"), sea)
+	var props := world.get_node_or_null("Props")
+	if props != null:
+		_reparent_keep(props.get_node_or_null("FortressGate"), sea)
+	for node_name in ["FloorLayer", "PlatformLayer", "DecorLayer"]:
+		var ground_item := world.get_node_or_null(node_name) as CanvasItem
+		if ground_item == null:
+			continue
+		ground_item.reparent(ground)
+		ground_item.z_as_relative = true
+		ground_item.z_index = 0
+	if foreground_plane != null:
+		foreground_plane.reparent(front)
+		foreground_plane.z_as_relative = true
+		foreground_plane.z_index = 0
+		for copy in _foreground_copies:
+			copy.z_as_relative = true
+			copy.z_index = 0
+
+
+func _make_follow_canvas(world: Node, node_name: String, layer: int) -> CanvasLayer:
+	var canvas := CanvasLayer.new()
+	canvas.name = node_name
+	canvas.layer = layer
+	canvas.follow_viewport_enabled = true
+	world.add_child(canvas)
+	return canvas
+
+
+func _reparent_keep(node: Node, canvas: CanvasLayer) -> void:
+	if node == null or canvas == null:
+		return
+	node.reparent(canvas)
 
 
 func _repeat_sea() -> void:

@@ -259,7 +259,7 @@ func _test_costa_scene() -> void:
 	var stamp := get_tree().root.find_child("BuildStampLabel", true, false) as Label
 	_assert(stamp != null and stamp.text.contains("V0.1.4.1"), "el indicador de versión es visible")
 	_assert(scene.get_node_or_null("World/TestRelic") != null, "existe reliquia de prueba")
-	var floor_layer := scene.get_node("World/FloorLayer") as TileMapLayer
+	var floor_layer := scene.find_child("FloorLayer", true, false) as TileMapLayer
 	_assert(floor_layer.get_used_cells().size() > 0, "el suelo de la sala tiene tiles")
 	_assert(floor_layer.get_used_cells().size() >= 192, "la Costa ampliada pinta al menos 128 columnas")
 	var enemies := get_tree().get_nodes_in_group("enemies")
@@ -295,7 +295,7 @@ func _test_costa_scene() -> void:
 	_assert(scene.get_node_or_null("World/WeatherRig") is WeatherController, "existe controlador de clima")
 	_assert(scene.get_node_or_null("World/AliaMarker/AliaPresentation") is AliaPresentation, "ALIA tiene presentación separada")
 	_assert(scene.get_node_or_null("World/AliaMarker/CelestialEnergy") is CelestialEnergy, "ALIA tiene Energía Celestial")
-	_assert(scene.get_node_or_null("World/Props/FortressGate") != null, "existe entrada a la fortaleza")
+	_assert(scene.find_child("FortressGate", true, false) != null, "existe entrada a la fortaleza")
 	_assert(scene.get_node_or_null("World/Props/ShipwreckA") != null, "existen restos de embarcaciones")
 	_assert(scene.get_node_or_null("UI/GameHud/Root/Margin/VBox/EnergyRow") != null, "el HUD muestra energía")
 	scene.queue_free()
@@ -1133,16 +1133,27 @@ func _test_physics_flush_death_and_arena_reset() -> void:
 		_assert(arena._layer != null and not arena._layer.visible, "la barra del Heraldo no se ve lejos de la arena")
 		var foreground_layer := scene.get_node_or_null("World/DepthStage/Foreground") as CanvasItem
 		var foreground_sprite := scene.get_node_or_null("World/DepthStage/Foreground/ForegroundSprite") as CanvasItem
+		var foreground_plane := scene.find_child("ForegroundPlane", true, false) as CanvasItem
+		var foreground_draw := foreground_plane.get_child(0) as CanvasItem if foreground_plane != null and foreground_plane.get_child_count() > 0 else null
+		var floor_layer := scene.find_child("FloorLayer", true, false) as CanvasItem
+		var alia_body := scene.get_node_or_null("World/AliaMarker/AliaPresentation/BodySprite") as CanvasItem
 		_assert(foreground_sprite != null, "sigue existiendo el sprite de primer plano de la Costa")
-		_assert(foreground_layer != null and not foreground_layer.visible, "el primer plano mal ordenado no se dibuja en el gameplay")
-		if foreground_layer != null:
-			_assert(not foreground_layer.is_visible_in_tree(), "el rectángulo del primer plano no tapa a ALIA ni al Heraldo")
-		var gate := scene.get_node_or_null("World/Props/FortressGate") as CanvasItem
-		var sea := scene.get_node_or_null("World/DepthStage/SeaLayer") as CanvasItem
+		_assert(foreground_layer != null and foreground_layer.visible, "el parallax de primer plano sigue activo para el desplazamiento")
+		_assert(foreground_sprite != null and not foreground_sprite.is_visible_in_tree(), "el sprite del Parallax2D no se dibuja encima de los actores")
+		_assert(foreground_plane != null and foreground_plane.is_visible_in_tree(), "el primer plano vuelve a dibujarse en el gameplay")
+		_assert(foreground_draw != null and foreground_draw.is_visible_in_tree(), "hay un sprite de primer plano visible fuera del Parallax2D")
+		var gate := scene.find_child("FortressGate", true, false) as CanvasItem
+		var sea := scene.find_child("SeaLayer", true, false) as CanvasItem
 		_assert(gate != null and gate.visible, "la puerta de la fortaleza sigue en la Costa")
+		if foreground_draw != null and sea != null and floor_layer != null and alia_body != null:
+			_assert(_canvas_layer(sea) < _canvas_layer(floor_layer), "el suelo queda delante del mar")
+			_assert(_canvas_layer(floor_layer) < _canvas_layer(foreground_draw), "el primer plano queda delante del suelo")
+			_assert(_canvas_layer(foreground_draw) < _canvas_layer(alia_body), "el primer plano queda detrás de ALIA")
+			if arena.herald != null and is_instance_valid(arena.herald):
+				_assert(_canvas_layer(foreground_draw) < _canvas_layer(arena.herald), "el primer plano queda detrás del Heraldo")
 		if gate != null and sea != null and arena.herald != null:
 			_assert(_canvas_z(gate) < _canvas_z(sea), "la puerta queda detrás del mar para no tapar al Heraldo")
-			_assert(_canvas_z(gate) < arena.herald.z_index, "la puerta queda detrás del Heraldo")
+			_assert(_canvas_layer(gate) < _canvas_layer(arena.herald), "la puerta queda detrás del Heraldo")
 	_assert(log.hits.is_empty(), "matar y reiniciar la arena no emite errores de flush ni de señal in/out")
 	OS.remove_logger(log)
 	scene.queue_free()
@@ -1204,6 +1215,15 @@ func _count_spawn_key(spawn_key: String) -> int:
 		if enemy != null and is_instance_valid(enemy) and enemy.spawn_key == spawn_key:
 			n += 1
 	return n
+
+
+func _canvas_layer(item: CanvasItem) -> int:
+	var walk: Node = item
+	while walk != null:
+		if walk is CanvasLayer:
+			return (walk as CanvasLayer).layer
+		walk = walk.get_parent()
+	return 0
 
 
 func _canvas_z(item: CanvasItem) -> int:
