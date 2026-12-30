@@ -144,7 +144,7 @@ func _resolve_state() -> String:
 			return "dash"
 		if move == "GLIDE":
 			return "glide"
-		if move == "LAND":
+		if move == "LAND" and _owner.is_on_floor():
 			return "land"
 	var combat := _combat()
 	if combat != null:
@@ -154,7 +154,7 @@ func _resolve_state() -> String:
 			return "block"
 		if combat.has_method("is_attacking") and bool(combat.call("is_attacking")):
 			return _combat_visual(combat)
-	if _land_timer > 0.0:
+	if _land_timer > 0.0 and _owner.is_on_floor():
 		return "land"
 	if not _owner.is_on_floor():
 		if _owner.has_method("used_double_jump") and bool(_owner.call("used_double_jump")) and _owner.velocity.y < 0.0:

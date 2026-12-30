@@ -14,6 +14,7 @@ var _log: PackedStringArray = PackedStringArray()
 
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	var args: PackedStringArray = OS.get_cmdline_args()
 	args.append_array(OS.get_cmdline_user_args())
 	for arg in args:
@@ -57,12 +58,23 @@ func _place_shot() -> void:
 				if arena.herald != null:
 					arena.herald.global_position = Vector2(1888, 304)
 					arena.herald.z_index = 8
-		"run", "jump", "fall", "attack", "face", "damage":
+		"damage":
+			# Lejos del punto de respawn: tocarlo restaura la vida y oculta el daño.
+			target = Vector2(220, 304)
+		"jump":
+			# x=140 queda bajo un techo bajo: el salto sube unos píxeles y se corta.
+			target = Vector2(640, 304)
+		"run", "fall", "attack", "face":
 			target = Vector2(140, 304)
 		_:
 			target = Vector2(120, 304)
 	if alia != null:
 		alia.global_position = target
+		alia.velocity = Vector2.ZERO
+		for _settle in 20:
+			await get_tree().physics_frame
+			if alia.is_on_floor():
+				break
 		alia.velocity = Vector2.ZERO
 	if camera != null:
 		var cam_y := target.y - 28.0
@@ -76,7 +88,46 @@ func _place_shot() -> void:
 		camera.position_smoothing_enabled = false
 		camera.zoom = Vector2(1.7, 1.7) if _shot != "herald" else Vector2(1.85, 1.85)
 	await _drive_shot(alia)
+	if get_tree().paused:
+		_armed = true
+		_frames_left = 1
+		return
 	_armed = true
+
+
+func _wait_for_pose(alia: AliaMarker, pose_name: String) -> void:
+	var presentation := alia.get_node_or_null("AliaPresentation") as AliaPresentation
+	for _i in 24:
+		await get_tree().physics_frame
+		await get_tree().process_frame
+		if presentation != null and presentation.current_pose() == pose_name and not alia.is_on_floor():
+			# A pocos FPS un cuadro extra ya cambia la pose. Se pausa para capturar este estado.
+			get_tree().paused = true
+			_log.append("pose_ready pose=%s floor=%s vel=%s" % [pose_name, str(alia.is_on_floor()), str(alia.velocity)])
+			return
+	_log.append("pose_timeout want=%s got=%s floor=%s" % [
+		pose_name,
+		presentation.current_pose() if presentation != null else "none",
+		str(alia.is_on_floor()),
+	])
+
+
+func _wait_for_state(alia: AliaMarker, state_name: String) -> void:
+	var presentation := alia.get_node_or_null("AliaPresentation") as AliaPresentation
+	for _i in 8:
+		await get_tree().process_frame
+		if presentation != null and presentation.visual_state() == state_name:
+			get_tree().paused = true
+			_log.append("state_ready state=%s hp=%s pose=%s" % [
+				state_name,
+				str(alia.health.current_health) if alia.health != null else "?",
+				presentation.current_pose(),
+			])
+			return
+	_log.append("state_timeout want=%s got=%s" % [
+		state_name,
+		presentation.visual_state() if presentation != null else "none",
+	])
 
 
 func _press_action(action: String) -> void:
@@ -98,29 +149,45 @@ func _drive_shot(alia: AliaMarker) -> void:
 			_press_action("move_left")
 			_frames_left = 40
 		"jump":
-			# El input sintético no dispara just_pressed. Se abre el buffer y se sostiene solo el ascenso.
+			# El input sintético no dispara just_pressed. Se abre el buffer y se captura el ascenso.
 			alia.set("_jump_buffer_timer", 0.12)
 			Input.action_press("jump")
-			for _i in 6:
+			# Sin este cuadro de física el salto no llega a aplicarse antes de la espera.
+			for _i in 8:
 				await get_tree().physics_frame
-				if not alia.is_on_floor():
+				if not alia.is_on_floor() and alia.velocity.y < -40.0:
 					break
-			_log.append("jump_ready floor=%s vel=%s state=%s" % [str(alia.is_on_floor()), str(alia.velocity), alia.get_move_state_name()])
-			_frames_left = 2
+			var presentation := alia.get_node_or_null("AliaPresentation") as AliaPresentation
+			if presentation != null:
+				presentation._process(1.0 / 60.0)
+			get_tree().paused = true
+			_log.append("jump_ready floor=%s vel=%s state=%s pose=%s" % [
+				str(alia.is_on_floor()),
+				str(alia.velocity),
+				alia.get_move_state_name(),
+				presentation.current_pose() if presentation != null else "none",
+			])
+			_frames_left = 1
 		"fall":
-			alia.global_position = Vector2(alia.global_position.x, 250.0)
-			alia.velocity = Vector2(0.0, 140.0)
-			await get_tree().physics_frame
-			await get_tree().physics_frame
+			# Más alto que la plataforma cercana, para que la caída dure varios cuadros.
+			alia.global_position = Vector2(alia.global_position.x, 168.0)
+			alia.velocity = Vector2(0.0, 80.0)
+			await _wait_for_pose(alia, "fall")
 			_log.append("fall_ready floor=%s vel=%s state=%s" % [str(alia.is_on_floor()), str(alia.velocity), alia.get_move_state_name()])
-			_frames_left = 3
+			_frames_left = 1
 		"attack":
 			if alia.combat != null:
 				var started := alia.combat.try_light_attack()
 				_log.append("attack_started=%s attacking=%s" % [str(started), str(alia.combat.is_attacking())])
-			_frames_left = 3
+			_frames_left = 2
 		"damage":
-			_frames_left = 10
+			if alia.health != null:
+				var before := alia.health.current_health
+				alia.health.apply_damage(8)
+				alia.call("_on_damaged", 8, &"enemy")
+				_log.append("damage before=%d after=%d state=%s" % [before, alia.health.current_health, alia.get_move_state_name()])
+			await _wait_for_state(alia, "hurt")
+			_frames_left = 1
 		_:
 			_frames_left = FRAMES_TO_WAIT
 
@@ -128,22 +195,12 @@ func _drive_shot(alia: AliaMarker) -> void:
 func _process(_delta: float) -> void:
 	if not _armed:
 		return
-	if _shot == "damage" and _frames_left == 6:
-		var alia := _scene.get_node_or_null("World/AliaMarker") as AliaMarker
-		if alia != null and alia.health != null:
-			var before := alia.health.current_health
-			alia.health.apply_damage(8)
-			alia.call("_on_damaged", 8, &"enemy")
-			_log.append("damage before=%d after=%d state=%s" % [before, alia.health.current_health, alia.get_move_state_name()])
-	if _shot == "jump" and _frames_left == 4:
-		var jumper := _scene.get_node_or_null("World/AliaMarker") as AliaMarker
-		if jumper != null:
-			_log.append("jump_mid pos=%s floor=%s vel=%s" % [str(jumper.global_position), str(jumper.is_on_floor()), str(jumper.velocity)])
 	_frames_left -= 1
 	if _frames_left > 0:
 		return
 	_release_inputs()
 	_collect_runtime_notes()
+	await RenderingServer.frame_post_draw
 	var image: Image = get_viewport().get_texture().get_image()
 	if image == null or _is_mostly_black(image):
 		push_error("La captura está vacía o negra")

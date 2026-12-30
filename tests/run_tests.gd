@@ -817,6 +817,29 @@ func _test_visual_recovery_runtime() -> void:
 		_assert(shape != null and shape.shape is RectangleShape2D, "ALIA conserva CollisionShape2D")
 		if shape != null and shape.shape is RectangleShape2D:
 			_assert((shape.shape as RectangleShape2D).size == Vector2(10, 28), "la colisión de ALIA sigue en 10x28")
+		alia.global_position = Vector2(180, 304)
+		alia.velocity = Vector2.ZERO
+		alia.set("_jump_buffer_timer", 0.12)
+		Input.action_press("jump")
+		var saw_jump := false
+		for _i in 16:
+			await get_tree().physics_frame
+			await get_tree().process_frame
+			if presentation != null and not alia.is_on_floor() and alia.velocity.y < 0.0 and presentation.current_pose() == "jump":
+				saw_jump = true
+				break
+		Input.action_release("jump")
+		_assert(saw_jump, "ALIA muestra la pose de salto mientras sube")
+		alia.global_position = Vector2(180, 250)
+		alia.velocity = Vector2(0.0, 160.0)
+		var saw_fall := false
+		for _j in 12:
+			await get_tree().physics_frame
+			await get_tree().process_frame
+			if presentation != null and not alia.is_on_floor() and alia.velocity.y > 0.0 and presentation.current_pose() == "fall":
+				saw_fall = true
+				break
+		_assert(saw_fall, "ALIA muestra la pose de caída mientras desciende")
 	var recovered := 0
 	var herald_square := false
 	for node in get_tree().get_nodes_in_group("enemies"):
