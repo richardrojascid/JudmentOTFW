@@ -59,7 +59,7 @@ La hitbox pesada estaba fija en `(16, -12)`, abajo. La pose era `attack_heavy`. 
 - Muerte y reentrada: `key_count=0`. `start_all`: sigue en 0 y el total no sube.
 - Heraldo derrotado: cuenta 0, arena inactiva, guardado true; reactivar no lo revive.
 - `./tools/qa_all.sh` tras la implementación: tests headless `passed=382 failed=0`, `RESULT=OK`. Exportación omitida: faltan plantillas. Tras el ajuste de la estela, la suite headless volvió a dar `passed=382 failed=0`.
-- Captura del Heraldo visible y videos cortos de K y de un golpe del soldado, tomados en la Costa con el indicador de versión.
+- Captura del Heraldo visible. Videos de K y del golpe del soldado con ALIA, el objetivo, la estela o el cambio de vida, y el indicador del commit.
 
 ## Inestabilidad posterior de `start_all`
 
@@ -75,6 +75,8 @@ Qué se cambió:
 
 Tras ese cambio, tres corridas seguidas de `./tools/run_headless_tests.sh` dieron `passed=385 failed=0`. El conteo sube porque hay asserts nuevos, no porque se haya quitado la comprobación.
 
+Una verificación posterior en `e774bf1` todavía vio el assert intermitente. En el árbol con el guardado aislado y la fusión de `defeated_spawn_keys`, tres corridas seguidas volvieron a dar `passed=385 failed=0`, incluido `start_all no duplica ni revive al soldado derrotado`.
+
 ## Pendiente
 
 - Confirmación del propietario. Este documento no declara aprobación.
@@ -88,4 +90,6 @@ Tras ese cambio, tres corridas seguidas de `./tools/run_headless_tests.sh` diero
 - Implementación: `539fd3f`
 - Estela del tajo: `b59b317`
 - Documentación previa: `e774bf1`
-- Corrección de la persistencia inestable: el indicador de las capturas posteriores a este documento.
+- Corrección de la persistencia inestable: `a1b0e0e`
+- Estela del tajo ascendente: `62a4955`
+- El indicador de las capturas nuevas es el commit de esta nota.
