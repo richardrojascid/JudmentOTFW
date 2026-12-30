@@ -20,6 +20,10 @@ var _foreground_copies: Array[Sprite2D] = []
 
 func _ready() -> void:
 	add_to_group("depth_stage")
+	# La cámara mueve el encuadre en física. Sincronizar al final del idle deja el plano alineado.
+	process_priority = 100
+	if not RenderingServer.frame_pre_draw.is_connected(_sync_foreground_plane):
+		RenderingServer.frame_pre_draw.connect(_sync_foreground_plane)
 	_layers = [sky_layer, distant_layer, mid_layer, foreground_layer]
 	for layer in _layers:
 		if layer == null or layer == foreground_layer:
@@ -36,6 +40,11 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	_sync_foreground_plane()
+
+
+func _exit_tree() -> void:
+	if RenderingServer.frame_pre_draw.is_connected(_sync_foreground_plane):
+		RenderingServer.frame_pre_draw.disconnect(_sync_foreground_plane)
 
 
 func plane_count() -> int:
@@ -159,14 +168,33 @@ func _sync_foreground_plane() -> void:
 		first_x += step
 	for i in _foreground_copies.size():
 		var copy := _foreground_copies[i]
-		copy.global_position = Vector2(first_x + step * float(i), base.y)
+		_place_foreground_copy(copy, Vector2(first_x + step * float(i), base.y))
 		copy.visible = true
+
+
+func _place_foreground_copy(copy: Sprite2D, world_pos: Vector2) -> void:
+	# En Godot 4.8 un CanvasLayer con follow_viewport y capa negativa se dibuja
+	# delante del canvas principal. Sin seguimiento, FgCanvas queda detrás de ALIA,
+	# pero sus hijos viven en píxeles de pantalla: hay que proyectar la posición de mundo.
+	var canvas := foreground_plane.get_parent() as CanvasLayer
+	var camera := get_viewport().get_camera_2d()
+	if canvas != null and not canvas.follow_viewport_enabled and camera != null:
+		var view := get_viewport().get_visible_rect().size
+		var zoom := camera.zoom
+		var half := Vector2(view.x * 0.5 / maxf(zoom.x, 0.001), view.y * 0.5 / maxf(zoom.y, 0.001))
+		var top_left := camera.get_screen_center_position() - half
+		copy.position = (world_pos - top_left) * zoom
+		copy.scale = foreground_sprite.scale * zoom
+		return
+	copy.scale = foreground_sprite.scale
+	copy.global_position = world_pos
 
 
 func _install_draw_canvases() -> void:
 	# En Godot 4.8 el z negativo no deja el primer plano detrás de los actores:
 	# el Parallax2D y el mismo sprite en el canvas principal se dibujan encima.
 	# Capas propias, de atrás hacia delante: fondos, mar, suelo, primer plano, actores.
+	# FgCanvas no puede seguir el viewport: con follow_viewport esa capa -1 tapa a ALIA.
 	var world := get_parent()
 	if world == null or world.get_node_or_null("FgCanvas") != null:
 		return
@@ -174,6 +202,7 @@ func _install_draw_canvases() -> void:
 	var sea := _make_follow_canvas(world, "SeaCanvas", -3)
 	var ground := _make_follow_canvas(world, "GroundCanvas", -2)
 	var front := _make_follow_canvas(world, "FgCanvas", -1)
+	front.follow_viewport_enabled = false
 	_reparent_keep(sky_layer, bg)
 	_reparent_keep(distant_layer, bg)
 	_reparent_keep(mid_layer, bg)
