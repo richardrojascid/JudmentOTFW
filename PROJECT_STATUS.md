@@ -2,8 +2,9 @@
 
 ## Versión
 
-- Versión en desarrollo: **V0.1.5**
-- Estado: **sistema de Juicio implementado, pendiente de que el propietario lo juegue**
+- Versión en desarrollo: **V0.1.6**
+- Estado: **primera etapa de Organic Character Evolution implementada, pendiente de que el propietario la juegue. No se declara aprobada.**
+- V0.1.5: sistema de Juicio implementado; el propietario aceptó ese avance.
 - V0.1.4.2: combate de jefe implementado. **No se declara aprobado.**
 - V0.1.4.1: hotfix de combate implementado; el bloque A tiene criterios técnicos de captura y pruebas. **No se declara aprobado.** El propietario todavía tiene que jugarlo.
 - V0.1.4: recuperación visual implementada; pendiente de confirmación. **No se declara aprobada en este documento.**
@@ -13,6 +14,14 @@
 - V0.1.0: implementada; el propietario la abrió en su PC. **No se declara aprobada en este documento.**
 - V0.0.1: aprobada (2026-12-29)
 - V0.0.2: sustituida por V0.1.0 en `develop`
+
+## Completado en V0.1.6
+
+- Enemigos y Heraldo del Abismo, único jefe existente, miran hacia ALIA
+- Locomoción y fases de salto de ALIA, en su mayoría con movimiento procedural provisional
+- Capas y movimiento secundario preparados a la espera de arte separado
+- AnimationLab
+- Sin fotogramas nuevos. Detalle en `docs/organic-character-evolution.md`
 
 ## Completado en V0.1.5
 

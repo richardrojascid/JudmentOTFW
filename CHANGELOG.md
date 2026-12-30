@@ -1,5 +1,29 @@
 # Changelog
 
+## V0.1.6 — 2026-12-30
+
+Inicio de Organic Character Evolution. **Pendiente de que el propietario lo juegue.** No se declara aprobado.
+
+### Corregido
+
+- Los enemigos y el Heraldo daban la espalda a ALIA porque su arte mira a la izquierda y el código suponía lo contrario
+- El pivote de los sprites se refleja al voltear
+- El planeo ya no anula el coyote time
+
+### Añadido
+
+- Componente `EnemyFacing` con tolerancia y bloqueo durante ataques direccionales
+- Curvas de arranque, giro, frenado, salto y dash para ALIA
+- Siete fases de salto y fases de locomoción con movimiento provisional
+- Catálogo de clips, capas preparadas y canales de movimiento secundario
+- Efectos provisionales de polvo, doble salto y dash
+- AnimationLab (F9)
+- Plan de Organic Character Evolution y requisitos de arte de ALIA
+
+### Conservado
+
+- Combate, IA, reaparición, Juicio, coyote time y jump buffer
+
 ## V0.1.5 — 2026-12-30
 
 Sistema de Juicio. **Pendiente de que el propietario lo juegue.** No se declara aprobado. V0.1.4.2 y V0.1.4.1 tampoco se declaran aprobadas.

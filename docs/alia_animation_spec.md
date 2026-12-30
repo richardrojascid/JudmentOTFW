@@ -1,5 +1,7 @@
 # Especificación de animación de ALIA — V0.1.2
 
+> Especificación histórica. La vigente es [ALIA_ANIMATION_ASSET_REQUIREMENTS.md](ALIA_ANIMATION_ASSET_REQUIREMENTS.md).
+
 Recursos actuales: **provisionales**. No son arte final.
 
 ## Hoja

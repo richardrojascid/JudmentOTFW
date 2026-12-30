@@ -1,4 +1,4 @@
-# Controles — Judgment of the Fallen Wings V0.1.3
+# Controles — Judgment of the Fallen Wings V0.1.6
 
 Todas las acciones pasan por `InputMap` y se registran en `App._ensure_input_map()`. Preparado para reasignación: cambiar las teclas de una acción no exige tocar el controlador.
 
@@ -32,6 +32,35 @@ Todas las acciones pasan por `InputMap` y se registran en `App._ensure_input_map
 | EnemyLab encuentro | `lab_spawn_encounter` | G | — | Solo EnemyLab |
 | EnemyLab desde CombatLab | — | F8 | — | Cambia a EnemyLab |
 
+
+## AnimationLab
+
+Para abrirlo, pulsar **F9** durante el juego en una build de desarrollo, abrir `scenes/technical/animation_lab.tscn` en el editor y ejecutar la escena actual, o lanzar:
+
+```bash
+godot --path . --scene res://scenes/technical/animation_lab.tscn
+```
+
+| Tecla | Acción |
+| --- | --- |
+| , / . | Clip anterior / siguiente |
+| P | Pausar o reanudar |
+| N / M | Avanzar / retroceder un fotograma (en vivo solo avanza) |
+| - / + | Bajar / subir la velocidad (0.1× a 2×). También la tecla a la derecha de - |
+| T | Cambiar de lado |
+| O | Mostrar pivotes y anclajes |
+| H | Mostrar colisión, hurtbox y hitbox |
+| C | Comparar dos animaciones |
+| X / V | Clip B anterior / siguiente |
+| Tab | Alternar vista previa y control en vivo |
+| 1 / 2 / 3 | Probar salto / doble salto / aterrizaje |
+| 4 / 5 / 6 | Probar giro / caminar y correr / dash |
+| G | Cambiar el viento |
+| I | Iniciar o detener el registro de FPS (`user://animation_lab_fps.csv`) |
+| R | Reiniciar |
+| F6 | Volver a la Costa |
+
+En modo en vivo se usan los controles normales de ALIA.
 
 ## Parry
 

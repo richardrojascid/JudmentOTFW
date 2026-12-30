@@ -1,4 +1,4 @@
-# Plan de pruebas — V0.1.5
+# Plan de pruebas — V0.1.6
 
 ## Objetivo
 
@@ -22,6 +22,19 @@ Validar el hotfix de combate: Heraldo visible, enemigos que dañan, derrotas per
 9. `./tools/qa_all.sh`
 10. FPS con display: `godot --path . --scene res://tools/measure_fps_runner.tscn`
 11. Captura: `godot --path . --scene res://tools/capture_v014.tscn -- --out-dir=ruta --shot=idle`
+
+## Criterios de aceptación V0.1.6
+
+Cubiertos por `tests/organic_v016_tests.gd` dentro de la suite headless.
+
+- Cada enemigo y el Heraldo miran a ALIA desde ambos lados, con sprite, arma y hitbox alineados
+- Los ataques dañan hacia ambos lados; los direccionales bloquean el giro y lo recuperan al terminar
+- Cuerpo físico y textos no se invierten
+- Locomoción, salto, doble salto y dash funcionan en ambas direcciones sin estados bloqueados
+- Las siete fases del salto ocurren en orden
+- Coyote time, jump buffer y planeo siguen activos
+- AnimationLab reproduce, pausa, avanza, compara y registra FPS
+- Revisión manual: `godot --path . --scene res://scenes/technical/animation_lab.tscn`
 
 ## Criterios de aceptación V0.1.5
 

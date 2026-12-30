@@ -2,14 +2,14 @@
 
 JudmentOTFW con Godot y Cursor.
 
-**Versión actual:** V0.1.5  
+**Versión actual:** V0.1.6  
 **Estudio provisional:** Nexora Games  
 **Motor:** Godot 4.x estable (preparado con 4.8)  
 **Lenguaje:** GDScript tipado  
 
-Metroidvania de fantasía oscura con combate hack and slash y presentación 2.5D. V0.1.5 añade el sistema de Juicio: Neutral, Expiación y Condena, con una decisión moral después del Heraldo. Se conservan el combate de jefe, el hotfix V0.1.4.1, combate, IA, Energía Celestial, Costa 2.5D, clima, parallax y CombatLab. No incluye la Bestia del Mar Escarlata.
+Metroidvania de fantasía oscura con combate hack and slash y presentación 2.5D. V0.1.6 inicia Organic Character Evolution: corrige la orientación de los enemigos y mejora la locomoción de ALIA. V0.1.5 añadió el sistema de Juicio. Se conservan el combate de jefe, el hotfix V0.1.4.1, combate, IA, Energía Celestial, Costa 2.5D, clima, parallax y CombatLab. No incluye la Bestia del Mar Escarlata.
 
-**V0.1.5, V0.1.4.2, V0.1.4.1, V0.1.4, V0.1.3, V0.1.2, V0.1.1 y V0.1.0 no se declaran aprobadas** hasta confirmación del propietario.
+**V0.1.6, V0.1.5, V0.1.4.2, V0.1.4.1, V0.1.4, V0.1.3, V0.1.2, V0.1.1 y V0.1.0 no se declaran aprobadas** hasta confirmación del propietario.
 
 ## Cómo abrir el proyecto
 
@@ -25,13 +25,14 @@ Metroidvania de fantasía oscura con combate hack and slash y presentación 2.5D
 
 Laboratorio gráfico: `scenes/technical/graphics_lab.tscn` (teclas 1–5).  
 CombatLab (fuera de la experiencia comercial): `scenes/technical/combat_lab.tscn`.  
-EnemyLab: `scenes/technical/enemy_lab.tscn`.
+EnemyLab: `scenes/technical/enemy_lab.tscn`.  
+AnimationLab: `scenes/technical/animation_lab.tscn` o F9 en el juego.
 
 ### Controles
 
 Ver [CONTROLS.md](CONTROLS.md). Resumen: A/D, Espacio, J ligero, K pesado, L/Shift dash, U bloqueo/parry, F ejecución, E interactuar, B bestiario, Esc pausa, F3 diagnóstico.
 
-La esquina inferior izquierda muestra `V0.1.5 | rama | commit`.
+La esquina inferior izquierda muestra `V0.1.6 | rama | commit`.
 
 ### Flag de desarrollo
 
@@ -41,6 +42,8 @@ La esquina inferior izquierda muestra `V0.1.5 | rama | commit`.
 
 - [GDD.md](GDD.md), [TDD.md](TDD.md), [ROADMAP.md](ROADMAP.md)
 - [CONTROLS.md](CONTROLS.md), [docs/alia_animation_spec.md](docs/alia_animation_spec.md)
+- [docs/organic-character-evolution.md](docs/organic-character-evolution.md)
+- [docs/ALIA_ANIMATION_ASSET_REQUIREMENTS.md](docs/ALIA_ANIMATION_ASSET_REQUIREMENTS.md)
 - [docs/judgment-v015.md](docs/judgment-v015.md)
 - [docs/judgment-pending-assets-v015.md](docs/judgment-pending-assets-v015.md)
 - [docs/boss-combat-v0142.md](docs/boss-combat-v0142.md)

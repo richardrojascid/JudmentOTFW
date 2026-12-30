@@ -32,6 +32,12 @@ Entrega:
 
 Fuera de alcance: arte final, Bestia del Mar Escarlata, Juicio completo, cinemáticas.
 
+## V0.1.6 — Organic Character Evolution, primera etapa
+
+Estado: **implementada; pendiente de confirmación del propietario.**
+
+Las etapas siguientes (respiración y animación secundaria, inactividades, alas y poderes aéreos, combate avanzado, voz japonesa, deterioro de armadura y transformaciones) se describen en `docs/organic-character-evolution.md` y no tienen versión asignada.
+
 ## V0.2.x y posteriores
 
 Sin planificar en detalle hasta validar V0.1.x en el PC del propietario y definir mapa, Juicio y catálogo de reliquias.
