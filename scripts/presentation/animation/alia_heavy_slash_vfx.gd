@@ -7,16 +7,20 @@ extends Node2D
 ## No interviene en el daño.
 
 ## Geometría en píxeles de mundo mirando a la derecha, con el origen en los pies.
-## Pasa por las puntas de espada de attack_heavy, attack_2 y attack_1.
+## Pasa por las puntas de espada de attack_rise_low, attack_2_clean y attack_rise_top.
 const CENTER: Vector2 = Vector2(10.0, -36.0)
-const RADII: Vector2 = Vector2(27.0, 31.0)
-const START_DEG: float = 78.0
-const END_DEG: float = -92.0
+const RADII: Vector2 = Vector2(26.0, 31.0)
+const START_DEG: float = 90.0
+const END_DEG: float = -62.5
 const MAX_THICKNESS: float = 9.0
 const TAIL_LENGTH: float = 0.78
 ## Avance inicial: la hitbox puede golpear en el primer cuadro activo.
-const LEAD: float = 0.28
-const FADE_PORTION: float = 0.6
+const LEAD: float = 0.2
+## Avance de la estela en la punta de attack_rise_low y de attack_2_clean.
+const LOW_U: float = 0.22
+const MID_U: float = 0.5
+## La estela se apaga durante el sostén, mientras sigue unida a la hoja.
+const FADE_PORTION: float = 0.45
 const FILAMENT_GAP: float = 12.0
 
 const CANVAS_ORIGIN: Vector2i = Vector2i(-12, -76)
@@ -250,8 +254,7 @@ func sync(next_phase: String, progress: float, side: float) -> void:
 			opacity = 0.0
 			_glint = clampf((t - 0.55) / 0.45, 0.0, 1.0)
 		"ACTIVE":
-			var eased: float = 1.0 - pow(1.0 - t, 1.6)
-			head = lerpf(LEAD, 1.0, eased)
+			head = sweep_at(t)
 			tail = maxf(head - TAIL_LENGTH, 0.0)
 			opacity = 1.0
 			_shed_motes()
@@ -265,6 +268,15 @@ func sync(next_phase: String, progress: float, side: float) -> void:
 	if opacity > 0.0:
 		_rasterize()
 	queue_redraw()
+
+
+## Avance del filo en la fase activa. Se demora en la punta de cada pose y salta entre ellas.
+static func sweep_at(t: float) -> float:
+	if t < 0.3:
+		return lerpf(LEAD, LOW_U + 0.07, t / 0.3)
+	if t < 0.6:
+		return lerpf(MID_U - 0.06, MID_U + 0.08, (t - 0.3) / 0.3)
+	return lerpf(0.9, 1.0, clampf((t - 0.6) / 0.25, 0.0, 1.0))
 
 
 func is_trail_visible() -> bool:
@@ -493,15 +505,15 @@ static func timeline_for_frames(frames: float) -> Array:
 		2:
 			return ["ACTIVE", lerpf(0.4, 0.59, local)]
 		3:
-			return ["ACTIVE", lerpf(0.75, 1.0, local)]
+			return ["ACTIVE", lerpf(0.85, 1.0, local)]
 		4:
-			return ["RECOVERY", lerpf(0.1, 0.39, local)]
+			return ["RECOVERY", lerpf(0.1, 0.44, local)]
 		5:
-			return ["RECOVERY", lerpf(0.4, 0.55, local)]
+			return ["RECOVERY", lerpf(0.45, 0.59, local)]
 		6:
-			return ["RECOVERY", lerpf(0.56, 0.71, local)]
+			return ["RECOVERY", lerpf(0.6, 0.73, local)]
 		7:
-			return ["RECOVERY", lerpf(0.72, 0.87, local)]
+			return ["RECOVERY", lerpf(0.74, 0.87, local)]
 	return ["RECOVERY", 1.0]
 
 
@@ -516,11 +528,11 @@ static func pose_index(at_phase: String, t: float) -> int:
 				return 1
 			return 2 if t < 0.6 else 3
 		"RECOVERY":
-			if t < 0.4:
+			if t < 0.45:
 				return 4
-			if t < 0.56:
+			if t < 0.6:
 				return 5
-			if t < 0.72:
+			if t < 0.74:
 				return 6
 			return 7 if t < 0.88 else 8
 	return 8

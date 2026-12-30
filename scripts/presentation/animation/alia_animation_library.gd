@@ -35,7 +35,7 @@ const CLIPS: Dictionary = {
 	"light_1": ["Ligero 1", ["run_1", "attack_2_clean", "attack_2_clean", "attack_2_clean", "idle_0"], 11.0, false, Source.PROCEDURAL, "light_1"],
 	"light_2": ["Ligero 2", ["attack_diag_low", "attack_diag_mid", "attack_diag_high", "attack_diag_high", "idle_0"], 11.0, false, Source.PROCEDURAL, "light_2"],
 	"light_3": ["Ligero 3", ["attack_1", "attack_heavy_clean", "attack_slam", "attack_slam", "idle_0"], 9.0, false, Source.PROCEDURAL, "light_3"],
-	"heavy": ["Pesado", ["land", "attack_heavy_clean", "attack_2_clean", "attack_1", "attack_1", "attack_diag_high", "attack_diag_low", "attack_3", "idle_0"], 10.0, false, Source.PROCEDURAL, "heavy"],
+	"heavy": ["Pesado", ["land", "attack_rise_low", "attack_2_clean", "attack_rise_top", "attack_rise_top", "attack_lower_high", "attack_lower_mid", "attack_lower_low", "idle_0"], 10.0, false, Source.PROCEDURAL, "heavy"],
 	"air": ["Ataque aéreo", ["attack_2"], 12.0, false, Source.PROCEDURAL, "air"],
 	"down": ["Ataque descendente", ["attack_heavy"], 12.0, false, Source.PROCEDURAL, "down"],
 	"block": ["Bloqueo", ["idle_0"], 8.0, true, Source.PROCEDURAL, "block"],
@@ -57,11 +57,16 @@ const SINGLE_POSE_SEC: float = 0.5
 
 ## Variantes provisionales sin la estela pintada: id -> [pose base, textura].
 const CLEAN_POSES: Dictionary = {
-	"attack_2_clean": ["attack_2", "res://assets/visual_recovery_v014/derived/alia_attack_2_noslash.png"],
-	"attack_heavy_clean": ["attack_heavy", "res://assets/visual_recovery_v014/derived/alia_attack_heavy_noslash.png"],
+	"attack_2_clean": ["attack_2", "res://assets/characters/alia/derived_v017/poses/attack_2_clean.png"],
+	"attack_heavy_clean": ["attack_heavy", "res://assets/characters/alia/derived_v017/poses/attack_heavy_clean.png"],
 	"attack_diag_low": ["attack_2", "res://assets/characters/alia/derived_v017/poses/attack_diag_low.png"],
 	"attack_diag_mid": ["attack_2", "res://assets/characters/alia/derived_v017/poses/attack_diag_mid.png"],
 	"attack_diag_high": ["attack_2", "res://assets/characters/alia/derived_v017/poses/attack_diag_high.png"],
+	"attack_rise_low": ["attack_2", "res://assets/characters/alia/derived_v017/poses/attack_rise_low.png"],
+	"attack_rise_top": ["attack_2", "res://assets/characters/alia/derived_v017/poses/attack_rise_top.png"],
+	"attack_lower_high": ["attack_2", "res://assets/characters/alia/derived_v017/poses/attack_lower_high.png"],
+	"attack_lower_mid": ["attack_2", "res://assets/characters/alia/derived_v017/poses/attack_lower_mid.png"],
+	"attack_lower_low": ["attack_2", "res://assets/characters/alia/derived_v017/poses/attack_lower_low.png"],
 	"attack_slam": ["attack_heavy", "res://assets/characters/alia/derived_v017/poses/attack_slam.png"],
 }
 
@@ -80,6 +85,28 @@ static func clean_texture(pose_name: String) -> Texture2D:
 		return null
 	var path: String = str(CLEAN_POSES[pose_name][1])
 	return load(path) as Texture2D if ResourceLoader.exists(path) else null
+
+
+## Cadena hombro, puño, guarda y punta de la espada en píxeles del recorte.
+static func grip_chain(pose_name: String) -> PackedVector2Array:
+	var chain: PackedVector2Array = PackedVector2Array()
+	var poses_rig: Dictionary = AliaBodyRenderer.rig_data().get("poses", {})
+	var entry: Dictionary = poses_rig.get(pose_name, {})
+	for p: Array in entry.get("grip", []):
+		chain.append(Vector2(float(p[0]), float(p[1])))
+	return chain
+
+
+## Punto de esa cadena en píxeles de mundo, con el origen en los pies.
+static func grip_point(pose_name: String, index: int, facing: float = 1.0) -> Vector2:
+	var chain: PackedVector2Array = grip_chain(pose_name)
+	if chain.size() <= index:
+		return Vector2.ZERO
+	var pose: Dictionary = pose_data(pose_name)
+	var region: Array = pose["region"]
+	var pivot: Array = pose["pivot"]
+	var local: Vector2 = (chain[index] - Vector2(float(pivot[0]) - float(region[0]), float(pivot[1]) - float(region[1]))) * VisualRecoveryCatalog.alia_scale()
+	return Vector2(local.x * (-1.0 if facing < 0.0 else 1.0), local.y)
 
 
 static func clip_ids() -> PackedStringArray:

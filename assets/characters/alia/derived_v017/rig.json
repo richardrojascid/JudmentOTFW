@@ -16,6 +16,24 @@
    "hip": [
     118,
     160
+   ],
+   "grip": [
+    [
+     116,
+     90
+    ],
+    [
+     100,
+     150
+    ],
+    [
+     106,
+     164
+    ],
+    [
+     158,
+     264
+    ]
    ]
   },
   "idle_1": {
@@ -96,6 +114,24 @@
    "hip": [
     140,
     145
+   ],
+   "grip": [
+    [
+     130,
+     110
+    ],
+    [
+     97,
+     132
+    ],
+    [
+     82,
+     138
+    ],
+    [
+     10,
+     168
+    ]
    ]
   },
   "run_2": {
@@ -192,6 +228,24 @@
    "hip": [
     150,
     140
+   ],
+   "grip": [
+    [
+     150,
+     104
+    ],
+    [
+     110,
+     139
+    ],
+    [
+     98,
+     146
+    ],
+    [
+     12,
+     196
+    ]
    ]
   },
   "attack_1": {
@@ -208,6 +262,24 @@
    "hip": [
     130,
     180
+   ],
+   "grip": [
+    [
+     105,
+     103
+    ],
+    [
+     51,
+     85
+    ],
+    [
+     60,
+     75
+    ],
+    [
+     140,
+     15
+    ]
    ]
   },
   "attack_2": {
@@ -272,7 +344,26 @@
    "hip": [
     135,
     150
-   ]
+   ],
+   "grip": [
+    [
+     163,
+     117
+    ],
+    [
+     212,
+     134
+    ],
+    [
+     232,
+     140
+    ],
+    [
+     300,
+     150
+    ]
+   ],
+   "texture": "res://assets/characters/alia/derived_v017/poses/attack_2_clean.png"
   },
   "attack_heavy_clean": {
    "base": "attack_heavy",
@@ -288,7 +379,26 @@
    "hip": [
     140,
     160
-   ]
+   ],
+   "grip": [
+    [
+     180,
+     138
+    ],
+    [
+     211,
+     169
+    ],
+    [
+     226,
+     184
+    ],
+    [
+     290,
+     224
+    ]
+   ],
+   "texture": "res://assets/characters/alia/derived_v017/poses/attack_heavy_clean.png"
   },
   "attack_diag_low": {
    "base": "attack_2",
@@ -304,6 +414,24 @@
    "hip": [
     135,
     150
+   ],
+   "grip": [
+    [
+     163,
+     117
+    ],
+    [
+     198.3,
+     155.0
+    ],
+    [
+     213.1,
+     169.7
+    ],
+    [
+     268.5,
+     210.5
+    ]
    ],
    "texture": "res://assets/characters/alia/derived_v017/poses/attack_diag_low.png"
   },
@@ -322,6 +450,24 @@
     135,
     150
    ],
+   "grip": [
+    [
+     163,
+     117
+    ],
+    [
+     214.2,
+     125.2
+    ],
+    [
+     234.9,
+     127.7
+    ],
+    [
+     303.6,
+     125.7
+    ]
+   ],
    "texture": "res://assets/characters/alia/derived_v017/poses/attack_diag_mid.png"
   },
   "attack_diag_high": {
@@ -339,7 +485,200 @@
     135,
     150
    ],
+   "grip": [
+    [
+     163,
+     117
+    ],
+    [
+     211.5,
+     98.5
+    ],
+    [
+     230.5,
+     89.9
+    ],
+    [
+     288.4,
+     52.9
+    ]
+   ],
    "texture": "res://assets/characters/alia/derived_v017/poses/attack_diag_high.png"
+  },
+  "attack_rise_low": {
+   "base": "attack_2",
+   "mask": "res://assets/characters/alia/derived_v017/masks/attack_rise_low.png",
+   "head": [
+    152,
+    80
+   ],
+   "wing": [
+    118,
+    108
+   ],
+   "hip": [
+    135,
+    150
+   ],
+   "grip": [
+    [
+     163,
+     117
+    ],
+    [
+     198.3,
+     155.0
+    ],
+    [
+     209.7,
+     172.5
+    ],
+    [
+     255.4,
+     223.8
+    ]
+   ],
+   "texture": "res://assets/characters/alia/derived_v017/poses/attack_rise_low.png"
+  },
+  "attack_rise_top": {
+   "base": "attack_2",
+   "mask": "res://assets/characters/alia/derived_v017/masks/attack_rise_top.png",
+   "head": [
+    152,
+    80
+   ],
+   "wing": [
+    118,
+    108
+   ],
+   "hip": [
+    135,
+    150
+   ],
+   "grip": [
+    [
+     163,
+     117
+    ],
+    [
+     208.4,
+     92.0
+    ],
+    [
+     217.8,
+     73.3
+    ],
+    [
+     239.5,
+     8.1
+    ]
+   ],
+   "texture": "res://assets/characters/alia/derived_v017/poses/attack_rise_top.png"
+  },
+  "attack_lower_high": {
+   "base": "attack_2",
+   "mask": "res://assets/characters/alia/derived_v017/masks/attack_lower_high.png",
+   "head": [
+    152,
+    80
+   ],
+   "wing": [
+    118,
+    108
+   ],
+   "hip": [
+    135,
+    150
+   ],
+   "grip": [
+    [
+     163,
+     117
+    ],
+    [
+     213.9,
+     107.2
+    ],
+    [
+     232.8,
+     98.3
+    ],
+    [
+     290.0,
+     60.2
+    ]
+   ],
+   "texture": "res://assets/characters/alia/derived_v017/poses/attack_lower_high.png"
+  },
+  "attack_lower_mid": {
+   "base": "attack_2",
+   "mask": "res://assets/characters/alia/derived_v017/masks/attack_lower_mid.png",
+   "head": [
+    152,
+    80
+   ],
+   "wing": [
+    118,
+    108
+   ],
+   "hip": [
+    135,
+    150
+   ],
+   "grip": [
+    [
+     163,
+     117
+    ],
+    [
+     211.4,
+     135.7
+    ],
+    [
+     230.0,
+     145.1
+    ],
+    [
+     295.3,
+     166.7
+    ]
+   ],
+   "texture": "res://assets/characters/alia/derived_v017/poses/attack_lower_mid.png"
+  },
+  "attack_lower_low": {
+   "base": "attack_2",
+   "mask": "res://assets/characters/alia/derived_v017/masks/attack_lower_low.png",
+   "head": [
+    152,
+    80
+   ],
+   "wing": [
+    118,
+    108
+   ],
+   "hip": [
+    135,
+    150
+   ],
+   "grip": [
+    [
+     163,
+     117
+    ],
+    [
+     196.9,
+     156.2
+    ],
+    [
+     202.4,
+     176.4
+    ],
+    [
+     230.0,
+     239.3
+    ]
+   ],
+   "texture": "res://assets/characters/alia/derived_v017/poses/attack_lower_low.png"
   },
   "attack_slam": {
    "base": "attack_heavy",
@@ -355,6 +694,24 @@
    "hip": [
     140,
     160
+   ],
+   "grip": [
+    [
+     187.6,
+     138.0
+    ],
+    [
+     206.5,
+     176.3
+    ],
+    [
+     215.6,
+     194.9
+    ],
+    [
+     262.7,
+     251.0
+    ]
    ],
    "texture": "res://assets/characters/alia/derived_v017/poses/attack_slam.png"
   }

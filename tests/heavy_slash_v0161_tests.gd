@@ -132,7 +132,7 @@ func _test_raster() -> void:
 	_ok(not fx.is_trail_visible(), "la estela desaparece antes de terminar la recuperación")
 	var atlas: Texture2D = VisualRecoveryCatalog.alia_atlas()
 	var overlap: int = 0
-	for pose: String in ["attack_heavy", "attack_2", "attack_1"]:
+	for pose: String in ["attack_rise_low", "attack_2_clean", "attack_rise_top"]:
 		fx.set_occluder(pose, atlas, Vector2.ZERO, 1.0)
 		fx.sync("ACTIVE", 0.7, 1.0)
 		var mask: PackedByteArray = AliaHeavySlashVfx.silhouette(pose, atlas)
@@ -191,7 +191,7 @@ func _test_swing(side: float) -> void:
 	_ok(line_clean, "%s: WeaponTrail ya no dibuja el rectángulo" % label)
 	_ok(debug_clean, "%s: hitboxes invisibles en juego normal" % label)
 	_ok(windup_clean and seen and side_ok and faded, "%s: estela sincronizada y orientada" % label)
-	_ok(poses.find("land") >= 0 and poses.find("attack_2_clean") > poses.find("land") and poses.find("attack_1") > poses.find("attack_2_clean"), "%s: poses en orden ascendente" % label)
+	_ok(poses.find("land") >= 0 and poses.find("attack_2_clean") > poses.find("land") and poses.find("attack_rise_top") > poses.find("attack_2_clean"), "%s: poses en orden ascendente" % label)
 	_ok(max_reach > 22.0 and max_reach <= 24.01, "%s: la hitbox conserva su alcance" % label)
 	_ok(view.heavy_slash.impact_count == 0 and not view.heavy_slash.is_impact_visible(), "%s: sin destello de impacto al aire" % label)
 	await _frames(2)
