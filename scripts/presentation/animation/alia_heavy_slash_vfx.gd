@@ -62,6 +62,13 @@ var _sparks: Array[Dictionary] = []
 var _impact_pos: Vector2 = Vector2.ZERO
 var _impact_life: float = 0.0
 var _front: Node2D
+var _idx: PackedInt32Array = PackedInt32Array()
+var _us: PackedFloat32Array = PackedFloat32Array()
+var _ds: PackedFloat32Array = PackedFloat32Array()
+var _thickness: float = MAX_THICKNESS
+var _tail_length: float = TAIL_LENGTH
+var _gap: float = FILAMENT_GAP
+var _profile_power: float = 1.1
 var _mask: PackedByteArray = PackedByteArray()
 var _mask_key: String = ""
 var _mask_shift: Vector2i = Vector2i.ZERO
@@ -73,6 +80,9 @@ func _ready() -> void:
 	z_index = 1
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_build_band()
+	_idx = _band_index
+	_us = _band_u
+	_ds = _band_depth
 	_bytes.resize(CANVAS_SIZE.x * CANVAS_SIZE.y * 4)
 	_bytes.fill(0)
 	_image = Image.create_from_data(CANVAS_SIZE.x, CANVAS_SIZE.y, false, Image.FORMAT_RGBA8, _bytes)
@@ -122,7 +132,7 @@ static func silhouette(pose_name: String, atlas: Texture2D) -> PackedByteArray:
 		var cached: PackedByteArray = _masks[pose_name]
 		return cached
 	var mask: PackedByteArray = PackedByteArray()
-	var pose: Dictionary = VisualRecoveryCatalog.alia_pose(pose_name)
+	var pose: Dictionary = AliaAnimationLibrary.pose_data(pose_name)
 	var region: Array = pose.get("region", [])
 	var pivot: Array = pose.get("pivot", [])
 	if atlas == null or region.size() < 4 or pivot.size() < 2:
@@ -133,31 +143,36 @@ static func silhouette(pose_name: String, atlas: Texture2D) -> PackedByteArray:
 			return mask
 		if _atlas_image.is_compressed():
 			_atlas_image.decompress()
+	var source: Image = _atlas_image
+	var shift: Vector2i = Vector2i.ZERO
+	var clean: Texture2D = AliaAnimationLibrary.clean_texture(pose_name)
+	if clean != null:
+		source = clean.get_image()
+		if source.is_compressed():
+			source.decompress()
+		shift = Vector2i(int(region[0]), int(region[1]))
 	var scale_value: float = VisualRecoveryCatalog.alia_scale()
 	var w: int = CANVAS_SIZE.x
 	var h: int = CANVAS_SIZE.y
 	var raw: PackedByteArray = PackedByteArray()
 	raw.resize(w * h)
 	raw.fill(0)
-	var left: float = float(region[0])
-	var top: float = float(region[1])
-	var right: float = left + float(region[2])
-	var bottom: float = top + float(region[3])
-	for y in h:
-		for x in w:
-			var hit: bool = false
-			for k in 4:
-				var wx: float = CANVAS_ORIGIN.x + x + 0.25 + 0.5 * float(k % 2)
-				var wy: float = CANVAS_ORIGIN.y + y + 0.25 + 0.5 * float(k >> 1)
-				var sx: float = float(pivot[0]) + wx / scale_value
-				var sy: float = float(pivot[1]) + wy / scale_value
-				if sx < left or sy < top or sx >= right or sy >= bottom:
-					continue
-				if _atlas_image.get_pixel(int(sx), int(sy)).a > 0.3:
-					hit = true
-					break
-			if hit:
-				raw[y * w + x] = 1
+	var left: int = int(region[0])
+	var top: int = int(region[1])
+	var rw: int = int(region[2])
+	var rh: int = int(region[3])
+	var small: Image = source.get_region(Rect2i(left - shift.x, top - shift.y, rw, rh))
+	small.convert(Image.FORMAT_RGBA8)
+	var sw: int = maxi(1, roundi(float(rw) * scale_value))
+	var sh: int = maxi(1, roundi(float(rh) * scale_value))
+	small.resize(sw, sh, Image.INTERPOLATE_BILINEAR)
+	var data: PackedByteArray = small.get_data()
+	var ox: int = roundi((float(left) - float(pivot[0])) * scale_value) - CANVAS_ORIGIN.x
+	var oy: int = roundi((float(top) - float(pivot[1])) * scale_value) - CANVAS_ORIGIN.y
+	for y in range(maxi(0, -oy), mini(sh, h - oy)):
+		for x in range(maxi(0, -ox), mini(sw, w - ox)):
+			if data[(y * sw + x) * 4 + 3] > 50:
+				raw[(y + oy) * w + x + ox] = 1
 	mask = raw.duplicate()
 	for y in range(1, h - 1):
 		for x in range(1, w - 1):
@@ -299,10 +314,22 @@ func _shed_motes() -> void:
 		if not _particles_allowed():
 			continue
 		var u: float = float(_shed) / 6.0
-		var origin: Vector2 = arc_point(u)
-		var outward: Vector2 = (origin - CENTER).normalized()
-		var vel: Vector2 = outward * (14.0 + float(_shed % 3) * 8.0) + _arc_tangent(u) * 30.0
+		var origin: Vector2 = _point(u)
+		var outward: Vector2 = _outward(u)
+		var vel: Vector2 = outward * (14.0 + float(_shed % 3) * 8.0) + _tangent(u) * 30.0
 		_spawn(_motes, origin, vel, 0.22 + float(_shed % 2) * 0.08, CYAN if _shed % 2 == 0 else CELESTIAL)
+
+
+func _point(u: float) -> Vector2:
+	return arc_point(u)
+
+
+func _tangent(u: float) -> Vector2:
+	return _arc_tangent(u)
+
+
+func _outward(u: float) -> Vector2:
+	return (arc_point(u) - CENTER).normalized()
 
 
 func _spawn(list: Array[Dictionary], pos: Vector2, vel: Vector2, life: float, color: Color) -> void:
@@ -345,16 +372,16 @@ func _rasterize() -> void:
 	_bytes.fill(0)
 	var span: float = maxf(head - tail, 0.001)
 	var thin: float = lerpf(0.35, 1.0, opacity)
-	for i in _band_index.size():
-		var u: float = _band_u[i]
+	for i in _idx.size():
+		var u: float = _us[i]
 		if u < tail or u > head:
 			continue
 		var s: float = (u - tail) / span
-		var depth: float = _band_depth[i]
+		var depth: float = _ds[i]
 		# Media luna: cola fina, cuerpo ancho cerca del filo y punta afilada.
-		var profile: float = pow(s, 1.1) * clampf((1.0 - s) / 0.16, 0.0, 1.0)
+		var profile: float = pow(s, _profile_power) * clampf((1.0 - s) / 0.16, 0.0, 1.0)
 		var envelope: float = sin(PI * clampf(u * 0.9 + 0.05, 0.0, 1.0))
-		var thick: float = maxf(MAX_THICKNESS * profile * lerpf(0.7, 1.0, envelope) * thin, 1.0 if s > 0.12 else 0.0)
+		var thick: float = maxf(_thickness * profile * lerpf(0.7, 1.0, envelope) * thin, 1.0 if s > 0.12 else 0.0)
 		var color: Color = CELESTIAL
 		var alpha: float = 0.0
 		if depth < 0.0:
@@ -376,13 +403,13 @@ func _rasterize() -> void:
 			else:
 				color = DEEP
 				alpha = 0.15 + 0.32 * s
-		elif depth >= FILAMENT_GAP and depth < FILAMENT_GAP + 1.0 and s > 0.2 and s < 0.7:
+		elif depth >= _gap and depth < _gap + 1.0 and s > 0.2 and s < 0.7:
 			color = CELESTIAL
 			alpha = 0.45 * sin(PI * (s - 0.2) / 0.5)
 		alpha = snappedf(alpha * opacity, 0.08)
 		if alpha <= 0.0:
 			continue
-		var at: int = _band_index[i]
+		var at: int = _idx[i]
 		var cell: int = at >> 2
 		if _occluded(cell % CANVAS_SIZE.x, floori(float(cell) / float(CANVAS_SIZE.x))):
 			continue

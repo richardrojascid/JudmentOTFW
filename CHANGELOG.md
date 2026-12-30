@@ -1,5 +1,29 @@
 # Changelog
 
+## V0.1.6.2 — 2026-12-30
+
+Corrección del ataque ligero (J). **Pendiente de que el propietario lo juegue.** No se declara aprobado.
+
+### Corregido
+
+- Cada golpe ligero mostraba una sola pose fija y un estallido al pulsar
+- El buffer descartaba pulsaciones tempranas y las hechas durante el hitstop
+- La ventana de combo dejaba solo unos 0.1 s tras el golpe
+- Una cuarta pulsación repetía el golpe final
+- La pose de aterrizaje ocultaba un ataque iniciado al tocar el suelo
+
+### Añadido
+
+- Secuencia completa por golpe: horizontal, diagonal y golpe final
+- Estelas e impactos provisionales con la misma técnica que K (`AliaLightSlashVfx`)
+- Pruebas con eventos reales de tecla en `tests/light_combo_v0162_tests.gd`
+
+### Cambiado
+
+- Recuperación de 0.12 a 0.24 s (golpes 1 y 2) y de 0.20 a 0.30 s (golpe 3)
+- Encadenado a los 0.08 s de recuperación y ventana de 0.30 s tras el golpe
+- Detalle en `docs/hotfix-v0162-ataque-j.md`
+
 ## V0.1.6.1 — 2026-12-30
 
 Corrección del ataque pesado (K). **Pendiente de que el propietario lo juegue.** No se declara aprobado.

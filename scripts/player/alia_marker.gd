@@ -89,6 +89,9 @@ func _physics_process(delta: float) -> void:
 	if _move_state == MoveState.DEAD:
 		return
 	if CombatFeedback != null and CombatFeedback.is_hitstop_active():
+		# Una pulsación de J durante la congelación del impacto no se pierde.
+		if Input.is_action_just_pressed("attack_light") and combat != null and combat.get_attack_kind() == &"light":
+			combat.buffer_action(&"light")
 		return
 	_dash_cooldown_timer = maxf(_dash_cooldown_timer - delta, 0.0)
 	_land_timer = maxf(_land_timer - delta, 0.0)

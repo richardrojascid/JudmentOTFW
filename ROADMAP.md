@@ -42,6 +42,10 @@ Las etapas siguientes (respiración y animación secundaria, inactividades, alas
 
 Estado: **implementada; pendiente de confirmación del propietario.** Detalle en `docs/hotfix-v0161-estela-k.md`.
 
+## V0.1.6.2 — Corrección del ataque ligero J
+
+Estado: **implementada; pendiente de confirmación del propietario.** Detalle en `docs/hotfix-v0162-ataque-j.md`.
+
 ## V0.2.x y posteriores
 
 Sin planificar en detalle hasta validar V0.1.x en el PC del propietario y definir mapa, Juicio y catálogo de reliquias.

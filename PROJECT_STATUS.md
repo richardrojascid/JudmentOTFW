@@ -2,8 +2,9 @@
 
 ## Versión
 
-- Versión en desarrollo: **V0.1.6.1**
-- Estado: **corrección de la estela del ataque K implementada, pendiente de que el propietario la juegue. No se declara aprobada.**
+- Versión en desarrollo: **V0.1.6.2**
+- Estado: **corrección del ataque ligero J implementada, pendiente de que el propietario la juegue. No se declara aprobada.**
+- V0.1.6.1: corrección de la estela del ataque K implementada. **No se declara aprobada.**
 - V0.1.6: primera etapa de Organic Character Evolution implementada. **No se declara aprobada.**
 - V0.1.5: sistema de Juicio implementado; el propietario aceptó ese avance.
 - V0.1.4.2: combate de jefe implementado. **No se declara aprobado.**
@@ -15,6 +16,12 @@
 - V0.1.0: implementada; el propietario la abrió en su PC. **No se declara aprobada en este documento.**
 - V0.0.1: aprobada (2026-12-29)
 - V0.0.2: sustituida por V0.1.0 en `develop`
+
+## Completado en V0.1.6.2
+
+- Ataque ligero completo con una pulsación y combo de tres golpes distinguibles
+- Buffer y ventana de combo corregidos
+- Animación corporal y efectos provisionales. Detalle en `docs/hotfix-v0162-ataque-j.md`
 
 ## Completado en V0.1.6.1
 

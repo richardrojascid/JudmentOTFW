@@ -32,9 +32,9 @@ const CLIPS: Dictionary = {
 	"double_jump": ["Doble salto", ["double_jump"], 10.0, false, Source.FRAMES, "double_jump"],
 	"dash": ["Dash", ["run_1", "run_2"], 14.0, true, Source.PROCEDURAL, "dash"],
 	"glide": ["Planeo", ["fall"], 6.0, true, Source.PROCEDURAL, "glide"],
-	"light_1": ["Ligero 1", ["attack_1"], 12.0, false, Source.FRAMES, "light_1"],
-	"light_2": ["Ligero 2", ["attack_2"], 12.0, false, Source.FRAMES, "light_2"],
-	"light_3": ["Ligero 3", ["attack_3"], 12.0, false, Source.FRAMES, "light_3"],
+	"light_1": ["Ligero 1", ["run_1", "attack_2_clean", "attack_2_clean", "attack_2_clean", "idle_0"], 11.0, false, Source.PROCEDURAL, "light_1"],
+	"light_2": ["Ligero 2", ["attack_1", "attack_3", "attack_3", "attack_3", "idle_0"], 11.0, false, Source.PROCEDURAL, "light_2"],
+	"light_3": ["Ligero 3", ["land", "attack_heavy_clean", "attack_heavy_clean", "attack_heavy_clean", "idle_0"], 9.0, false, Source.PROCEDURAL, "light_3"],
 	"heavy": ["Pesado", ["land", "attack_heavy", "attack_2", "attack_1", "attack_1", "idle_0"], 8.5, false, Source.PROCEDURAL, "heavy"],
 	"air": ["Ataque aéreo", ["attack_2"], 12.0, false, Source.PROCEDURAL, "air"],
 	"down": ["Ataque descendente", ["attack_heavy"], 12.0, false, Source.PROCEDURAL, "down"],
@@ -55,7 +55,27 @@ const CLIPS: Dictionary = {
 ## Duración de los clips de una sola pose cuando se reproducen en el laboratorio.
 const SINGLE_POSE_SEC: float = 0.5
 
+## Variantes provisionales sin la estela pintada: id -> [pose base, textura].
+const CLEAN_POSES: Dictionary = {
+	"attack_2_clean": ["attack_2", "res://assets/visual_recovery_v014/derived/alia_attack_2_noslash.png"],
+	"attack_heavy_clean": ["attack_heavy", "res://assets/visual_recovery_v014/derived/alia_attack_heavy_noslash.png"],
+}
+
 static var _texture_cache: Dictionary = {}
+
+
+static func pose_data(pose_name: String) -> Dictionary:
+	if CLEAN_POSES.has(pose_name):
+		return VisualRecoveryCatalog.alia_pose(str(CLEAN_POSES[pose_name][0]))
+	return VisualRecoveryCatalog.alia_pose(pose_name)
+
+
+## Textura propia de una variante limpia, o null si se usa el atlas.
+static func clean_texture(pose_name: String) -> Texture2D:
+	if not CLEAN_POSES.has(pose_name):
+		return null
+	var path: String = str(CLEAN_POSES[pose_name][1])
+	return load(path) as Texture2D if ResourceLoader.exists(path) else null
 
 
 static func clip_ids() -> PackedStringArray:
@@ -131,13 +151,15 @@ static func pose_at(id: String, frame: int) -> String:
 
 ## Aplica una pose con textura en caché y pivote reflejado al mirar a la izquierda.
 static func apply_pose(sprite: Sprite2D, atlas: Texture2D, pose_name: String, facing: float) -> void:
-	var pose: Dictionary = VisualRecoveryCatalog.alia_pose(pose_name)
+	var pose: Dictionary = pose_data(pose_name)
 	var region: Array = pose.get("region", [])
 	if sprite == null or atlas == null or region.size() < 4:
 		return
-	var texture: AtlasTexture = _texture_cache.get(pose_name) as AtlasTexture
+	var texture: Texture2D = _texture_cache.get(pose_name) as Texture2D
 	if texture == null:
-		texture = VisualRecoveryCatalog.make_atlas_texture(atlas, region)
+		texture = clean_texture(pose_name)
+		if texture == null:
+			texture = VisualRecoveryCatalog.make_atlas_texture(atlas, region)
 		_texture_cache[pose_name] = texture
 	var scale_value: float = VisualRecoveryCatalog.alia_scale()
 	var pivot: Array = pose.get("pivot", [float(region[0]) + float(region[2]) * 0.5, float(region[1]) + float(region[3])])

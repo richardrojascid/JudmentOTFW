@@ -49,6 +49,8 @@ var secondary: AliaSecondaryMotion = AliaSecondaryMotion.new()
 var rig: AliaRig = AliaRig.new()
 var motion_vfx: AliaMotionVfx
 var heavy_slash: AliaHeavySlashVfx
+var light_slash: AliaLightSlashVfx
+var _light_struck: bool = false
 var hitbox_debug: HitboxDebugView
 var _heavy_combat: AliaCombat
 var playback_speed: float = 1.0
@@ -123,6 +125,11 @@ func _setup_organic_animation() -> void:
 	add_child(heavy_slash)
 	if _recovery:
 		AliaHeavySlashVfx.warm_up(_recovery_atlas, AliaAnimationLibrary.poses("heavy"))
+	light_slash = AliaLightSlashVfx.new()
+	light_slash.name = "LightSlashVfx"
+	light_slash.art_scale = heavy_slash.art_scale
+	add_child(light_slash)
+	AliaLightSlashVfx.warm_up_light(_recovery_atlas if _recovery else null)
 	_heavy_combat = _combat() as AliaCombat
 	if _heavy_combat != null:
 		hitbox_debug = HitboxDebugView.new()
@@ -133,6 +140,9 @@ func _setup_organic_animation() -> void:
 		var heavy_box: HitboxComponent = _heavy_combat.get_node_or_null("AttackHitboxes/HeavyHitbox") as HitboxComponent
 		if heavy_box != null:
 			heavy_box.hit_hurtbox.connect(_on_heavy_hit)
+		var light_box: HitboxComponent = _heavy_combat.get_node_or_null("AttackHitboxes/LightHitbox") as HitboxComponent
+		if light_box != null:
+			light_box.hit_hurtbox.connect(_on_light_hit)
 	animator.phase_changed.connect(_on_phase_changed)
 	_alia = _owner as AliaMarker
 	if _alia == null:
@@ -155,6 +165,8 @@ func reset_locomotion() -> void:
 		motion_vfx.clear()
 	if heavy_slash != null:
 		heavy_slash.clear()
+	if light_slash != null:
+		light_slash.clear()
 
 
 func locomotion_phase() -> String:
@@ -181,6 +193,8 @@ func play_manual(clip: String, facing: float = 1.0) -> void:
 	_clip_time = 0.0
 	if heavy_slash != null:
 		heavy_slash.clear()
+	if light_slash != null:
+		light_slash.clear()
 	_render_clip(0.0)
 
 
@@ -189,6 +203,8 @@ func stop_manual() -> void:
 	_clip_time = 0.0
 	if heavy_slash != null:
 		heavy_slash.clear()
+	if light_slash != null:
+		light_slash.clear()
 	_clip = ""
 
 
@@ -278,6 +294,8 @@ func _process(delta: float) -> void:
 			_clip_time += delta * playback_speed
 			if heavy_slash != null:
 				heavy_slash.advance(delta * playback_speed)
+			if light_slash != null:
+				light_slash.advance(delta * playback_speed)
 			_render_clip(delta * playback_speed)
 		return
 	if paused:
@@ -302,6 +320,7 @@ func _process(delta: float) -> void:
 		_update_facing()
 	_update_trail()
 	_update_heavy_slash(delta)
+	_update_light_slash(delta)
 	_update_wings(delta)
 	_update_secondary_motion(delta)
 
@@ -352,6 +371,9 @@ func _render_clip(delta: float) -> void:
 		if _clip == "heavy":
 			var step: Array = AliaHeavySlashVfx.timeline_for_frames(t * AliaAnimationLibrary.fps(_clip))
 			offset = AliaHeavySlashVfx.body_offset(str(step[0]), float(step[1]))
+		elif AliaLightSlashVfx.hit_for(_clip) > 0:
+			var lstep: Array = AliaLightSlashVfx.light_timeline(t * AliaAnimationLibrary.fps(_clip))
+			offset = AliaLightSlashVfx.light_offset(AliaLightSlashVfx.hit_for(_clip), str(lstep[0]), float(lstep[1]))
 		offset.x *= facing
 		velocity = _preview_velocity(_clip, facing)
 	else:
@@ -360,13 +382,21 @@ func _render_clip(delta: float) -> void:
 		elif _is_heavy_active():
 			offset = AliaHeavySlashVfx.body_offset(_heavy_combat.get_phase_name(), _heavy_combat.phase_progress())
 			offset.x *= facing
+		elif _is_light_active():
+			offset = AliaLightSlashVfx.light_offset(_heavy_combat.get_combo_index(), _heavy_combat.get_phase_name(), _heavy_combat.phase_progress())
+			offset.x *= facing
 	secondary.update(delta, velocity, _clip)
 	rig.update(facing, offset, secondary)
 	if body_sprite == null or not _recovery or _recovery_atlas == null:
 		return
 	if manual and _clip == "heavy":
 		_sync_manual_heavy(facing)
-	if not manual and _is_heavy_active():
+	elif manual and AliaLightSlashVfx.hit_for(_clip) > 0:
+		_sync_manual_light(facing, offset)
+	if not manual and _is_light_active():
+		_frame_index = AliaLightSlashVfx.light_pose(_heavy_combat.get_phase_name(), _heavy_combat.phase_progress())
+		_current_pose = AliaAnimationLibrary.pose_at(_clip, _frame_index)
+	elif not manual and _is_heavy_active():
 		# El tajo pesado sigue gobernado por el progreso real del ataque.
 		_frame_index = AliaHeavySlashVfx.pose_index(_heavy_combat.get_phase_name(), _heavy_combat.phase_progress())
 		_current_pose = AliaAnimationLibrary.pose_at("heavy", _frame_index)
@@ -374,7 +404,7 @@ func _render_clip(delta: float) -> void:
 		# El tajo pesado sigue gobernado por el progreso real del ataque.
 		_frame_index = 0
 		_current_pose = VisualRecoveryCatalog.alia_pose_names(_visual_state)[0]
-	elif not (manual and _clip == "heavy"):
+	elif not (manual and (_clip == "heavy" or AliaLightSlashVfx.hit_for(_clip) > 0)):
 		_frame_index = AliaAnimationLibrary.frame_at(_clip, _clip_time, manual)
 		_current_pose = AliaAnimationLibrary.pose_at(_clip, _frame_index)
 	AliaAnimationLibrary.apply_pose(body_sprite, _recovery_atlas, _current_pose, facing)
@@ -408,7 +438,10 @@ func _resolve_state() -> String:
 		if move == "GLIDE":
 			return "glide"
 		if move == "LAND" and _owner.is_on_floor():
-			return "land"
+			# Un ataque iniciado al aterrizar tiene prioridad sobre la pose de aterrizaje.
+			var landing_combat: Node = _combat()
+			if landing_combat == null or not landing_combat.has_method("is_attacking") or not bool(landing_combat.call("is_attacking")):
+				return "land"
 	var combat := _combat()
 	if combat != null:
 		if combat.has_method("is_parrying") and bool(combat.call("is_parrying")):
@@ -448,6 +481,69 @@ func _heavy_visual(combat: Node) -> String:
 	if progress < 0.62:
 		return "light_1"
 	return "light_3"
+
+
+func _is_light_active() -> bool:
+	return _manual_clip == "" and _heavy_combat != null and _heavy_combat.is_attacking() \
+		and _heavy_combat.get_attack_kind() == &"light" \
+		and _visual_state in ["light_1", "light_2", "light_3"]
+
+
+func _update_light_slash(delta: float) -> void:
+	if light_slash == null:
+		return
+	light_slash.advance(delta)
+	if _is_light_active():
+		var ph: String = _heavy_combat.get_phase_name()
+		var side: float = _facing_sign()
+		if light_slash.hit != clampi(_heavy_combat.get_combo_index(), 1, 3):
+			light_slash.set_hit(_heavy_combat.get_combo_index())
+		if ph == "ACTIVE" and not _light_struck:
+			_light_struck = true
+			secondary.impulse(Vector2(-side * (90.0 if light_slash.hit == 3 else 50.0), 30.0))
+			if light_slash.hit == 3 and motion_vfx != null and _owner.is_on_floor():
+				motion_vfx.dust(_owner.global_position, -side, 4, 0.8)
+		if _recovery and body_sprite != null:
+			light_slash.set_occluder(_current_pose, _recovery_atlas, body_sprite.position, side)
+		light_slash.sync(ph, _heavy_combat.phase_progress(), side)
+	elif light_slash.phase != "":
+		light_slash.clear()
+
+
+func _sync_manual_light(facing: float, offset: Vector2) -> void:
+	var frames: float = fmod(_clip_time, AliaAnimationLibrary.duration(_clip)) * AliaAnimationLibrary.fps(_clip)
+	var step: Array = AliaLightSlashVfx.light_timeline(frames)
+	_frame_index = AliaAnimationLibrary.frame_at(_clip, _clip_time, true)
+	_current_pose = AliaAnimationLibrary.pose_at(_clip, _frame_index)
+	if light_slash == null:
+		return
+	var index: int = AliaLightSlashVfx.hit_for(_clip)
+	if light_slash.hit != index:
+		light_slash.set_hit(index)
+	if str(step[0]) == "WINDUP" and light_slash.phase != "WINDUP":
+		light_slash.begin_hit(index, facing)
+	light_slash.set_occluder(_current_pose, _recovery_atlas, offset, facing)
+	light_slash.sync(str(step[0]), float(step[1]), facing)
+
+
+func _on_light_hit(hurtbox: HurtboxComponent) -> void:
+	# El contraataque comparte hitbox y conserva su efecto genérico.
+	if light_slash == null or hurtbox == null or not is_visible_in_tree() or _heavy_combat.get_attack_kind() != &"light":
+		return
+	var index: int = _heavy_combat.get_combo_index()
+	if light_slash.hit != clampi(index, 1, 3):
+		light_slash.set_hit(index)
+	var ph: String = _heavy_combat.get_phase_name()
+	var pr: float = _heavy_combat.phase_progress()
+	var side: float = _facing_sign()
+	if _recovery and body_sprite != null:
+		var offset: Vector2 = AliaLightSlashVfx.light_offset(index, ph, pr)
+		offset.x *= side
+		var pose: String = AliaAnimationLibrary.pose_at(AliaLightSlashVfx.clip_for(index), AliaLightSlashVfx.light_pose(ph, pr))
+		light_slash.set_occluder(pose, _recovery_atlas, offset, side)
+	light_slash.sync(ph, pr, side)
+	light_slash.impact(hurtbox.global_position)
+	CombatVfx.claim_next_hit()
 
 
 func _is_heavy_active() -> bool:
@@ -635,10 +731,10 @@ func _update_trail() -> void:
 	var facing := 1.0
 	if _owner != null and _owner.has_method("get_facing_sign"):
 		facing = float(_owner.call("get_facing_sign"))
-	var heavy: bool = combat.has_method("get_attack_kind") and combat.call("get_attack_kind") == &"heavy"
+	var heavy: bool = combat.has_method("get_attack_kind") and combat.call("get_attack_kind") in [&"heavy", &"light"]
 	weapon_trail.clear_points()
 	if heavy:
-		# El tajo pesado lo dibuja HeavySlashVfx. Esta línea queda vacía.
+		# Los tajos ligero y pesado tienen su propio efecto. Esta línea queda vacía.
 		_trail_points.clear()
 		weapon_trail.width = 2.0
 		weapon_trail.z_index = 4
@@ -659,6 +755,10 @@ func _on_attack_started(kind: StringName) -> void:
 		# Sin estallido genérico al pulsar: las chispas llegan solo con el impacto.
 		heavy_slash.begin(_facing_sign())
 		return
+	if kind == &"light" and light_slash != null and _heavy_combat != null:
+		light_slash.begin_hit(_heavy_combat.get_combo_index(), _facing_sign())
+		_light_struck = false
+		return
 	_burst_feathers(3)
 	if CombatVfx != null:
 		var tint := Color(0.95, 0.85, 0.55, 0.8)
@@ -675,6 +775,8 @@ func _on_attack_started(kind: StringName) -> void:
 func _on_attack_finished(_kind: StringName) -> void:
 	if heavy_slash != null:
 		heavy_slash.clear()
+	if light_slash != null:
+		light_slash.clear()
 	if weapon_trail != null:
 		weapon_trail.clear_points()
 

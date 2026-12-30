@@ -1,4 +1,4 @@
-# Plan de pruebas — V0.1.6.1
+# Plan de pruebas — V0.1.6.2
 
 ## Objetivo
 
@@ -22,6 +22,17 @@ Validar el hotfix de combate: Heraldo visible, enemigos que dañan, derrotas per
 9. `./tools/qa_all.sh`
 10. FPS con display: `godot --path . --scene res://tools/measure_fps_runner.tscn`
 11. Captura: `godot --path . --scene res://tools/capture_v014.tscn -- --out-dir=ruta --shot=idle`
+
+## Criterios de aceptación V0.1.6.2
+
+Cubiertos por `tests/light_combo_v0162_tests.gd` con eventos `InputEventKey`.
+
+- Un toque de J, incluso instantáneo, recorre todas las fases y vuelve al reposo
+- Dos y tres pulsaciones encadenan; tras el tercero se reinicia
+- Pulsaciones rápidas se guardan en el buffer; mantener J con eco da un solo golpe
+- Esperar, hacer dash o recibir daño interrumpe el combo
+- Daño real y orientación correcta hacia ambos lados
+- Alternar J y K, atacar en movimiento, al aterrizar y en el aire
 
 ## Criterios de aceptación V0.1.6.1
 

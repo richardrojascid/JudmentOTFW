@@ -17,7 +17,10 @@ extends Resource
 @export var mash_interval_sec: float = 0.09
 
 @export_group("Combo")
-@export var combo_window_sec: float = 0.42
+## Margen para continuar el combo una vez terminado el golpe anterior.
+@export var combo_window_sec: float = 0.3
+## Tiempo de recuperación que debe verse antes de encadenar el siguiente ligero.
+@export var combo_chain_delay_sec: float = 0.08
 @export var light_hit_count: int = 3
 @export var input_buffer_sec: float = 0.14
 
@@ -42,8 +45,11 @@ extends Resource
 @export var execute_active_end: float = 0.22
 
 @export_group("Cancelación y recuperación")
+## Recuperación compartida por aéreo, dash ofensivo y contraataque.
 @export var recovery_light: float = 0.12
-@export var recovery_light_3: float = 0.2
+## Recuperación de los golpes 1 y 2 del combo ligero.
+@export var recovery_light_combo: float = 0.24
+@export var recovery_light_3: float = 0.3
 @export var recovery_heavy: float = 0.28
 @export var recovery_down: float = 0.22
 @export var recovery_execute: float = 0.3

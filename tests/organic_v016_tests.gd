@@ -105,7 +105,7 @@ func _test_library() -> void:
 	var valid: bool = true
 	for clip: String in AliaAnimationLibrary.clip_ids():
 		for pose: String in AliaAnimationLibrary.poses(clip):
-			if VisualRecoveryCatalog.alia_pose(pose).is_empty():
+			if AliaAnimationLibrary.pose_data(pose).is_empty():
 				valid = false
 	_ok(valid, "todos los clips usan poses existentes del atlas")
 	_ok(AliaAnimationLibrary.source("run") == AliaAnimationLibrary.Source.FRAMES, "correr usa fotogramas propios")

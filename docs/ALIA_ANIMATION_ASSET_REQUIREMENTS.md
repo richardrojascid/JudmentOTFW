@@ -1,9 +1,9 @@
 # Requisitos de recursos de animación de ALIA
 
-Versión del documento: V0.1.6.1, etapa Organic Character Evolution. Destinatario: dirección artística.
+Versión del documento: V0.1.6.2, etapa Organic Character Evolution. Destinatario: dirección artística.
 Plan general: [organic-character-evolution.md](organic-character-evolution.md).
 
-V0.1.6 y V0.1.6.1 no añaden fotogramas nuevos. Todo lo que se ve hoy procede del atlas provisional de V0.1.4.
+De V0.1.6 a V0.1.6.2 no se añaden fotogramas nuevos. Todo lo que se ve hoy procede del atlas provisional de V0.1.4.
 
 ## 1. Auditoría del arte integrado
 
@@ -69,9 +69,9 @@ Limitaciones observadas: regiones y pivotes irregulares, escala fraccionaria que
 | `double_jump` | Doble salto | Fotogramas propios | double_jump | 10.0 |
 | `dash` | Dash | Procedural provisional | run_1, run_2 | 14.0 |
 | `glide` | Planeo | Procedural provisional | fall | 6.0 |
-| `light_1` | Ligero 1 | Fotogramas propios | attack_1 | 12.0 |
-| `light_2` | Ligero 2 | Fotogramas propios | attack_2 | 12.0 |
-| `light_3` | Ligero 3 | Fotogramas propios | attack_3 | 12.0 |
+| `light_1` | Ligero 1 | Procedural provisional | run_1, attack_2_clean ×3, idle_0 | 11.0 en laboratorio; en juego sigue las fases del ataque |
+| `light_2` | Ligero 2 | Procedural provisional | attack_1, attack_3 ×3, idle_0 | 11.0 en laboratorio; en juego sigue las fases del ataque |
+| `light_3` | Ligero 3 | Procedural provisional | land, attack_heavy_clean ×3, idle_0 | 9.0 en laboratorio; en juego sigue las fases del ataque |
 | `heavy` | Pesado | Procedural provisional | land, attack_heavy, attack_2, attack_1, attack_1, idle_0 | 8.5 en laboratorio; en juego sigue las fases del ataque |
 | `air` | Ataque aéreo | Procedural provisional | attack_2 | 12.0 |
 | `down` | Ataque descendente | Procedural provisional | attack_heavy | 12.0 |
@@ -239,6 +239,37 @@ Requisitos específicos:
 - La estela no cruza rostro, torso ni alas.
 - Efecto de impacto aparte: 4 fotogramas en celda de 32 × 32, unos 0.14 s en total.
 - La hitbox activa va de (18, -8) a (24, -40), con 26 px de ancho y de 22 a 30 px de alto.
+
+### Combo ligero (`light_1`, `light_2`, `light_3`), añadido en V0.1.6.2
+
+Los tres clips son **provisionales**. Cada uno alterna tres poses prestadas y un desplazamiento corporal de 2 a 6 px. `attack_2_clean` y `attack_heavy_clean` son copias de `attack_2` y `attack_heavy` sin la estela pintada y con la hoja repuesta. Faltan todos los fotogramas intermedios del barrido y del regreso a la guardia.
+
+| Clip | Hoy (anticipación → golpe → regreso) | Carencia principal |
+| --- | --- | --- |
+| `light_1` | `run_1` → `attack_2_clean` → `idle_0` | La anticipación es un paso de carrera; no hay barrido horizontal intermedio |
+| `light_2` | `attack_1` → `attack_3` → `idle_0` | Salto directo de espada alta a espada baja |
+| `light_3` | `land` → `attack_heavy_clean` → `idle_0` | Falta la carga por encima de la cabeza y la extensión del remate |
+
+Reparto de los fotogramas ya pedidos, en celda de 160 × 160 con pivote (80, 144):
+
+| Clip | Anticipación | Activo | Recuperación | Movimiento |
+| --- | --- | --- | --- | --- |
+| `light_1` (0.06 / 0.14 / 0.24 s) | 1 | 2–3 | 4–6 | Giro de cadera y tajo horizontal a la altura del pecho. Punta de (2, -24) a (51, -32), pasando por (31, -22) |
+| `light_2` (0.05 / 0.13 / 0.24 s) | 1 | 2–3 | 4–6 | Enlaza desde el fotograma 4 de `light_1`. Tajo diagonal descendente de (12, -68) a (48, -12) |
+| `light_3` (0.08 / 0.18 / 0.30 s) | 1–2 | 3–5 | 6–8 | Enlaza desde el fotograma 4 de `light_2`. Carga alta, paso largo y remate hasta el suelo de (2, -72) por (47, -46) a (42, -2) |
+
+Recursos adicionales:
+
+| Recurso | Fotogramas | Celda | Notas |
+| --- | --- | --- | --- |
+| `vfx_front` de `light_1` | 4 | 160 × 160 | Media luna horizontal aplanada, hasta 8 px |
+| `vfx_front` de `light_2` | 4 | 160 × 160 | Media luna diagonal, hasta 8 px |
+| `vfx_front` de `light_3` | 6 | 160 × 160 | Arco amplio, hasta 12 px, con onda breve en el suelo |
+| Impacto ligero | 3 | 24 × 24 | Unos 0.12 s |
+| Impacto final | 4 | 32 × 32 | Unos 0.14 s |
+| Capas `hair_back`, `hair_front`, `wings` y `cloth_*` | Los de cada clip | 160 × 160 | Arrastre de 1 a 2 fotogramas respecto al torso |
+
+Mismas reglas que el ataque pesado: sin estela pintada en cuerpo ni espada, sin cubrir rostro, torso ni alas, y `sword_tip` y `active_frames` en `clip.json`. El último fotograma de cada clip debe coincidir con la guardia de `idle`.
 
 ## 6. Nombres y entrega
 

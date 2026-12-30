@@ -34,6 +34,7 @@ var _facing: float = 1.0
 var _buffer_kind: StringName = &""
 var _buffer_timer: float = 0.0
 var _last_light_press: float = -10.0
+var _clock: float = 0.0
 var _mash_penalty: bool = false
 var _recovery_elapsed: float = 0.0
 var _windup: float = 0.0
@@ -56,10 +57,14 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	_combo_timer = maxf(_combo_timer - delta, 0.0)
+	_clock += delta
+	# La ventana de combo se descuenta solo cuando el golpe en curso ha terminado.
+	if not (_current_kind == &"light" and _phase != Phase.IDLE):
+		_combo_timer = maxf(_combo_timer - delta, 0.0)
 	_counter_window = maxf(_counter_window - delta, 0.0)
 	_parry_window = maxf(_parry_window - delta, 0.0)
-	_buffer_timer = maxf(_buffer_timer - delta, 0.0)
+	if not _holds_combo_buffer():
+		_buffer_timer = maxf(_buffer_timer - delta, 0.0)
 	if _buffer_timer <= 0.0:
 		_buffer_kind = &""
 	if _phase != Phase.IDLE:
@@ -147,15 +152,15 @@ func try_light_attack() -> bool:
 		else:
 			buffer_action(&"light")
 			return false
-	var now := Time.get_ticks_msec() / 1000.0
+	var now := _clock
 	_mash_penalty = (now - _last_light_press) < combat_config.mash_interval_sec
 	_last_light_press = now
-	if _combo_timer <= 0.0:
+	if _combo_timer <= 0.0 or _combo_index >= combat_config.light_hit_count:
 		_combo_index = 0
 	_combo_index = mini(_combo_index + 1, combat_config.light_hit_count)
 	var start := combat_config.light_active_start
 	var ending := combat_config.light_active_end
-	var recovery := combat_config.recovery_light
+	var recovery := combat_config.recovery_light_combo
 	if _combo_index == 2:
 		start = combat_config.light2_active_start
 		ending = combat_config.light2_active_end
@@ -408,7 +413,14 @@ func _can_cancel_into_combo() -> bool:
 		return false
 	if _phase != Phase.RECOVERY:
 		return false
-	return _recovery_elapsed >= combat_config.cancel_window_start and _combo_index < combat_config.light_hit_count
+	return _recovery_elapsed >= combat_config.combo_chain_delay_sec and _combo_index < combat_config.light_hit_count
+
+
+## Una pulsación durante los golpes 1 y 2 se guarda hasta que se abre el encadenado.
+func _holds_combo_buffer() -> bool:
+	return combat_config != null and _buffer_kind == &"light" and _buffer_timer > 0.0 \
+		and _current_kind == &"light" and _phase != Phase.IDLE \
+		and _combo_index < combat_config.light_hit_count
 
 
 func _can_cancel_into_dash() -> bool:
@@ -509,6 +521,8 @@ func _clear_dodge_iframes(delay: float) -> void:
 
 func _finish_attack() -> void:
 	var finished := _current_kind
+	if finished == &"light" and combat_config != null and _combo_index >= combat_config.light_hit_count:
+		_combo_timer = 0.0
 	_phase = Phase.IDLE
 	_current_kind = &""
 	_deactivate_all_hitboxes()
