@@ -1,5 +1,24 @@
 # Changelog
 
+## V0.1.4.2 — 2026-12-30
+
+Combate de jefe. **Pendiente de que el propietario lo juegue.** No se declara aprobado. No incluye V0.1.5.
+
+### Añadido
+
+- Anticipación visible de cada ataque del Heraldo
+- Ataque cuerpo a cuerpo, ataque de área y onda de choque
+- Segunda fase y ventanas de vulnerabilidad
+- Presentación de entrada y de derrota
+- Recompensa especial Sello del Abismo
+- Perfil reutilizable para los jefes siguientes
+- Registro de animaciones gráficas definitivas pendientes
+
+### Conservado
+
+- PNG del Heraldo y sprites de ALIA
+- Daño real a ALIA, persistencia de derrotas, tajo de K y rechazo de posiciones fuera del mapa
+
 ## V0.1.4.1 — 2026-12-29
 
 Hotfix de combate. **Pendiente de confirmación del propietario.** No se declara aprobado. No incluye V0.1.5.

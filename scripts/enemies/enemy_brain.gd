@@ -12,6 +12,8 @@ var timer: float = 0.0
 var pattern_index: int = 0
 var phase: int = 1
 var intro_done: bool = false
+var announced_pattern: String = ""
+var boss_profile: BossFightProfile
 var _block_gap: float = 0.0
 
 
@@ -21,8 +23,9 @@ func setup(owner_enemy: EnemyBase, owner_stats: EnemyStats) -> void:
 	if stats != null and stats.is_dummy:
 		state = BrainState.IDLE
 	elif stats != null and stats.is_miniboss:
+		boss_profile = BossFightProfile.for_id(stats.enemy_id)
 		state = BrainState.INTRO
-		timer = 1.15
+		timer = boss_profile.entrance_sec
 	else:
 		state = BrainState.PATROL
 
@@ -90,8 +93,12 @@ func tick(delta: float) -> void:
 		BrainState.RECOVERY:
 			host.movement.stop_horizontal()
 			host.combat.vulnerable = true
+			if host.combat.telegraph_view != null:
+				host.combat.telegraph_view.show_vulnerability()
 			if timer <= 0.0:
 				host.combat.vulnerable = false
+				if host.combat.telegraph_view != null:
+					host.combat.telegraph_view.hide_marks()
 				_change_state(BrainState.CHASE if host.sensors.in_detect_range() else BrainState.RETURN)
 		BrainState.STAGGER:
 			host.velocity.x = move_toward(host.velocity.x, 0.0, 400.0 * delta)
@@ -132,9 +139,11 @@ func reset_brain() -> void:
 	phase = 1
 	_block_gap = 0.0
 	host.stun_timer = 0.0
+	announced_pattern = ""
 	if stats != null and stats.is_miniboss:
+		boss_profile = BossFightProfile.for_id(stats.enemy_id)
 		state = BrainState.INTRO
-		timer = 1.15
+		timer = boss_profile.entrance_sec
 	elif stats != null and stats.is_dummy:
 		state = BrainState.IDLE
 	else:
@@ -166,8 +175,13 @@ func _tick_chase(_delta: float) -> void:
 	host.combat.blocking = false
 	if host.sensors.in_attack_range() and host.combat.can_attack():
 		var telegraph := stats.telegraph_sec
-		if stats.is_miniboss and phase >= 2:
-			telegraph *= 0.78
+		announced_pattern = _next_pattern()
+		if stats.is_miniboss:
+			if boss_profile == null:
+				boss_profile = BossFightProfile.for_id(stats.enemy_id)
+			telegraph = boss_profile.telegraph_for_phase(phase)
+			host.combat.boss_profile = boss_profile
+		host.combat.announce_pattern(announced_pattern, phase, host.movement.facing)
 		host.combat.begin_telegraph()
 		_change_state(BrainState.TELEGRAPH, telegraph)
 
@@ -191,7 +205,8 @@ func _position_soul() -> void:
 
 
 func _begin_attack() -> void:
-	var pattern := _next_pattern()
+	var pattern := announced_pattern if announced_pattern != "" else _next_pattern()
+	announced_pattern = ""
 	host.combat.start_attack(pattern, host.movement.facing)
 	_change_state(BrainState.ATTACK, stats.attack_active_sec + 0.04)
 	if pattern == "charge":
@@ -205,17 +220,25 @@ func _after_attack() -> void:
 	if stats.flying and not stats.ranged:
 		_change_state(BrainState.RETREAT, 0.38)
 		return
-	_change_state(BrainState.RECOVERY, stats.recovery_sec)
+	var recovery := stats.recovery_sec
+	if stats.is_miniboss:
+		if boss_profile == null:
+			boss_profile = BossFightProfile.for_id(stats.enemy_id)
+		recovery = boss_profile.vulnerability_sec
+	_change_state(BrainState.RECOVERY, recovery)
 
 
 func _next_pattern() -> String:
 	if stats.patterns.is_empty():
 		return "melee"
 	if stats.is_miniboss:
-		var pattern := stats.patterns[pattern_index % stats.patterns.size()]
+		if boss_profile == null:
+			boss_profile = BossFightProfile.for_id(stats.enemy_id)
+		var sequence := boss_profile.patterns_for_phase(phase)
+		if sequence.is_empty():
+			sequence = stats.patterns
+		var pattern := sequence[pattern_index % sequence.size()]
 		pattern_index += 1
-		if phase >= 2 and pattern == "bolt":
-			return "bolt"
 		return pattern
 	return stats.patterns[0]
 

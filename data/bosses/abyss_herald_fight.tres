@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="BossFightProfile" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/boss/boss_fight_profile.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+boss_id = "abyss_herald"
+phase1_patterns = PackedStringArray("melee", "area", "shockwave")
+phase2_patterns = PackedStringArray("melee", "shockwave", "area", "shockwave")
+telegraph_sec = 0.55
+phase2_telegraph_scale = 0.78
+vulnerability_sec = 0.72
+vulnerability_multiplier = 1.45
+special_reward_id = "herald_abyss_seal"
+entrance_title_key = "boss.herald.entrance"
+defeat_title_key = "boss.herald.defeat"
+phase2_title_key = "boss.herald.phase2"
+reward_name_key = "boss.herald.reward"
+entrance_sec = 1.35
+defeat_sec = 1.1
+melee_reach = 72.0
+area_radius = 86.0
+shockwave_speed = 150.0
+shockwave_speed_phase2 = 210.0

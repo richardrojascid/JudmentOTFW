@@ -28,6 +28,6 @@ portrait_path = "res://assets/provisional/v013/portraits/herald_portrait_provisi
 zone_id = "costa_herald_arena"
 behavior_key = "bestiary.herald.behavior"
 description_key = "bestiary.herald.desc"
-patterns = PackedStringArray("slam", "bolt", "charge")
+patterns = PackedStringArray("melee", "area", "shockwave")
 body_size = Vector2(20, 36)
 sprite_offset = Vector2(0, -20)

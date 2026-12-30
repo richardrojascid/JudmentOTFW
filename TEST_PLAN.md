@@ -1,4 +1,4 @@
-# Plan de pruebas — V0.1.4.1
+# Plan de pruebas — V0.1.4.2
 
 ## Objetivo
 
@@ -22,6 +22,18 @@ Validar el hotfix de combate: Heraldo visible, enemigos que dañan, derrotas per
 9. `./tools/qa_all.sh`
 10. FPS con display: `godot --path . --scene res://tools/measure_fps_runner.tscn`
 11. Captura: `godot --path . --scene res://tools/capture_v014.tscn -- --out-dir=ruta --shot=idle`
+
+## Criterios de aceptación V0.1.4.2
+
+- Antes del cambio de combate, la arena en `b2c719a` muestra a ALIA y al Heraldo sin un plano que los tape
+- Cada ataque del Heraldo muestra anticipación visible
+- Cuerpo a cuerpo, área y onda de choque causan daño real a ALIA
+- La segunda fase y la ventana de vulnerabilidad se pueden comprobar
+- La barra, la entrada, la derrota y el Sello del Abismo aparecen
+- El PNG del Heraldo y los sprites de ALIA no se sustituyen
+- Indicador `V0.1.4.2 | rama | commit`
+- Informe: `docs/boss-combat-v0142.md`
+- **No se declara aprobada** hasta que el propietario la juegue
 
 ## Criterios de aceptación V0.1.4.1
 

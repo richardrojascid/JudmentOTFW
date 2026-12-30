@@ -16,15 +16,21 @@ var _left_wall: StaticBody2D
 var _right_wall: StaticBody2D
 var _health_bar: ProgressBar
 var _name_label: Label
+var _banner: Label
 var _layer: CanvasLayer
 var _herald_defeated_cached: bool = false
 var _herald_flag_loaded: bool = false
+var _profile: BossFightProfile
+var _banner_left: float = 0.0
+var _defeat_showing: bool = false
 
 
 func _ready() -> void:
 	add_to_group("herald_arena")
+	_profile = BossFightProfile.for_id("abyss_herald")
 	_build_walls()
 	_build_hud()
+	call_deferred("_restore_unclaimed_reward")
 	if EventBus != null:
 		EventBus.player_died.connect(_on_player_died)
 		EventBus.herald_defeated.connect(_on_herald_defeated)
@@ -38,7 +44,13 @@ func _physics_process(_delta: float) -> void:
 	if player == null:
 		return
 	var inside := player.global_position.x >= arena_left and player.global_position.x <= arena_right
+	if _banner_left > 0.0:
+		_banner_left = maxf(_banner_left - _delta, 0.0)
+		if _banner_left <= 0.0 and _banner != null and not _defeat_showing:
+			_banner.visible = false
 	if _herald_already_defeated():
+		if _defeat_showing and _layer != null:
+			_layer.visible = true
 		return
 	if inside and not active:
 		activate()
@@ -56,6 +68,7 @@ func activate() -> void:
 	_spawn_herald()
 	if _layer != null:
 		_layer.visible = _player_inside_arena()
+	_show_banner(LocalizationService.t(_profile.entrance_title_key), _profile.entrance_sec)
 	arena_activated.emit()
 	EventBus.herald_arena_changed.emit(true)
 
@@ -63,13 +76,16 @@ func activate() -> void:
 func deactivate() -> void:
 	active = false
 	_set_walls(false)
-	if _layer != null:
+	if _layer != null and not _defeat_showing:
 		_layer.visible = false
 	arena_deactivated.emit()
 	EventBus.herald_arena_changed.emit(false)
 
 
 func reset_arena() -> void:
+	_defeat_showing = false
+	if _banner != null:
+		_banner.visible = false
 	if herald != null and is_instance_valid(herald):
 		herald.queue_free()
 	herald = null
@@ -142,6 +158,12 @@ func _build_hud() -> void:
 	_health_bar.value = 140
 	_health_bar.show_percentage = false
 	_layer.add_child(_health_bar)
+	_banner = Label.new()
+	_banner.position = Vector2(150, 48)
+	_banner.add_theme_font_size_override("font_size", 10)
+	_banner.add_theme_color_override("font_color", Color(1.0, 0.82, 0.55, 1))
+	_banner.visible = false
+	_layer.add_child(_banner)
 
 
 func _refresh_bar() -> void:
@@ -158,13 +180,31 @@ func _on_herald_health(_current: int, _maximum: int) -> void:
 
 
 func _on_herald_defeated(_pos: Vector2) -> void:
-	herald = null
 	var save := SaveManager.read_save(0)
 	save.herald_defeated = true
 	SaveManager.write_save(save)
 	_herald_defeated_cached = true
 	_herald_flag_loaded = true
-	deactivate()
+	_defeat_showing = true
+	active = false
+	_set_walls(false)
+	if _layer != null:
+		_layer.visible = true
+	if _health_bar != null:
+		_health_bar.value = 0
+	_show_banner(LocalizationService.t(_profile.defeat_title_key), _profile.defeat_sec)
+	arena_deactivated.emit()
+	EventBus.herald_arena_changed.emit(false)
+	get_tree().create_timer(_profile.defeat_sec).timeout.connect(_finish_defeat_presentation, CONNECT_ONE_SHOT)
+
+
+func _finish_defeat_presentation() -> void:
+	_defeat_showing = false
+	herald = null
+	if _banner != null:
+		_banner.visible = false
+	if _layer != null:
+		_layer.visible = false
 
 
 func _on_player_died() -> void:
@@ -206,3 +246,34 @@ func _herald_already_defeated() -> bool:
 func _on_phase_changed(phase: int) -> void:
 	if _name_label != null and phase >= 2:
 		_name_label.text = "%s — II" % LocalizationService.t("bestiary.herald.name")
+	if phase >= 2:
+		_show_banner(LocalizationService.t(_profile.phase2_title_key), 1.0)
+
+
+func _show_banner(text: String, duration: float) -> void:
+	if _banner == null:
+		return
+	_banner.text = text
+	_banner.visible = true
+	_banner_left = duration
+	if _layer != null:
+		_layer.visible = true
+
+
+func _restore_unclaimed_reward() -> void:
+	if not _herald_already_defeated():
+		return
+	var save := SaveManager.read_save(0)
+	if _profile.special_reward_id in save.collected_relics:
+		return
+	var parent := get_parent()
+	if parent == null:
+		return
+	if parent.get_node_or_null("BossRewardPickup") != null:
+		return
+	var pickup := BossRewardPickup.new()
+	pickup.name = "BossRewardPickup"
+	pickup.reward_id = _profile.special_reward_id
+	pickup.name_key = _profile.reward_name_key
+	pickup.set_meta("spawn_pos", herald_position + Vector2(18, 0))
+	parent.add_child(pickup)

@@ -16,9 +16,13 @@ var blocking: bool = false
 var vulnerable: bool = false
 var combo_index: int = 0
 var cooldown: float = 0.0
+var announced_pattern: String = ""
+var boss_profile: BossFightProfile
+var telegraph_view: BossTelegraphView
 var _active_timer: float = 0.0
 var _pattern: String = "melee"
 var _projectile_pool: EnemyProjectilePool
+var _boss_phase: int = 1
 
 
 func setup(owner_body: CharacterBody2D, owner_stats: EnemyStats, owner_hitbox: HitboxComponent, owner_telegraph: ColorRect) -> void:
@@ -34,6 +38,9 @@ func setup(owner_body: CharacterBody2D, owner_stats: EnemyStats, owner_hitbox: H
 
 func tick(delta: float) -> void:
 	cooldown = maxf(cooldown - delta, 0.0)
+	if telegraph_view != null and announced_pattern != "" and telegraph != null and telegraph.visible:
+		telegraph_view.facing = facing
+		telegraph_view.queue_redraw()
 	if _active_timer > 0.0:
 		_active_timer -= delta
 		if _active_timer <= 0.0:
@@ -48,11 +55,23 @@ func begin_telegraph() -> void:
 	if telegraph != null:
 		telegraph.visible = true
 		telegraph.modulate.a = 0.8
+	if telegraph_view != null and announced_pattern != "":
+		var reach := boss_profile.melee_reach if boss_profile != null else 72.0
+		var radius := boss_profile.area_radius if boss_profile != null else 86.0
+		telegraph_view.show_pattern(announced_pattern, _boss_phase, facing, reach, radius)
+
+
+func announce_pattern(pattern: String, phase: int, facing_sign: float) -> void:
+	announced_pattern = pattern
+	_boss_phase = phase
+	facing = facing_sign if facing_sign != 0.0 else facing
 
 
 func hide_telegraph() -> void:
 	if telegraph != null:
 		telegraph.visible = false
+	if telegraph_view != null and not vulnerable:
+		telegraph_view.hide_marks()
 
 
 func start_attack(pattern: String, facing_sign: float) -> void:
@@ -60,6 +79,9 @@ func start_attack(pattern: String, facing_sign: float) -> void:
 	facing = facing_sign if facing_sign != 0.0 else facing
 	hide_telegraph()
 	attack_started.emit(pattern)
+	if stats != null and stats.is_miniboss and BossPatternCatalog.is_boss_pattern(pattern):
+		_start_boss_attack(pattern)
+		return
 	if stats != null and stats.ranged or pattern == "bolt":
 		_fire_bolt()
 		vulnerable = true
@@ -87,6 +109,49 @@ func start_attack(pattern: String, facing_sign: float) -> void:
 	cooldown = stats.attack_cooldown_sec if stats != null else 1.1
 
 
+func _start_boss_attack(pattern: String) -> void:
+	var damage := stats.damage if stats != null else 16
+	cooldown = stats.attack_cooldown_sec if stats != null else 1.35
+	if pattern == BossPatternCatalog.SHOCKWAVE:
+		if hitbox != null:
+			hitbox.set_active(false)
+		_active_timer = 0.78
+		call_deferred("_spawn_shockwaves", damage)
+		return
+	if hitbox != null:
+		hitbox.damage = damage
+		hitbox.knockback_x = 100.0 * facing
+		hitbox.stun_sec = 0.0
+		hitbox.attack_kind = StringName(pattern)
+		var shape_node := hitbox.get_node_or_null("CollisionShape2D") as CollisionShape2D
+		if shape_node != null and shape_node.shape is RectangleShape2D:
+			var rect := shape_node.shape as RectangleShape2D
+			if pattern == BossPatternCatalog.AREA:
+				var radius := boss_profile.area_radius if boss_profile != null else 86.0
+				rect.size = Vector2(radius * 2.0, 36.0)
+				hitbox.position = Vector2(0, -12)
+			else:
+				var reach := boss_profile.melee_reach if boss_profile != null else 72.0
+				rect.size = Vector2(reach, 22.0)
+				hitbox.position = Vector2((reach * 0.5) * facing, -12.0)
+		hitbox.set_active(true)
+	_active_timer = 0.28 if pattern == BossPatternCatalog.AREA else (stats.attack_active_sec if stats != null else 0.2)
+
+
+func _spawn_shockwaves(damage: int) -> void:
+	if host == null or not is_instance_valid(host) or host.get_parent() == null:
+		return
+	var speed := 150.0
+	if boss_profile != null:
+		speed = boss_profile.shockwave_speed_for_phase(_boss_phase)
+	for travel in [-1.0, 1.0]:
+		var wave := BossShockwave.new()
+		wave.name = "BossShockwave"
+		host.get_parent().add_child(wave)
+		wave.global_position = host.global_position
+		wave.setup(travel, speed, damage)
+
+
 func end_attack() -> void:
 	if hitbox != null:
 		hitbox.set_active(false)
@@ -108,6 +173,9 @@ func reset() -> void:
 	cooldown = 0.0
 	combo_index = 0
 	vulnerable = false
+	announced_pattern = ""
+	if telegraph_view != null:
+		telegraph_view.hide_marks()
 
 
 func wants_block() -> bool:

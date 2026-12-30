@@ -43,6 +43,8 @@ var block_timer: float = 0.0
 var _sleeping: bool = false
 var _dead: bool = false
 var _configured: bool = false
+var _defeat_left: float = 0.0
+var boss_profile: BossFightProfile
 
 
 func _ready() -> void:
@@ -158,6 +160,13 @@ func _build_components() -> void:
 	combat.name = "EnemyCombat"
 	add_child(combat)
 	combat.setup(self, stats, attack_hitbox, telegraph)
+	if stats != null and stats.is_miniboss:
+		boss_profile = BossFightProfile.for_id(stats.enemy_id)
+		combat.boss_profile = boss_profile
+		var view := BossTelegraphView.new()
+		view.name = "BossTelegraphView"
+		add_child(view)
+		combat.telegraph_view = view
 	animation = EnemyAnimation.new()
 	animation.name = "EnemyAnimation"
 	add_child(animation)
@@ -256,7 +265,12 @@ func modify_incoming_damage(amount: int, hitbox: HitboxComponent) -> int:
 		if hitbox.attack_kind == &"air" or hitbox.attack_kind == &"down":
 			result = int(round(float(result) * 1.45))
 	if combat != null and combat.vulnerable:
-		result = int(round(float(result) * 1.3))
+		var window := 1.3
+		if stats != null and stats.is_miniboss:
+			if boss_profile == null:
+				boss_profile = BossFightProfile.for_id(stats.enemy_id)
+			window = boss_profile.vulnerability_multiplier
+		result = int(round(float(result) * window))
 	return result
 
 
@@ -285,6 +299,12 @@ func reset_enemy() -> void:
 
 func _physics_process(delta: float) -> void:
 	if _dead:
+		if _defeat_left > 0.0:
+			_defeat_left -= delta
+			if sprite != null:
+				sprite.modulate = Color(0.45, 0.4, 0.42, clampf(_defeat_left / 0.4, 0.15, 0.8))
+			if _defeat_left <= 0.0:
+				queue_free()
 		return
 	_update_sleep()
 	if _sleeping:
@@ -356,10 +376,17 @@ func _on_depleted() -> void:
 		brain.on_death()
 	if combat != null:
 		combat.interrupt()
+		if combat.telegraph_view != null:
+			combat.telegraph_view.hide_marks()
 	EventBus.enemy_vanished.emit(global_position)
 	if rewards != null:
 		rewards.grant(global_position, get_parent())
 	_persist_defeat()
+	if stats != null and stats.is_miniboss:
+		if boss_profile == null:
+			boss_profile = BossFightProfile.for_id(stats.enemy_id)
+		_defeat_left = boss_profile.defeat_sec
+		return
 	queue_free()
 
 

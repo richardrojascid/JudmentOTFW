@@ -30,4 +30,20 @@ func grant(world_pos: Vector2, parent: Node) -> void:
 	# El padre sobrevive a la muerte del enemigo; el propio nodo de recompensas no.
 	parent.call_deferred("add_child", pickup)
 	if stats.is_miniboss:
+		_grant_boss_reward(world_pos, parent)
 		EventBus.herald_defeated.emit(world_pos)
+
+
+func _grant_boss_reward(world_pos: Vector2, parent: Node) -> void:
+	if parent == null or stats == null:
+		return
+	var profile := BossFightProfile.for_id(stats.enemy_id)
+	var save := SaveManager.read_save(0)
+	if profile.special_reward_id in save.collected_relics:
+		return
+	var pickup := BossRewardPickup.new()
+	pickup.name = "BossRewardPickup"
+	pickup.reward_id = profile.special_reward_id
+	pickup.name_key = profile.reward_name_key
+	pickup.set_meta("spawn_pos", world_pos + Vector2(18, 0))
+	parent.call_deferred("add_child", pickup)

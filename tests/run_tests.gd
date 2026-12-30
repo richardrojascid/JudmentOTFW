@@ -1,13 +1,13 @@
 extends Node
 
-## Runner de V0.1.4.1. Se ejecuta como escena para disponer de autoloads.
+## Runner de V0.1.4.2. Se ejecuta como escena para disponer de autoloads.
 
 var _failures: PackedStringArray = PackedStringArray()
 var _passed: int = 0
 
 
 func _ready() -> void:
-	print("[tests] Inicio V0.1.4.1")
+	print("[tests] Inicio V0.1.4.2")
 	_clear_hotfix_save_flags()
 	_test_required_files()
 	_test_project_settings()
@@ -47,6 +47,7 @@ func _ready() -> void:
 	await _test_hotfix_v0141()
 	await _test_physics_flush_death_and_arena_reset()
 	await _test_invalid_save_position_respawns()
+	await _test_boss_combat_v0142()
 	_finish()
 
 
@@ -115,6 +116,10 @@ func _test_required_files() -> void:
 		"res://assets/combat_hotfix_v0141/PROMPT_CURSOR.md",
 		"res://assets/combat_hotfix_v0141/herald_of_the_abyss_idle.png",
 		"res://docs/hotfix-v0141.md",
+		"res://docs/boss-combat-v0142.md",
+		"res://docs/boss-pending-animations-v0142.md",
+		"res://scripts/enemies/boss/boss_fight_profile.gd",
+		"res://data/bosses/abyss_herald_fight.tres",
 	])
 	for path in required:
 		_assert(FileAccess.file_exists(path) or ResourceLoader.exists(path), "archivo requerido presente: %s" % path)
@@ -123,16 +128,16 @@ func _test_required_files() -> void:
 func _test_project_settings() -> void:
 	_assert(int(ProjectSettings.get_setting("display/window/size/viewport_width")) == 640, "viewport_width es 640")
 	_assert(str(ProjectSettings.get_setting("application/run/main_scene")) == "res://scenes/world/costa_apocalipsis_sala01.tscn", "main_scene es Costa")
-	_assert(str(App.GAME_VERSION) == "0.1.4.1", "App.GAME_VERSION es 0.1.4.1")
-	_assert(str(ProjectSettings.get_setting("application/config/version")) == "0.1.4.1", "project.godot version es 0.1.4.1")
+	_assert(str(App.GAME_VERSION) == "0.1.4.2", "App.GAME_VERSION es 0.1.4.2")
+	_assert(str(ProjectSettings.get_setting("application/config/version")) == "0.1.4.2", "project.godot version es 0.1.4.2")
 	_assert(InputMap.has_action("interact"), "existe acción interact")
 	_assert(InputMap.has_action("attack_light"), "existe attack_light")
 	_assert(InputMap.has_action("dash"), "existe dash")
-	_assert(BuildIdentity.version == "0.1.4.1", "el indicador usa la versión 0.1.4.1")
+	_assert(BuildIdentity.version == "0.1.4.2", "el indicador usa la versión 0.1.4.2")
 	_assert(BuildIdentity.branch != "" and BuildIdentity.branch != "desconocida", "el indicador resuelve la rama")
 	_assert(BuildIdentity.commit != "" and BuildIdentity.commit != "desconocido", "el indicador resuelve el commit")
 	_assert(BuildIdentity.display_text().contains(BuildIdentity.commit), "el texto visible incluye el commit")
-	_assert(BuildIdentity.display_text().contains("V0.1.4.1"), "el indicador muestra V0.1.4.1")
+	_assert(BuildIdentity.display_text().contains("V0.1.4.2"), "el indicador muestra V0.1.4.2")
 	_assert(bool(ProjectSettings.get_setting("judgment/dev_unlock_all_abilities", false)), "flag de desarrollo de habilidades activo")
 
 
@@ -169,6 +174,7 @@ func _test_localization_csv() -> void:
 	_assert(LocalizationService.t("costa.v013.hint").contains("V0.1.3"), "costa.v013.hint se resuelve")
 	_assert(LocalizationService.t("costa.v014.hint").contains("V0.1.4"), "costa.v014.hint se resuelve")
 	_assert(LocalizationService.t("costa.v0141.hint").contains("V0.1.4.1"), "costa.v0141.hint se resuelve")
+	_assert(LocalizationService.t("costa.v0142.hint").contains("V0.1.4.2"), "costa.v0142.hint se resuelve")
 	_assert(LocalizationService.t("hud.energy") != "hud.energy", "hud.energy se resuelve")
 	_assert(LocalizationService.t("bestiary.soldier.name").contains("Soldado") or LocalizationService.t("bestiary.soldier.name").contains("Soldier"), "bestiario soldado se resuelve")
 
@@ -257,7 +263,7 @@ func _test_costa_scene() -> void:
 	_assert(scene.get_node_or_null("World/FollowCamera") is Camera2D, "existe cámara en la sala")
 	_assert(scene.get_node_or_null("UI/GameHud") != null, "existe HUD")
 	var stamp := get_tree().root.find_child("BuildStampLabel", true, false) as Label
-	_assert(stamp != null and stamp.text.contains("V0.1.4.1"), "el indicador de versión es visible")
+	_assert(stamp != null and stamp.text.contains("V0.1.4.2"), "el indicador de versión es visible")
 	_assert(scene.get_node_or_null("World/TestRelic") != null, "existe reliquia de prueba")
 	var floor_layer := scene.find_child("FloorLayer", true, false) as TileMapLayer
 	_assert(floor_layer.get_used_cells().size() > 0, "el suelo de la sala tiene tiles")
@@ -738,7 +744,12 @@ func _test_herald_phases_and_reset() -> void:
 		await get_tree().process_frame
 		await get_tree().process_frame
 		_assert(not arena.active, "al morir el Heraldo la arena se desactiva")
+		_assert(arena._banner != null and arena._banner.visible, "la derrota muestra su presentación")
 		_assert(SaveManager.read_save(0).herald_defeated, "la derrota del Heraldo queda persistida")
+		for _wait in 90:
+			if arena.herald == null or not is_instance_valid(arena.herald):
+				break
+			await get_tree().physics_frame
 	arena.activate()
 	await get_tree().process_frame
 	await get_tree().process_frame
@@ -885,6 +896,11 @@ func _clear_hotfix_save_flags() -> void:
 	var save := SaveManager.read_save(0)
 	save.herald_defeated = false
 	save.defeated_spawn_keys = PackedStringArray()
+	var kept_relics := PackedStringArray()
+	for relic_id in save.collected_relics:
+		if str(relic_id) != "herald_abyss_seal":
+			kept_relics.append(str(relic_id))
+	save.collected_relics = kept_relics
 	SaveManager.write_save(save, true)
 
 
@@ -1256,6 +1272,93 @@ func _assert(condition: bool, message: String) -> void:
 	else:
 		_failures.append(message)
 		printerr("[fail] %s" % message)
+
+
+func _test_boss_combat_v0142() -> void:
+	_clear_hotfix_save_flags()
+	var profile := BossFightProfile.for_id("abyss_herald")
+	_assert(profile.boss_id == "abyss_herald", "el perfil de jefe carga para el Heraldo")
+	_assert(profile.phase1_patterns.has("melee") and profile.phase1_patterns.has("area") and profile.phase1_patterns.has("shockwave"), "el perfil incluye cuerpo a cuerpo, área y onda")
+	_assert(BossFightProfile.for_id("future_boss").boss_id == "future_boss", "un jefe nuevo puede reutilizar el perfil sin archivo propio")
+	_assert(FileAccess.file_exists("res://assets/combat_hotfix_v0141/herald_of_the_abyss_idle.png"), "el sprite del Heraldo no se reemplazó")
+	var packed: PackedScene = load("res://scenes/world/costa_apocalipsis_sala01.tscn")
+	var scene: Node = packed.instantiate()
+	add_child(scene)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var alia := scene.get_node_or_null("World/AliaMarker") as AliaMarker
+	var arena := scene.get_node_or_null("World/HeraldArena") as HeraldArena
+	_assert(alia != null and arena != null, "Costa lista para el combate de jefe")
+	if alia == null or arena == null:
+		scene.queue_free()
+		return
+	alia.global_position = Vector2(1860, 304)
+	arena.activate()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_assert(arena._banner != null and arena._banner.visible, "la entrada del jefe muestra presentación")
+	_assert(arena._layer != null and arena._layer.visible and arena._health_bar != null, "la barra de vida del jefe está visible")
+	_assert(arena.herald != null and is_instance_valid(arena.herald), "el Heraldo aparece para el combate V0.1.4.2")
+	if arena.herald == null:
+		scene.queue_free()
+		return
+	var herald := arena.herald
+	_assert(herald.animation != null and herald.animation.uses_herald_visual(), "el Heraldo conserva su PNG")
+	_assert(herald.combat != null and herald.combat.telegraph_view != null, "el jefe tiene anticipación dibujada")
+	for pattern in ["melee", "area", "shockwave"]:
+		herald.combat.announce_pattern(pattern, 1, -1.0)
+		herald.combat.begin_telegraph()
+		_assert(herald.combat.telegraph_view.visible and herald.combat.telegraph_view.pattern == pattern, "la anticipación de %s es visible" % pattern)
+		herald.combat.hide_telegraph()
+	var patterns_hit := {"melee": false, "area": false, "shockwave": false}
+	for pattern in ["melee", "area", "shockwave"]:
+		alia.health.current_health = 100
+		alia.hurtbox.set_invulnerable(false)
+		alia.set("_hurt_iframes", 0.0)
+		alia.set("_knockback_velocity", Vector2.ZERO)
+		herald.combat.cooldown = 0.0
+		herald.combat.start_attack(pattern, -1.0)
+		for _step in 80:
+			alia.global_position = herald.global_position + Vector2(-28, 0)
+			alia.velocity = Vector2.ZERO
+			await get_tree().physics_frame
+			if alia.health.current_health < 100:
+				patterns_hit[pattern] = true
+				break
+		herald.combat.end_attack()
+		_assert(patterns_hit[pattern], "el ataque %s causa daño real a ALIA" % pattern)
+	herald.brain.phase = 1
+	herald.health.current_health = herald.health.max_health
+	herald.health.apply_damage(int(herald.health.max_health * 0.55))
+	herald.brain.notify_phase_from_health()
+	_assert(herald.brain.phase >= 2, "el jefe entra en segunda fase")
+	_assert(arena._name_label != null and arena._name_label.text.contains("II"), "la segunda fase se presenta en la barra")
+	herald.combat.vulnerable = false
+	var closed := herald.modify_incoming_damage(20, null)
+	herald.combat.vulnerable = true
+	herald.combat.telegraph_view.show_vulnerability()
+	var opened := herald.modify_incoming_damage(20, null)
+	_assert(opened > closed, "la ventana de vulnerabilidad aumenta el daño recibido")
+	_assert(herald.combat.telegraph_view.vulnerability_open, "la ventana de vulnerabilidad se muestra")
+	herald.receive_execute(999)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_assert(SaveManager.read_save(0).herald_defeated, "la derrota del jefe sigue persistida")
+	_assert(arena._banner != null and arena._banner.visible, "la derrota tiene presentación")
+	var reward_seen := false
+	for _reward_wait in 20:
+		await get_tree().process_frame
+		var world := scene.get_node_or_null("World")
+		if world != null and world.get_node_or_null("BossRewardPickup") != null:
+			reward_seen = true
+			break
+		if get_tree().get_nodes_in_group("boss_reward").size() > 0:
+			reward_seen = true
+			break
+	_assert(reward_seen, "la derrota entrega la recompensa especial")
+	scene.queue_free()
+	await get_tree().process_frame
+	_clear_hotfix_save_flags()
 
 
 func _finish() -> void:

@@ -137,7 +137,7 @@ static func _builtin(enemy_id: String) -> EnemyStats:
 			stats.portrait_path = "res://assets/provisional/v013/portraits/herald_portrait_provisional.png"
 			stats.behavior_key = "bestiary.herald.behavior"
 			stats.description_key = "bestiary.herald.desc"
-			stats.patterns = PackedStringArray(["slam", "bolt", "charge"])
+			stats.patterns = PackedStringArray(["melee", "area", "shockwave"])
 			stats.body_size = Vector2(20, 36)
 			stats.sprite_offset = Vector2(0, -20)
 			stats.zone_id = "costa_herald_arena"
