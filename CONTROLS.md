@@ -1,4 +1,4 @@
-# Controles — Judgment of the Fallen Wings V0.1.6
+# Controles — Judgment of the Fallen Wings V0.1.6.1
 
 Todas las acciones pasan por `InputMap` y se registran en `App._ensure_input_map()`. Preparado para reasignación: cambiar las teclas de una acción no exige tocar el controlador.
 
@@ -30,6 +30,7 @@ Todas las acciones pasan por `InputMap` y se registran en `App._ensure_input_map
 | EnemyLab enemigo anterior / siguiente | `lab_enemy_prev` / `lab_enemy_next` | , / . | — | Solo EnemyLab |
 | Habilidad de Juicio | `judgment_ability` | Q | — | Sanación de Expiación o ataque especial de Condena |
 | EnemyLab encuentro | `lab_spawn_encounter` | G | — | Solo EnemyLab |
+| Hitboxes de ALIA | — | F4 | — | Solo desarrollo. Apagado por defecto |
 | EnemyLab desde CombatLab | — | F8 | — | Cambia a EnemyLab |
 
 

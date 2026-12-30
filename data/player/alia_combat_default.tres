@@ -51,6 +51,7 @@ knockback_heavy = 200.0
 knockback_down = 40.0
 hitstop_sec = 0.045
 hitstop_heavy_sec = 0.07
+heavy_impact_shake_scale = 0.8
 stun_light_sec = 0.12
 stun_heavy_sec = 0.28
 camera_shake_strength = 2.5

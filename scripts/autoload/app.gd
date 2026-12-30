@@ -2,7 +2,7 @@ extends Node
 
 ## Punto de arranque de servicios. V0.1.2 registra combate evolucionado y habilidades.
 
-const GAME_VERSION: String = "0.1.6"
+const GAME_VERSION: String = "0.1.6.1"
 const GAME_TITLE: String = "Judgment of the Fallen Wings"
 const STUDIO_NAME: String = "Nexora Games"
 
@@ -19,9 +19,13 @@ func _ready() -> void:
 	print("[App] DEV_UNLOCK_ALL_ABILITIES=%s" % str(dev_unlock_all_abilities()))
 
 
-## F9 abre AnimationLab desde cualquier escena, solo en builds de desarrollo.
+## F9 abre AnimationLab y F4 muestra las hitboxes de ALIA, solo en builds de desarrollo.
 func _unhandled_input(event: InputEvent) -> void:
 	var key: InputEventKey = event as InputEventKey
+	if key != null and key.pressed and not key.echo and key.physical_keycode == KEY_F4:
+		if dev_unlock_all_abilities():
+			HitboxDebugView.set_global(not HitboxDebugView.enabled_globally, get_tree())
+		return
 	if key == null or not key.pressed or key.echo or key.physical_keycode != KEY_F9:
 		return
 	if not dev_unlock_all_abilities():

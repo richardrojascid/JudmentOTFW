@@ -1,5 +1,28 @@
 # Changelog
 
+## V0.1.6.1 — 2026-12-30
+
+Corrección del ataque pesado (K). **Pendiente de que el propietario lo juegue.** No se declara aprobado.
+
+### Corregido
+
+- El rectángulo blanco inclinado que tapaba a ALIA durante el ataque K. Lo dibujaba el `Line2D` `WeaponTrail`, ampliado en V0.1.4.1 a 12 px, opaco, recto y delante del cuerpo
+- La secuencia de poses de K terminaba con la espada abajo; ahora sube de forma continua
+- K ya no lanza un estallido de impacto al pulsar la tecla
+
+### Añadido
+
+- Estela curva ascendente en pixel art, azul celestial y cian con filo blanco breve y desvanecimiento gradual (`AliaHeavySlashVfx`)
+- Recorte de la silueta de ALIA para que la estela no la cubra
+- Destello, chispas y sacudida corta solo al conectar el golpe
+- Hitstop pesado con rango en el inspector y `heavy_impact_shake_scale`
+- Contorno de hitboxes de ALIA con F4, apagado por defecto
+- Pruebas de regresión en `tests/heavy_slash_v0161_tests.gd`
+
+### Conservado
+
+- Daño, alcance, coste de energía, tiempos, empuje y aturdimiento de K
+
 ## V0.1.6 — 2026-12-30
 
 Inicio de Organic Character Evolution. **Pendiente de que el propietario lo juegue.** No se declara aprobado.

@@ -48,6 +48,9 @@ var animator: AliaLocomotionAnimator = AliaLocomotionAnimator.new()
 var secondary: AliaSecondaryMotion = AliaSecondaryMotion.new()
 var rig: AliaRig = AliaRig.new()
 var motion_vfx: AliaMotionVfx
+var heavy_slash: AliaHeavySlashVfx
+var hitbox_debug: HitboxDebugView
+var _heavy_combat: AliaCombat
 var playback_speed: float = 1.0
 var paused: bool = false
 var wind_override: bool = false
@@ -114,6 +117,22 @@ func _setup_organic_animation() -> void:
 	motion_vfx = AliaMotionVfx.new()
 	motion_vfx.name = "MotionVfx"
 	add_child(motion_vfx)
+	heavy_slash = AliaHeavySlashVfx.new()
+	heavy_slash.name = "HeavySlashVfx"
+	heavy_slash.art_scale = 1.0 if _recovery else 0.55
+	add_child(heavy_slash)
+	if _recovery:
+		AliaHeavySlashVfx.warm_up(_recovery_atlas, AliaAnimationLibrary.poses("heavy"))
+	_heavy_combat = _combat() as AliaCombat
+	if _heavy_combat != null:
+		hitbox_debug = HitboxDebugView.new()
+		hitbox_debug.name = "HitboxDebugView"
+		hitbox_debug.source = _heavy_combat.get_node_or_null("AttackHitboxes")
+		add_child(hitbox_debug)
+		# AliaCombat entra después en el árbol: sus @onready aún no existen.
+		var heavy_box: HitboxComponent = _heavy_combat.get_node_or_null("AttackHitboxes/HeavyHitbox") as HitboxComponent
+		if heavy_box != null:
+			heavy_box.hit_hurtbox.connect(_on_heavy_hit)
 	animator.phase_changed.connect(_on_phase_changed)
 	_alia = _owner as AliaMarker
 	if _alia == null:
@@ -134,6 +153,8 @@ func reset_locomotion() -> void:
 	secondary.reset()
 	if motion_vfx != null:
 		motion_vfx.clear()
+	if heavy_slash != null:
+		heavy_slash.clear()
 
 
 func locomotion_phase() -> String:
@@ -158,12 +179,16 @@ func play_manual(clip: String, facing: float = 1.0) -> void:
 	_manual_facing = -1.0 if facing < 0.0 else 1.0
 	_clip = _manual_clip
 	_clip_time = 0.0
+	if heavy_slash != null:
+		heavy_slash.clear()
 	_render_clip(0.0)
 
 
 func stop_manual() -> void:
 	_manual_clip = ""
 	_clip_time = 0.0
+	if heavy_slash != null:
+		heavy_slash.clear()
 	_clip = ""
 
 
@@ -251,6 +276,8 @@ func _process(delta: float) -> void:
 	if _manual_clip != "":
 		if not paused:
 			_clip_time += delta * playback_speed
+			if heavy_slash != null:
+				heavy_slash.advance(delta * playback_speed)
 			_render_clip(delta * playback_speed)
 		return
 	if paused:
@@ -266,8 +293,6 @@ func _process(delta: float) -> void:
 		_frame_index = 0
 		_frame_timer = 0.0
 	_visual_state = next_state
-	if _visual_state in ["heavy", "light_1", "light_3"] and _combat() != null and _combat().has_method("get_attack_kind") and _combat().call("get_attack_kind") == &"heavy":
-		_visual_state = _heavy_visual(_combat())
 	_update_organic(delta)
 	if _recovery and _recovery_atlas != null:
 		_render_clip(delta)
@@ -276,6 +301,7 @@ func _process(delta: float) -> void:
 		_apply_frame(_visual_state)
 		_update_facing()
 	_update_trail()
+	_update_heavy_slash(delta)
 	_update_wings(delta)
 	_update_secondary_motion(delta)
 
@@ -290,6 +316,8 @@ func _update_organic(delta: float) -> void:
 		next = _visual_state
 	elif _visual_state == "dash":
 		next = "dash"
+	if _is_heavy_active():
+		next = "heavy"
 	if next != _clip:
 		# Caminar y correr comparten ciclo: se conserva el paso en curso.
 		var keep: bool = _clip in ["walk", "run"] and next in ["walk", "run"]
@@ -321,20 +349,32 @@ func _render_clip(delta: float) -> void:
 	if manual:
 		var t: float = fmod(_clip_time, AliaAnimationLibrary.duration(_clip))
 		offset = AliaLocomotionAnimator.sample_offset(_clip, t)
+		if _clip == "heavy":
+			var step: Array = AliaHeavySlashVfx.timeline_for_frames(t * AliaAnimationLibrary.fps(_clip))
+			offset = AliaHeavySlashVfx.body_offset(str(step[0]), float(step[1]))
 		offset.x *= facing
 		velocity = _preview_velocity(_clip, facing)
 	else:
 		if _clip == animator.phase:
 			offset = animator.body_offset(facing)
+		elif _is_heavy_active():
+			offset = AliaHeavySlashVfx.body_offset(_heavy_combat.get_phase_name(), _heavy_combat.phase_progress())
+			offset.x *= facing
 	secondary.update(delta, velocity, _clip)
 	rig.update(facing, offset, secondary)
 	if body_sprite == null or not _recovery or _recovery_atlas == null:
 		return
-	if not manual and _visual_state in ["heavy", "light_1", "light_3"]:
+	if manual and _clip == "heavy":
+		_sync_manual_heavy(facing)
+	if not manual and _is_heavy_active():
+		# El tajo pesado sigue gobernado por el progreso real del ataque.
+		_frame_index = AliaHeavySlashVfx.pose_index(_heavy_combat.get_phase_name(), _heavy_combat.phase_progress())
+		_current_pose = AliaAnimationLibrary.pose_at("heavy", _frame_index)
+	elif not manual and _visual_state in ["heavy", "light_1", "light_3"]:
 		# El tajo pesado sigue gobernado por el progreso real del ataque.
 		_frame_index = 0
 		_current_pose = VisualRecoveryCatalog.alia_pose_names(_visual_state)[0]
-	else:
+	elif not (manual and _clip == "heavy"):
 		_frame_index = AliaAnimationLibrary.frame_at(_clip, _clip_time, manual)
 		_current_pose = AliaAnimationLibrary.pose_at(_clip, _frame_index)
 	AliaAnimationLibrary.apply_pose(body_sprite, _recovery_atlas, _current_pose, facing)
@@ -396,7 +436,7 @@ func _resolve_state() -> String:
 
 
 func _heavy_visual(combat: Node) -> String:
-	# No hay pose ascendente propia. Secuencia provisional sobre poses existentes.
+	# Respaldo para la hoja heredada de 16x32. No hay pose ascendente propia.
 	var progress := 0.0
 	if combat.has_method("heavy_arc_progress"):
 		progress = float(combat.call("heavy_arc_progress"))
@@ -408,6 +448,57 @@ func _heavy_visual(combat: Node) -> String:
 	if progress < 0.62:
 		return "light_1"
 	return "light_3"
+
+
+func _is_heavy_active() -> bool:
+	return _manual_clip == "" and _heavy_combat != null and _heavy_combat.is_attacking() \
+		and _heavy_combat.get_attack_kind() == &"heavy" \
+		and _visual_state in ["heavy", "light_1", "light_3"]
+
+
+func _update_heavy_slash(delta: float) -> void:
+	if heavy_slash == null:
+		return
+	heavy_slash.advance(delta)
+	if _is_heavy_active():
+		_sync_heavy_mask(_facing_sign())
+		heavy_slash.sync(_heavy_combat.get_phase_name(), _heavy_combat.phase_progress(), _facing_sign())
+	elif heavy_slash.phase != "":
+		heavy_slash.clear()
+
+
+func _sync_manual_heavy(facing: float) -> void:
+	var frames: float = fmod(_clip_time, AliaAnimationLibrary.duration(_clip)) * AliaAnimationLibrary.fps(_clip)
+	var step: Array = AliaHeavySlashVfx.timeline_for_frames(frames)
+	_frame_index = AliaAnimationLibrary.frame_at(_clip, _clip_time, true)
+	_current_pose = AliaAnimationLibrary.pose_at(_clip, _frame_index)
+	if heavy_slash != null:
+		var offset: Vector2 = AliaHeavySlashVfx.body_offset(str(step[0]), float(step[1]))
+		offset.x *= facing
+		heavy_slash.set_occluder(_current_pose, _recovery_atlas, offset, facing)
+		heavy_slash.sync(str(step[0]), float(step[1]), facing)
+
+
+func _sync_heavy_mask(facing: float) -> void:
+	if _recovery and body_sprite != null:
+		heavy_slash.set_occluder(_current_pose, _recovery_atlas, body_sprite.position, facing)
+
+
+func _on_heavy_hit(hurtbox: HurtboxComponent) -> void:
+	if heavy_slash == null or hurtbox == null or not is_visible_in_tree():
+		return
+	# La señal llega antes de que la presentación vea el primer cuadro activo.
+	if _heavy_combat.get_attack_kind() == &"heavy":
+		if _recovery and body_sprite != null:
+			var ph: String = _heavy_combat.get_phase_name()
+			var pr: float = _heavy_combat.phase_progress()
+			var side: float = _facing_sign()
+			var offset: Vector2 = AliaHeavySlashVfx.body_offset(ph, pr)
+			offset.x *= side
+			heavy_slash.set_occluder(AliaAnimationLibrary.pose_at("heavy", AliaHeavySlashVfx.pose_index(ph, pr)), _recovery_atlas, offset, side)
+		heavy_slash.sync(_heavy_combat.get_phase_name(), _heavy_combat.phase_progress(), _facing_sign())
+	heavy_slash.impact(hurtbox.global_position)
+	CombatVfx.claim_next_hit()
 
 
 func _combat_visual(combat: Node) -> String:
@@ -547,20 +638,10 @@ func _update_trail() -> void:
 	var heavy: bool = combat.has_method("get_attack_kind") and combat.call("get_attack_kind") == &"heavy"
 	weapon_trail.clear_points()
 	if heavy:
-		# Estela provisional del tajo: el arco completo, de abajo hacia arriba, queda visible en cada cuadro.
-		var progress := 0.0
-		if combat.has_method("heavy_arc_progress"):
-			progress = float(combat.call("heavy_arc_progress"))
-		var reach := 34.0 if _recovery else 22.0
-		var samples := 10
-		for i in samples:
-			var t := progress * float(i) / float(samples - 1)
-			var arc := Vector2(lerpf(10.0, reach, t) * facing, lerpf(-2.0, -62.0, t))
-			weapon_trail.add_point(arc)
-		weapon_trail.width = 12.0
-		weapon_trail.default_color = Color(0.55, 0.95, 1.0, 1.0)
-		weapon_trail.z_index = 8
+		# El tajo pesado lo dibuja HeavySlashVfx. Esta línea queda vacía.
 		_trail_points.clear()
+		weapon_trail.width = 2.0
+		weapon_trail.z_index = 4
 		return
 	var tip := Vector2((22.0 if _recovery else 14.0) * facing, -28.0 if _recovery else -16.0)
 	_trail_points.append(tip)
@@ -574,6 +655,10 @@ func _update_trail() -> void:
 
 
 func _on_attack_started(kind: StringName) -> void:
+	if kind == &"heavy" and heavy_slash != null:
+		# Sin estallido genérico al pulsar: las chispas llegan solo con el impacto.
+		heavy_slash.begin(_facing_sign())
+		return
 	_burst_feathers(3)
 	if CombatVfx != null:
 		var tint := Color(0.95, 0.85, 0.55, 0.8)
@@ -588,6 +673,8 @@ func _on_attack_started(kind: StringName) -> void:
 
 
 func _on_attack_finished(_kind: StringName) -> void:
+	if heavy_slash != null:
+		heavy_slash.clear()
 	if weapon_trail != null:
 		weapon_trail.clear_points()
 

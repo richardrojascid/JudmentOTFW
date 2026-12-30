@@ -62,7 +62,10 @@ extends Resource
 @export var knockback_heavy: float = 200.0
 @export var knockback_down: float = 40.0
 @export var hitstop_sec: float = 0.045
-@export var hitstop_heavy_sec: float = 0.07
+## Congelación breve al conectar el ataque pesado, en segundos reales.
+@export_range(0.0, 0.2, 0.005) var hitstop_heavy_sec: float = 0.07
+## Fracción de camera_shake_strength aplicada al conectar el ataque pesado.
+@export_range(0.0, 2.0, 0.05) var heavy_impact_shake_scale: float = 0.8
 @export var stun_light_sec: float = 0.12
 @export var stun_heavy_sec: float = 0.28
 @export var camera_shake_strength: float = 2.5

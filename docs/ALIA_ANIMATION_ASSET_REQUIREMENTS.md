@@ -1,9 +1,9 @@
 # Requisitos de recursos de animación de ALIA
 
-Versión del documento: V0.1.6, etapa Organic Character Evolution. Destinatario: dirección artística.
+Versión del documento: V0.1.6.1, etapa Organic Character Evolution. Destinatario: dirección artística.
 Plan general: [organic-character-evolution.md](organic-character-evolution.md).
 
-V0.1.6 no añade fotogramas nuevos. Todo lo que se ve hoy procede del atlas provisional de V0.1.4.
+V0.1.6 y V0.1.6.1 no añaden fotogramas nuevos. Todo lo que se ve hoy procede del atlas provisional de V0.1.4.
 
 ## 1. Auditoría del arte integrado
 
@@ -72,7 +72,7 @@ Limitaciones observadas: regiones y pivotes irregulares, escala fraccionaria que
 | `light_1` | Ligero 1 | Fotogramas propios | attack_1 | 12.0 |
 | `light_2` | Ligero 2 | Fotogramas propios | attack_2 | 12.0 |
 | `light_3` | Ligero 3 | Fotogramas propios | attack_3 | 12.0 |
-| `heavy` | Pesado | Procedural provisional | attack_heavy, attack_1, attack_3 | 8.0 |
+| `heavy` | Pesado | Procedural provisional | land, attack_heavy, attack_2, attack_1, attack_1, idle_0 | 8.5 en laboratorio; en juego sigue las fases del ataque |
 | `air` | Ataque aéreo | Procedural provisional | attack_2 | 12.0 |
 | `down` | Ataque descendente | Procedural provisional | attack_heavy | 12.0 |
 | `block` | Bloqueo | Procedural provisional | idle_0 | 8.0 |
@@ -205,6 +205,40 @@ Prioridad de producción:
 4. Inactividades, alas y resto.
 
 En los ataques, marcar en los metadatos qué fotogramas son anticipación, activos y recuperación. La hitbox la define el código.
+
+### Ataque pesado ascendente (`heavy`), añadido en V0.1.6.1
+
+La animación actual es **provisional**. Encadena poses prestadas y un desplazamiento corporal de hasta 3 px. No existe ningún fotograma intermedio del tajo ascendente.
+
+| Fase | Duración | Pose usada hoy | Carencia |
+| --- | --- | --- | --- |
+| Anticipación | 0.18 s | `land` | Es una pose de aterrizaje; falta una carga propia con la espada baja y atrás |
+| Arranque | 0–20 % de 0.24 s | `attack_heavy` | Trae una estela pintada en el sprite |
+| Recorrido medio | 20–55 % de 0.24 s | `attack_2` | Trae una media luna pintada que adelanta a la estela del motor |
+| Culminación | 55–100 % de 0.24 s | `attack_1` | La espada queda sobre el hombro contrario; falta la extensión final hacia arriba |
+| Sostén | 0–55 % de 0.28 s | `attack_1` | Pose fija |
+| Recuperación | 55–100 % de 0.28 s | `idle_0` | Salto brusco desde la espada en alto hasta el reposo |
+
+Reparto de los 10 fotogramas pedidos para `heavy`:
+
+| Fotogramas | Fase | Contenido |
+| --- | --- | --- |
+| 1–3 | Anticipación | Flexión de rodillas, peso atrás, espada baja detrás de la cadera, alas recogidas |
+| 4 | Activo, arranque | Empuje de la pierna trasera; punta de la espada cerca de (28, -10) |
+| 5 | Activo, medio | Torso en giro; punta cerca de (37, -36) |
+| 6 | Activo, alto | Brazo extendido; punta cerca de (28, -60) |
+| 7 | Activo, culminación | Extensión completa y alas abiertas; punta cerca de (9, -67) |
+| 8–10 | Recuperación | Sostén breve, descenso controlado de la espada y vuelta a la guardia |
+
+Coordenadas en píxeles lógicos respecto al pivote, mirando a la derecha. Siguen el arco actual (centro (10, -36), radios 27 × 31, de 78° a -92°). Si el arte final cambia el arco, anotar la punta de la espada por fotograma en `clip.json` (`sword_tip`) para reajustar `AliaHeavySlashVfx`.
+
+Requisitos específicos:
+
+- Cuerpo y espada sin estela pintada.
+- Entregar la estela definitiva en la capa `vfx_front` o `vfx_back`, con la misma celda y pivote: media luna fina de 4 a 9 px, azul celestial y cian, blanco solo en el filo cercano a la punta, y 2 o 3 fotogramas de disipación.
+- La estela no cruza rostro, torso ni alas.
+- Efecto de impacto aparte: 4 fotogramas en celda de 32 × 32, unos 0.14 s en total.
+- La hitbox activa va de (18, -8) a (24, -40), con 26 px de ancho y de 22 a 30 px de alto.
 
 ## 6. Nombres y entrega
 

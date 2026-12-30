@@ -11,6 +11,7 @@ const DARK_TEX := "res://assets/provisional/v012/particles/dark_impact_provision
 const PARRY_TEX := "res://assets/provisional/v012/particles/parry_flash_provisional.png"
 
 var _host: Node2D
+var _claimed_hit: bool = false
 
 
 func _ready() -> void:
@@ -92,7 +93,16 @@ func spawn_celestial(world_pos: Vector2) -> void:
 	_burst(world_pos, Color(0.75, 0.88, 1.0, 1.0), 10, 0.4, CELESTIAL_TEX)
 
 
+## La presentación de un ataque dibuja su propio impacto y omite el genérico.
+## Se llama desde HitboxComponent.hit_hurtbox, que precede a combat_hit_landed.
+func claim_next_hit() -> void:
+	_claimed_hit = true
+
+
 func _on_hit(world_pos: Vector2, team: StringName) -> void:
+	if _claimed_hit:
+		_claimed_hit = false
+		return
 	if team == &"player":
 		spawn_impact(world_pos)
 		spawn_celestial(world_pos + Vector2(0, -6))

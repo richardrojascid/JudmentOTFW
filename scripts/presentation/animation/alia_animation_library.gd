@@ -35,7 +35,7 @@ const CLIPS: Dictionary = {
 	"light_1": ["Ligero 1", ["attack_1"], 12.0, false, Source.FRAMES, "light_1"],
 	"light_2": ["Ligero 2", ["attack_2"], 12.0, false, Source.FRAMES, "light_2"],
 	"light_3": ["Ligero 3", ["attack_3"], 12.0, false, Source.FRAMES, "light_3"],
-	"heavy": ["Pesado", ["attack_heavy", "attack_1", "attack_3"], 8.0, false, Source.PROCEDURAL, "heavy"],
+	"heavy": ["Pesado", ["land", "attack_heavy", "attack_2", "attack_1", "attack_1", "idle_0"], 8.5, false, Source.PROCEDURAL, "heavy"],
 	"air": ["Ataque aéreo", ["attack_2"], 12.0, false, Source.PROCEDURAL, "air"],
 	"down": ["Ataque descendente", ["attack_heavy"], 12.0, false, Source.PROCEDURAL, "down"],
 	"block": ["Bloqueo", ["idle_0"], 8.0, true, Source.PROCEDURAL, "block"],

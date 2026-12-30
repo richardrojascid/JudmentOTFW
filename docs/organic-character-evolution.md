@@ -76,6 +76,7 @@ Fases del salto en `AliaLocomotionAnimator`:
 - `AliaRig`: diez capas, de `vfx_back` a `vfx_front`.
 - `AliaSecondaryMotion`: canales `breath`, `hair`, `torso`, `cloth`, `wings`, `feathers`.
 - `AliaMotionVfx`: polvo, anillo de doble salto y estelas de dash.
+- `AliaHeavySlashVfx` (V0.1.6.1): estela curva e impacto del ataque pesado. Ver [hotfix-v0161-estela-k.md](hotfix-v0161-estela-k.md).
 
 Las colisiones permanecen en `AliaMarker` y `AliaCombat`.
 

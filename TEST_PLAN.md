@@ -1,4 +1,4 @@
-# Plan de pruebas — V0.1.6
+# Plan de pruebas — V0.1.6.1
 
 ## Objetivo
 
@@ -22,6 +22,19 @@ Validar el hotfix de combate: Heraldo visible, enemigos que dañan, derrotas per
 9. `./tools/qa_all.sh`
 10. FPS con display: `godot --path . --scene res://tools/measure_fps_runner.tscn`
 11. Captura: `godot --path . --scene res://tools/capture_v014.tscn -- --out-dir=ruta --shot=idle`
+
+## Criterios de aceptación V0.1.6.1
+
+Cubiertos por `tests/heavy_slash_v0161_tests.gd` dentro de la suite headless.
+
+- `WeaponTrail` no dibuja nada durante K
+- La estela es curva, ascendente, fina y con transparencia gradual
+- Ningún píxel de la estela cubre la silueta de ALIA
+- La estela aparece en la fase activa y se desvanece en la recuperación, hacia ambos lados
+- El destello de impacto y el hitstop solo ocurren al conectar
+- Las hitboxes solo se ven con la depuración encendida
+- Daño, coste, tiempos y alcance de K se mantienen
+- Revisión manual: K en la Costa hacia ambos lados, al aire y contra un enemigo
 
 ## Criterios de aceptación V0.1.6
 

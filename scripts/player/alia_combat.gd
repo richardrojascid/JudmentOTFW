@@ -36,6 +36,7 @@ var _buffer_timer: float = 0.0
 var _last_light_press: float = -10.0
 var _mash_penalty: bool = false
 var _recovery_elapsed: float = 0.0
+var _windup: float = 0.0
 var _active_end: float = 0.0
 var _active_elapsed: float = 0.0
 var _recovery: float = 0.0
@@ -113,6 +114,18 @@ func heavy_arc_progress() -> float:
 		return clampf(_active_elapsed / duration, 0.0, 1.0)
 	if _phase == Phase.RECOVERY:
 		return 1.0
+	return 0.0
+
+
+## Avance de 0 a 1 dentro de la fase actual. Solo lectura para la presentación.
+func phase_progress() -> float:
+	match _phase:
+		Phase.WINDUP:
+			return clampf(1.0 - _phase_timer / maxf(_windup, 0.001), 0.0, 1.0)
+		Phase.ACTIVE:
+			return clampf(_active_elapsed / maxf(_active_end, 0.001), 0.0, 1.0)
+		Phase.RECOVERY:
+			return clampf(_recovery_elapsed / maxf(_recovery, 0.001), 0.0, 1.0)
 	return 0.0
 
 
@@ -445,6 +458,7 @@ func _begin_attack(kind: StringName, windup: float, active_end: float, recovery:
 	_active_elapsed = 0.0
 	_phase = Phase.WINDUP if windup > 0.0 else Phase.ACTIVE
 	_phase_timer = windup if windup > 0.0 else active_end
+	_windup = windup
 	_active_end = active_end
 	_recovery = recovery
 	if _phase == Phase.ACTIVE:
@@ -590,6 +604,8 @@ func _connect_hitboxes() -> void:
 
 func _on_hitbox_connected(_hurtbox: HurtboxComponent) -> void:
 	_hit_connected = true
+	if _current_kind == &"heavy" and combat_config != null and CombatFeedback != null:
+		CombatFeedback.request_camera_shake(combat_config.camera_shake_strength * combat_config.heavy_impact_shake_scale, 0.14)
 	if not _mash_penalty and combat_config != null and _owner != null:
 		var energy := _owner.get_node_or_null("CelestialEnergy") as CelestialEnergy
 		if energy != null:
