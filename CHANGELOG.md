@@ -9,6 +9,7 @@ Hotfix de combate. **Pendiente de confirmación del propietario.** No se declara
 - El Heraldo del Abismo deja el marcador cuadrado y usa el PNG provisional del hotfix
 - Devorador alado y alma errante detectan y dañan a ALIA en el suelo
 - Las derrotas persisten por ID; reactivar encuentros no duplica ni revive
+- Una escritura posterior del guardado ya no borra `defeated_spawn_keys`; la suite headless usa un guardado aislado
 - El Heraldo derrotado no revive por recarga ni por reactivar la arena
 - El ataque fuerte K completa un tajo ascendente y sale del estado
 

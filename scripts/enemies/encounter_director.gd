@@ -14,11 +14,13 @@ var _encounters: Array[Dictionary] = []
 var _alive: Dictionary = {}
 var _cleared: Dictionary = {}
 var _wave_index: Dictionary = {}
+var _defeated_keys: Dictionary = {}
 
 
 func setup(root: Node2D) -> void:
 	world_root = root
 	add_to_group("encounter_director")
+	_load_defeated_keys()
 	_load_catalog()
 	if EventBus != null and not EventBus.player_respawned.is_connected(_on_player_respawned):
 		EventBus.player_respawned.connect(_on_player_respawned)
@@ -52,16 +54,22 @@ func _start_all_after_clear() -> void:
 func record_defeat(spawn_key: String) -> void:
 	if spawn_key == "" or spawn_key.begins_with("herald"):
 		return
+	_defeated_keys[spawn_key] = true
 	var save := SaveManager.read_save(0)
 	if not save.defeated_spawn_keys.has(spawn_key):
 		save.defeated_spawn_keys.append(spawn_key)
-		SaveManager.write_save(save)
+	SaveManager.write_save(save)
 
 
 func is_defeated(spawn_key: String) -> bool:
 	if spawn_key == "":
 		return false
-	return SaveManager.read_save(0).defeated_spawn_keys.has(spawn_key)
+	if _defeated_keys.has(spawn_key):
+		return true
+	if SaveManager.read_save(0).defeated_spawn_keys.has(spawn_key):
+		_defeated_keys[spawn_key] = true
+		return true
+	return false
 
 
 func living_count() -> int:
@@ -187,7 +195,15 @@ func _enemy_with_key(spawn_key: String) -> EnemyBase:
 	return null
 
 
+func _load_defeated_keys() -> void:
+	_defeated_keys.clear()
+	for key in SaveManager.read_save(0).defeated_spawn_keys:
+		if str(key) != "":
+			_defeated_keys[str(key)] = true
+
+
 func _clear_regular_defeats() -> void:
+	_defeated_keys.clear()
 	var save := SaveManager.read_save(0)
 	save.defeated_spawn_keys = PackedStringArray()
-	SaveManager.write_save(save)
+	SaveManager.write_save(save, true)

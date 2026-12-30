@@ -14,14 +14,33 @@ func slot_path(slot: int) -> String:
 	return "%s/slot_%d.json" % [SAVE_DIR, slot]
 
 
-func write_save(data: SaveGameData) -> Error:
+func write_save(data: SaveGameData, replace_defeated_spawn_keys: bool = false) -> Error:
 	data.version = CURRENT_VERSION
+	if not replace_defeated_spawn_keys:
+		_merge_defeated_spawn_keys(data)
 	var file := FileAccess.open(slot_path(data.slot), FileAccess.WRITE)
 	if file == null:
 		return FileAccess.get_open_error()
 	file.store_string(JSON.stringify(data.to_dictionary(), "\t"))
 	EventBus.save_written.emit(data.slot, data.version)
 	return OK
+
+
+func _merge_defeated_spawn_keys(data: SaveGameData) -> void:
+	# Una escritura de vida, posición o checkpoint no debe borrar derrotas ya guardadas.
+	var path := slot_path(data.slot)
+	if not FileAccess.file_exists(path):
+		return
+	var file := FileAccess.open(path, FileAccess.READ)
+	if file == null:
+		return
+	var parsed: Variant = JSON.parse_string(file.get_as_text())
+	if typeof(parsed) != TYPE_DICTIONARY:
+		return
+	var disk_keys := PackedStringArray((parsed as Dictionary).get("defeated_spawn_keys", []))
+	for key in disk_keys:
+		if key != "" and not data.defeated_spawn_keys.has(key):
+			data.defeated_spawn_keys.append(key)
 
 
 func read_save(slot: int) -> SaveGameData:

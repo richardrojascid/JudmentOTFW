@@ -13,7 +13,7 @@ Validar el hotfix de combate: Heraldo visible, enemigos que dañan, derrotas per
 
 1. `./tools/detect_import_errors.sh`
 2. `./tools/validate_gdscript.sh`
-3. `./tools/run_headless_tests.sh`
+3. `./tools/run_headless_tests.sh` — usa un `user://` aislado para que una partida abierta no reescriba las derrotas a mitad del test
 4. `SANDBOX_HEADLESS=1 ./tools/run_playable_scene.sh`
 5. `SANDBOX_HEADLESS=1 ./tools/run_technical_sandbox.sh`
 6. Laboratorio: `SANDBOX_HEADLESS=1 PLAYABLE_SCENE=res://scenes/technical/graphics_lab.tscn ./tools/run_playable_scene.sh`

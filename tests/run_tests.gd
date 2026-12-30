@@ -874,7 +874,7 @@ func _clear_hotfix_save_flags() -> void:
 	var save := SaveManager.read_save(0)
 	save.herald_defeated = false
 	save.defeated_spawn_keys = PackedStringArray()
-	SaveManager.write_save(save)
+	SaveManager.write_save(save, true)
 
 
 func _test_hotfix_v0141() -> void:
@@ -937,6 +937,9 @@ func _test_hotfix_v0141() -> void:
 		var recovery := soldier.stats.recovery_sec
 		_assert(recovery < 2.0, "la recuperación del soldado no es un temporizador de 4 s")
 		for _w in 270:
+			# La medida de HP no debe mezclarse con una muerte de ALIA, que restaura encuentros.
+			alia.health.current_health = maxi(alia.health.current_health, 40)
+			alia.hurtbox.set_invulnerable(true)
 			await get_tree().physics_frame
 		_assert(is_instance_valid(soldier) and soldier.health.current_health == hp_after, "el soldado no regenera HP tras más de 4 s")
 		var key := soldier.spawn_key
@@ -945,6 +948,8 @@ func _test_hotfix_v0141() -> void:
 		await get_tree().process_frame
 		await get_tree().process_frame
 		_assert(not is_instance_valid(soldier), "el soldado desaparece al morir")
+		_assert(SaveManager.read_save(0).defeated_spawn_keys.has(key), "la derrota del soldado queda en el guardado")
+		alia.hurtbox.set_invulnerable(true)
 		alia.global_position = Vector2(80, 304)
 		for _a in 20:
 			await get_tree().physics_frame
@@ -954,11 +959,17 @@ func _test_hotfix_v0141() -> void:
 		_assert(_count_spawn_key(key) == 0, "el soldado derrotado no reaparece al reentrar en zona")
 		var director := scene.get_node_or_null("EncounterDirector") as EncounterDirector
 		if director != null:
+			var stale := SaveGameData.new()
+			stale.slot = 0
+			stale.player_current_health = 77
+			SaveManager.write_save(stale)
+			_assert(SaveManager.read_save(0).defeated_spawn_keys.has(key), "una escritura posterior no borra la derrota persistida")
+			_assert(director.is_defeated(key), "el director conserva la derrota por spawn_key")
 			director.start_all()
 			await get_tree().process_frame
 			await get_tree().process_frame
 			_assert(_count_spawn_key(key) == 0, "start_all no duplica ni revive al soldado derrotado")
-			_assert(get_tree().get_nodes_in_group("enemies").size() <= before_count, "no aparecen duplicados al reactivar encuentros")
+			_assert(get_tree().get_nodes_in_group("enemies").size() < before_count, "no aparecen duplicados al reactivar encuentros")
 	alia.global_position = Vector2(180, 304)
 	alia.velocity = Vector2.ZERO
 	alia.set("_facing", 1.0)

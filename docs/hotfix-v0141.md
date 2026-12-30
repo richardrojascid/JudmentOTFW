@@ -61,6 +61,20 @@ La hitbox pesada estaba fija en `(16, -12)`, abajo. La pose era `attack_heavy`. 
 - `./tools/qa_all.sh` tras la implementación: tests headless `passed=382 failed=0`, `RESULT=OK`. Exportación omitida: faltan plantillas. Tras el ajuste de la estela, la suite headless volvió a dar `passed=382 failed=0`.
 - Captura del Heraldo visible y videos cortos de K y de un golpe del soldado, tomados en la Costa con el indicador de versión.
 
+## Inestabilidad posterior de `start_all`
+
+Al reejecutar `./tools/run_headless_tests.sh` en `e774bf1`, el assert `start_all no duplica ni revive al soldado derrotado` fallaba a veces y otras no.
+
+Causa medida: varias partidas de Godot seguían abiertas y reescribían el mismo `user://saves/slot_0.json`. En unos segundos el archivo alternó versión 4 y versión 3, sin `defeated_spawn_keys`. El test guardaba la derrota y, antes de `start_all`, esa escritura ajena podía borrar la clave. Con `XDG_DATA_HOME` aislado, la misma suite pasó de forma repetida. La persistencia dentro de una sola partida no era la que fallaba; el test compartía el guardado con procesos que no conocen esas claves.
+
+Qué se cambió:
+- La suite headless usa un `user://` propio en `tools/qa_output/headless_userdata`.
+- El director recuerda las derrotas de la sesión aunque el disco se reescriba.
+- Una escritura de vida, posición o checkpoint conserva las claves de derrota ya guardadas. Solo la reaparición de ALIA y la limpieza explícita del test las reemplazan.
+- El assert de `start_all` se mantiene. Se añadió la comprobación de que la clave queda en el guardado y de que una escritura posterior no la borra.
+
+Tras ese cambio, tres corridas seguidas de `./tools/run_headless_tests.sh` dieron `passed=385 failed=0`. El conteo sube porque hay asserts nuevos, no porque se haya quitado la comprobación.
+
 ## Pendiente
 
 - Confirmación del propietario. Este documento no declara aprobación.
@@ -73,4 +87,5 @@ La hitbox pesada estaba fija en `(16, -12)`, abajo. La pose era `attack_heavy`. 
 
 - Implementación: `539fd3f`
 - Estela del tajo: `b59b317`
-- HEAD publicado: el indicador de las capturas posteriores a este documento.
+- Documentación previa: `e774bf1`
+- Corrección de la persistencia inestable: el indicador de las capturas posteriores a este documento.

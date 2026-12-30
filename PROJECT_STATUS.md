@@ -17,6 +17,7 @@
 - Heraldo visible con el PNG provisional del hotfix, escala uniforme y pivote al suelo
 - Los cuatro arquetipos y el Heraldo detectan y causan daño real
 - Derrotas persistidas por ID de spawn; sin duplicar al reactivar encuentros
+- La suite headless aísla el guardado; una escritura posterior no borra las derrotas
 - Ataque fuerte K con tajo ascendente provisional
 - Indicador `V0.1.4.1 | rama | commit`
 - Informe en `docs/hotfix-v0141.md`
