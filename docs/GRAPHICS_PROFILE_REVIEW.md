@@ -28,3 +28,7 @@ Estas cifras son de la VM. El objetivo de 60 FPS corresponde al equipo del propi
 
 - Confirmar 60 FPS en hardware real con perfil medio y alto
 - Confirmar Forward+ en Vulkan
+
+## V0.1.7
+
+`low`: movimiento secundario al 50 % y escalado entero clásico. `medium` y `high`: movimiento completo y render a la resolución de la ventana. Mediciones en [consolidation-v017-alia.md](consolidation-v017-alia.md).

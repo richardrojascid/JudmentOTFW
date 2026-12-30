@@ -46,6 +46,10 @@ Estado: **implementada; pendiente de confirmación del propietario.** Detalle en
 
 Estado: **implementada; pendiente de confirmación del propietario.** Detalle en `docs/hotfix-v0162-ataque-j.md`.
 
+## V0.1.7 — Consolidación de combate y animación de ALIA
+
+Estado: **implementada; pendiente de confirmación del propietario.** Cubre de forma provisional las etapas de respiración, animación secundaria e inactividades. Quedan para etapas siguientes la voz japonesa, los poderes aéreos completos y el deterioro visual definitivo. Detalle en `docs/consolidation-v017-alia.md`.
+
 ## V0.2.x y posteriores
 
 Sin planificar en detalle hasta validar V0.1.x en el PC del propietario y definir mapa, Juicio y catálogo de reliquias.

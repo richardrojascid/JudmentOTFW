@@ -4,7 +4,7 @@
 
 - Nombre: Judgment of the Fallen Wings
 - Estudio provisional: Nexora Games
-- Versión documentada: V0.1.3 (pendiente de confirmación del propietario)
+- Versión documentada: V0.1.7 (pendiente de confirmación del propietario)
 - Género previsto: metroidvania / hack and slash
 - Tono: fantasía oscura
 
@@ -21,6 +21,20 @@ Juego comercial multiplataforma con identidad artística original. La referencia
 - Ambientación inicial: Costa del Apocalipsis.
 - Prioridad de jugabilidad 2D con profundidad visual 2.5D.
 - Idioma de implementación: GDScript tipado sobre Godot 4.x estable.
+
+## Alcance de V0.1.7 (implementado)
+
+- Combo ligero de tres golpes distintos: horizontal, diagonal ascendente y remate con salto corto
+- Ataque fuerte ascendente con regreso gradual a la guardia
+- ALIA respira según su estado: tranquila, agitada tras combatir y cansada con poca vida
+- Cabello, alas y faldones reaccionan al movimiento, al viento y al combate. El torso se mueve con sobriedad
+- Tras 10–18 s sin actuar, ALIA se relaja, sacude el cabello y mira alrededor, o estira las alas y suelta plumas
+- Opción para reducir o apagar el movimiento secundario
+- La representación es provisional. Detalle en `docs/consolidation-v017-alia.md`
+
+## Etapas siguientes previstas
+
+Voz japonesa, poderes aéreos completos y deterioro visual definitivo.
 
 ## Alcance de V0.1.3 (implementado)
 
@@ -60,7 +74,7 @@ V0.0.1 valida la base técnica. Incluye estructura modular, `TechnicalSandbox`, 
 
 Estas propuestas no son decisiones confirmadas:
 
-- Resolución lógica 640×360 con escalado entero y salida 1920×1080
+- Resolución lógica 640×360 con escalado fraccionario a la resolución de la ventana (V0.1.7)
 - Lista exacta de plataformas comerciales
 - Moveset definitivo de combate de ALIA
 - Identidad jugable de IRIA y Sariel

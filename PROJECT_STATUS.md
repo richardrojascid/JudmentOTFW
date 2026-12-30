@@ -2,8 +2,9 @@
 
 ## Versión
 
-- Versión en desarrollo: **V0.1.6.2**
-- Estado: **corrección del ataque ligero J implementada, pendiente de que el propietario la juegue. No se declara aprobada.**
+- Versión en desarrollo: **V0.1.7**
+- Estado: **consolidación de combate y animación de ALIA implementada, pendiente de que el propietario la juegue. No se declara aprobada.**
+- V0.1.6.2: corrección del ataque ligero J implementada. **No se declara aprobada.**
 - V0.1.6.1: corrección de la estela del ataque K implementada. **No se declara aprobada.**
 - V0.1.6: primera etapa de Organic Character Evolution implementada. **No se declara aprobada.**
 - V0.1.5: sistema de Juicio implementado; el propietario aceptó ese avance.
@@ -16,6 +17,12 @@
 - V0.1.0: implementada; el propietario la abrió en su PC. **No se declara aprobada en este documento.**
 - V0.0.1: aprobada (2026-12-29)
 - V0.0.2: sustituida por V0.1.0 en `develop`
+
+## Completado en V0.1.7
+
+- J y K verificados con teclado y mando en los tres estados de Juicio; golpes 2 y 3 diferenciados y K suavizado
+- Física secundaria, respiración, inactividades, render nítido, panel y medición de rendimiento
+- Buena parte de la representación es provisional. Clasificación en `docs/consolidation-v017-alia.md`
 
 ## Completado en V0.1.6.2
 
@@ -92,7 +99,9 @@ ALIA, combate, Energía Celestial, Costa 2.5D, clima, parallax, luces, laborator
 
 ## Pendiente
 
-- Confirmación del propietario de V0.1.5, V0.1.4.2, V0.1.4.1, V0.1.4, V0.1.3, V0.1.2, V0.1.1 y V0.1.0
+- Arte por capas y fotogramas definitivos de ALIA
+- Voz japonesa, poderes aéreos completos y deterioro visual definitivo
+- Confirmación del propietario de V0.1.7, V0.1.6.2, V0.1.6.1, V0.1.6, V0.1.5, V0.1.4.2, V0.1.4.1, V0.1.4, V0.1.3, V0.1.2, V0.1.1 y V0.1.0
 - Referencias de la hermana de ALIA: ausentes del paquete V0.1.4
 - Animación del Heraldo, maniquí y retratos de bestiario
 - Arte y animación finales (los atlas V0.1.4 son provisionales)
@@ -102,6 +111,7 @@ ALIA, combate, Energía Celestial, Costa 2.5D, clima, parallax, luces, laborator
 
 ## Riesgos
 
+- El render a resolución de ventana cuesta más; el perfil bajo conserva el escalado anterior
 - FPS de esta VM (llvmpipe) no representa el PC del propietario
 - Presentación de ALIA usa atlas provisional sustituible
 - Balance de combate, energía y criaturas no es definitivo

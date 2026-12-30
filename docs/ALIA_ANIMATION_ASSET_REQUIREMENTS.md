@@ -1,9 +1,9 @@
 # Requisitos de recursos de animación de ALIA
 
-Versión del documento: V0.1.6.2, etapa Organic Character Evolution. Destinatario: dirección artística.
+Versión del documento: V0.1.7, etapa Organic Character Evolution. Destinatario: dirección artística.
 Plan general: [organic-character-evolution.md](organic-character-evolution.md).
 
-De V0.1.6 a V0.1.6.2 no se añaden fotogramas nuevos. Todo lo que se ve hoy procede del atlas provisional de V0.1.4.
+Todo lo que se ve hoy procede del atlas provisional de V0.1.4. V0.1.7 añade cuatro poses derivadas y máscaras de movimiento, ambas provisionales. La clasificación de cada característica y el arte por capas están en el apartado 8.
 
 ## 1. Auditoría del arte integrado
 
@@ -15,7 +15,7 @@ De V0.1.6 a V0.1.6.2 no se añaden fotogramas nuevos. Todo lo que se ve hoy proc
 | Resolución lógica del juego | 640 × 360 |
 | Altura lógica en reposo | 64 px |
 | Escala aplicada | 0.23188, uniforme |
-| Filtro | Nearest |
+| Filtro | Lineal con mipmaps desde V0.1.7 (antes nearest) |
 | Dirección nativa | Derecha. La izquierda se obtiene con `flip_h` |
 | Pivote | Punto de apoyo en el suelo, distinto en cada pose. Se refleja al voltear |
 | Contenido | 16 poses aplanadas: cuerpo, cabello, alas, ropa y espada en una sola imagen |
@@ -52,7 +52,7 @@ Limitaciones observadas: regiones y pivotes irregulares, escala fraccionaria que
 
 | Clip | Nombre | Estado | Poses usadas | fps |
 | --- | --- | --- | --- | --- |
-| `idle` | Reposo | Fotogramas propios | idle_0, idle_1, idle_2, idle_3 | 5.5 |
+| `idle` | Reposo | Fotogramas propios | idle_0 fijo con respiración procedural; los cuatro dibujos si se apaga la física secundaria | 5.5 |
 | `idle_alt` | Reposo alterno | Procedural provisional | idle_1, idle_2, idle_3, idle_0 | 5.5 |
 | `start` | Inicio de movimiento | Procedural provisional | run_0 | 10.0 |
 | `walk` | Caminar | Procedural provisional | run_0, run_1, run_2, run_3 | 7.0 |
@@ -70,9 +70,9 @@ Limitaciones observadas: regiones y pivotes irregulares, escala fraccionaria que
 | `dash` | Dash | Procedural provisional | run_1, run_2 | 14.0 |
 | `glide` | Planeo | Procedural provisional | fall | 6.0 |
 | `light_1` | Ligero 1 | Procedural provisional | run_1, attack_2_clean ×3, idle_0 | 11.0 en laboratorio; en juego sigue las fases del ataque |
-| `light_2` | Ligero 2 | Procedural provisional | attack_1, attack_3 ×3, idle_0 | 11.0 en laboratorio; en juego sigue las fases del ataque |
-| `light_3` | Ligero 3 | Procedural provisional | land, attack_heavy_clean ×3, idle_0 | 9.0 en laboratorio; en juego sigue las fases del ataque |
-| `heavy` | Pesado | Procedural provisional | land, attack_heavy, attack_2, attack_1, attack_1, idle_0 | 8.5 en laboratorio; en juego sigue las fases del ataque |
+| `light_2` | Ligero 2 | Procedural provisional | attack_diag_low, attack_diag_mid, attack_diag_high ×2, idle_0 | 11.0 en laboratorio; en juego sigue las fases del ataque |
+| `light_3` | Ligero 3 | Procedural provisional | attack_1, attack_heavy_clean, attack_slam ×2, idle_0 | 9.0 en laboratorio; en juego sigue las fases del ataque |
+| `heavy` | Pesado | Procedural provisional | land, attack_heavy_clean, attack_2_clean, attack_1 ×2, attack_diag_high, attack_diag_low, attack_3, idle_0 | 10.0 en laboratorio; en juego sigue las fases del ataque |
 | `air` | Ataque aéreo | Procedural provisional | attack_2 | 12.0 |
 | `down` | Ataque descendente | Procedural provisional | attack_heavy | 12.0 |
 | `block` | Bloqueo | Procedural provisional | idle_0 | 8.0 |
@@ -82,9 +82,9 @@ Limitaciones observadas: regiones y pivotes irregulares, escala fraccionaria que
 | `death` | Muerte | Procedural provisional | land | 8.0 |
 | `execute` | Ejecución | Procedural provisional | attack_heavy | 10.0 |
 | `transform` | Transformación | Procedural provisional | idle_2 | 8.0 |
-| `idle_variation_1` | Inactividad 1 | Solo preparado | idle_0 | 8.0 |
-| `idle_variation_2` | Inactividad 2 | Solo preparado | idle_0 | 8.0 |
-| `idle_variation_3` | Inactividad 3 | Solo preparado | idle_0 | 8.0 |
+| `idle_variation_1` | Inactividad A: relajarse | Procedural provisional | idle_0 | 4.0 s |
+| `idle_variation_2` | Inactividad B: cabello y entorno | Procedural provisional | idle_0 | 4.0 s |
+| `idle_variation_3` | Inactividad C: estirar alas | Procedural provisional | idle_0 y plumas | 3.6 s |
 | `wing_flap` | Aleteo | Solo preparado | idle_0 | 12.0 |
 | `air_power` | Poder aéreo | Solo preparado | double_jump | 12.0 |
 
@@ -157,7 +157,7 @@ Reglas de separación:
 
 ## 5. Fotogramas requeridos
 
-Total solicitado: 222 fotogramas en 35 clips. Las duraciones son orientativas y se ajustarán en AnimationLab.
+Total solicitado en la tabla base: 222 fotogramas en 35 clips. El apartado 8 revisa las inactividades y añade clips. Las duraciones son orientativas y se ajustarán en AnimationLab.
 
 | Clip | Fotogramas | fps | Bucle | Celda | Pivote | Intención |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -191,9 +191,9 @@ Total solicitado: 222 fotogramas en 35 clips. Las duraciones son orientativas y 
 | `death` | 10 | 10 | no | 160 × 160 | (80, 144) | Caída y reposo final |
 | `execute` | 12 | 12 | no | 192 × 192 | (96, 176) | Ejecución completa |
 | `transform` | 12 | 12 | no | 192 × 192 | (96, 176) | Transición de forma |
-| `idle_variation_1` | 12 | 10 | no | 160 × 160 | (80, 144) | Gesto corto: revisar la espada |
-| `idle_variation_2` | 14 | 10 | no | 160 × 160 | (80, 144) | Gesto medio: sacudir las alas |
-| `idle_variation_3` | 16 | 10 | no | 160 × 160 | (80, 144) | Gesto largo: mirar al cielo y recogerse |
+| `idle_variation_1` | 12 | 10 | no | 160 × 160 | (80, 144) | A: relajar la postura y apoyar la espada (ver apartado 8) |
+| `idle_variation_2` | 14 | 10 | no | 160 × 160 | (80, 144) | B: acomodar el cabello y observar el entorno (ver apartado 8) |
+| `idle_variation_3` | 16 | 10 | no | 160 × 160 | (80, 144) | C: estirar las alas y soltar plumas (ver apartado 8) |
 | `wing_flap` | 6 | 12 | sí | 160 × 160 | (80, 144) | Batida completa de alas |
 | `air_power` | 10 | 14 | no | 192 × 192 | (96, 176) | Canalización y liberación en el aire |
 
@@ -208,16 +208,16 @@ En los ataques, marcar en los metadatos qué fotogramas son anticipación, activ
 
 ### Ataque pesado ascendente (`heavy`), añadido en V0.1.6.1
 
-La animación actual es **provisional**. Encadena poses prestadas y un desplazamiento corporal de hasta 3 px. No existe ningún fotograma intermedio del tajo ascendente.
+La animación actual es **provisional**. Encadena poses prestadas y un desplazamiento corporal de hasta 3 px. Desde V0.1.7 no usa poses con estela pintada. No existen fotogramas dibujados para el tajo ascendente.
 
 | Fase | Duración | Pose usada hoy | Carencia |
 | --- | --- | --- | --- |
 | Anticipación | 0.18 s | `land` | Es una pose de aterrizaje; falta una carga propia con la espada baja y atrás |
-| Arranque | 0–30 % de 0.24 s | `attack_heavy` | Trae una estela pintada en el sprite |
-| Recorrido medio | 30–60 % de 0.24 s | `attack_2` | Trae una media luna pintada que adelanta a la estela del motor |
+| Arranque | 0–30 % de 0.24 s | `attack_heavy_clean` | Pose prestada de un golpe descendente |
+| Recorrido medio | 30–60 % de 0.24 s | `attack_2_clean` | Pose prestada de un tajo horizontal |
 | Culminación | 60–100 % de 0.24 s | `attack_1` | La espada queda sobre el hombro contrario; falta la extensión final hacia arriba |
-| Sostén | 0–55 % de 0.28 s | `attack_1` | Pose fija |
-| Recuperación | 55–100 % de 0.28 s | `idle_0` | Salto brusco desde la espada en alto hasta el reposo |
+| Sostén | 0–40 % de 0.28 s | `attack_1` | Pose fija |
+| Recuperación | 40–100 % de 0.28 s | `attack_diag_high`, `attack_diag_low`, `attack_3`, `idle_0` | La bajada combina poses de distinto origen |
 
 Reparto de los 10 fotogramas pedidos para `heavy`:
 
@@ -242,21 +242,21 @@ Requisitos específicos:
 
 ### Combo ligero (`light_1`, `light_2`, `light_3`), añadido en V0.1.6.2
 
-Los tres clips son **provisionales**. Cada uno alterna tres poses prestadas y un desplazamiento corporal de 2 a 6 px. `attack_2_clean` y `attack_heavy_clean` son copias de `attack_2` y `attack_heavy` sin la estela pintada y con la hoja repuesta. Faltan todos los fotogramas intermedios del barrido y del regreso a la guardia.
+Los tres clips son **provisionales**. Combinan poses prestadas o derivadas y un desplazamiento corporal de 2 a 7 px. `attack_2_clean` y `attack_heavy_clean` son copias de `attack_2` y `attack_heavy` sin la estela pintada y con la hoja repuesta. Faltan todos los fotogramas intermedios del barrido y del regreso a la guardia.
 
 | Clip | Hoy (anticipación → golpe → regreso) | Carencia principal |
 | --- | --- | --- |
 | `light_1` | `run_1` → `attack_2_clean` → `idle_0` | La anticipación es un paso de carrera; no hay barrido horizontal intermedio |
-| `light_2` | `attack_1` → `attack_3` → `idle_0` | Salto directo de espada alta a espada baja |
-| `light_3` | `land` → `attack_heavy_clean` → `idle_0` | Falta la carga por encima de la cabeza y la extensión del remate |
+| `light_2` | `attack_diag_low` → `attack_diag_mid` → `attack_diag_high` → `idle_0` | Solo gira el brazo; el cuerpo es el de `attack_2` |
+| `light_3` | `attack_1` → `attack_heavy_clean` → `attack_slam` → `idle_0` | Faltan la carga por encima de la cabeza y el paso intermedio de la caída |
 
 Reparto de los fotogramas ya pedidos, en celda de 160 × 160 con pivote (80, 144):
 
 | Clip | Anticipación | Activo | Recuperación | Movimiento |
 | --- | --- | --- | --- | --- |
 | `light_1` (0.06 / 0.14 / 0.24 s) | 1 | 2–3 | 4–6 | Giro de cadera y tajo horizontal a la altura del pecho. Punta de (2, -24) a (51, -32), pasando por (31, -22) |
-| `light_2` (0.05 / 0.13 / 0.24 s) | 1 | 2–3 | 4–6 | Enlaza desde el fotograma 4 de `light_1`. Tajo diagonal descendente de (6, -62) a (35, -6) |
-| `light_3` (0.08 / 0.18 / 0.30 s) | 1–2 | 3–5 | 6–8 | Enlaza desde el fotograma 4 de `light_2`. Carga alta, paso largo y remate hasta el suelo de (0, -73) por (50, -45) a (44, -4) |
+| `light_2` (0.05 / 0.13 / 0.24 s) | 1 | 2–3 | 4–6 | Enlaza desde el fotograma 4 de `light_1`. Tajo diagonal ascendente de (14, -8) a (36, -51) |
+| `light_3` (0.08 / 0.18 / 0.30 s) | 1–2 | 3–5 | 6–8 | Enlaza desde el fotograma 4 de `light_2`. Carga alta con salto corto y remate hasta el suelo de (-4, -73) a (40, -3) |
 
 Recursos adicionales:
 
@@ -278,7 +278,7 @@ Mismas reglas que el ataque pesado: sin estela pintada en cuerpo ni espada, sin 
 - Metadatos: `assets/characters/alia/animations/<clip>/clip.json` con `frames`, `fps`, `loop`, `cell`, `pivot` y `active_frames`.
 - Fuentes: `assets/characters/alia/source/`, fuera de la importación con `.gdignore`.
 
-Estado de integración en V0.1.6: `AliaRig` solo carga automáticamente una imagen fija de prueba en `assets/characters/alia/layers/<capa>/idle.png`, centrada en el anclaje de la capa. La reproducción de tiras por capa se implementará cuando llegue el primer lote. No colocar arte de producción en esa ruta de prueba.
+Estado de integración en V0.1.6: `AliaRig` solo carga automáticamente una imagen fija de prueba en `assets/characters/alia/layers/<capa>/idle.png`, centrada en el anclaje de la capa. La reproducción de tiras por capa se implementará cuando llegue el primer lote. No colocar arte de producción en esa ruta de prueba. V0.1.7 añade los nodos del apartado 8, con la misma limitación: `assets/characters/alia/layers/<Nodo>/idle.png` o `AliaRig.attach_visual()`.
 
 ## 7. Criterios de aceptación
 
@@ -289,3 +289,110 @@ Estado de integración en V0.1.6: `AliaRig` solo carga automáticamente una imag
 - Silueta legible a 1× sobre el fondo oscuro de la Costa.
 - Animación original, sin calcar ni reproducir fotogramas de otros juegos.
 - Autoría y licencia registradas en `ASSET_LICENSES.md`.
+
+## 8. V0.1.7: estado y arte por capas
+
+Detalle técnico en [consolidation-v017-alia.md](consolidation-v017-alia.md).
+
+### Clasificación de cada característica
+
+| Característica | Clasificación | Qué hay hoy |
+| --- | --- | --- |
+| J con una pulsación: fases, hitbox, impacto y regreso | Implementada y probada | Lógica completa con teclado y mando, en ambos lados y en los tres estados de Juicio |
+| Combo de dos y tres, buffer y ventana de continuación | Implementada y probada | Sin cambios de lógica respecto a V0.1.6.2 |
+| Animación corporal y estelas de los tres golpes | Implementada provisionalmente | Poses prestadas y derivadas por código; estelas generadas por código |
+| K: lógica, sincronía y ausencia del rectángulo blanco | Implementada y probada | Verificado en ambos lados y en los tres estados de Juicio |
+| Animación corporal y estela de K | Implementada provisionalmente | Nueve pasos con poses prestadas y derivadas, sin estela pintada |
+| Sistema de resortes (`SecondaryMotionController`) | Implementada y probada | 13 componentes con parámetros propios, paso fijo de 120 Hz y límites |
+| Torso | Implementada provisionalmente | La parte superior del cuerpo se desplaza hasta 1.2 px desde la cadera; las piernas quedan fijas |
+| Pecho independiente | Preparada técnicamente | Resorte propio de hasta 0.5 px, limitado por la armadura. Solo se suma al torso; no hay movimiento localizado |
+| Cabello (raíz, medio y puntas) | Implementada provisionalmente | Desplazamiento continuo de la región de cabello, hasta 4.5 px |
+| Alas: flexión, apertura parcial y reacción | Implementada provisionalmente | Giro de hasta 0.18 rad y extensión de hasta 12 % de la región de alas |
+| Plumas de las alas | Implementada provisionalmente | Ondulación leve sobre la región de alas |
+| Ganchos de aleteo, planeo y poder aéreo | Preparada técnicamente | `flap()`, `set_glide()`, `air_power()` y la señal `wing_event` |
+| Faldones | Implementada provisionalmente | Una sola región de tela roja, hasta 3.5 px |
+| Capa, cintas, correas y accesorios | Preparada técnicamente | Resortes independientes sin arte propio |
+| Armadura rígida separada | Preparada técnicamente | Canal rígido sin oscilación. En el sprite actual la armadura superior acompaña al torso |
+| Ritmo de respiración (normal, tras combatir, cansancio) | Implementada y probada | Automático según combate, esfuerzo y vida |
+| Respiración visible | Implementada provisionalmente | Sube y baja el torso con hombros y cabeza, y mueve cabello y alas |
+| Selector, temporizador e interrupciones de inactividad | Implementada y probada | 10–18 s, sin repetir seguidas, corte inmediato |
+| Inactividad A: relajar la postura | Implementada provisionalmente | Baja hombros y cabeza y recoge las alas |
+| Inactividad A: apoyar la espada | Pendiente de recursos artísticos | La espada va pintada en la mano |
+| Inactividad B: sacudir el cabello y mirar atrás | Implementada provisionalmente | Latigazo de cabello y volteo visual del cuerpo |
+| Inactividad B: acomodar el cabello con la mano | Pendiente de recursos artísticos | No hay pose de brazo levantado |
+| Inactividad C: estirar las alas y soltar plumas | Implementada provisionalmente | Apertura parcial, dos batidas y siete plumas luminosas dibujadas por código |
+| Render nítido y escalado fraccionario | Implementada y probada | Aprovecha la resolución que ya tenía el atlas |
+| Arte definitivo de alta definición | Pendiente de recursos artísticos | No existe una fuente de mayor resolución en el repositorio |
+| Arquitectura por capas | Preparada técnicamente | Ocho nodos visuales vacíos y tres controladores |
+| Panel de AnimationLab y preferencia completo/reducido/apagado | Implementada y probada | La preferencia dura solo la sesión, igual que el resto de ajustes |
+| Orientación de enemigos y jefe | Implementada y probada | Cubierta por las pruebas de V0.1.6 |
+| Modo de medición de rendimiento | Implementada y probada | Guardado en memoria y sin eventos de entrada |
+| Voz japonesa, poderes aéreos completos y deterioro visual | Pendiente de recursos artísticos | Etapas siguientes |
+
+### Recursos derivados provisionales
+
+Generados con `tools/build_v017_alia_layers.py` en `assets/characters/alia/derived_v017/`. Los PNG originales se conservan intactos.
+
+| Recurso | Dimensiones | Origen |
+| --- | --- | --- |
+| `poses/attack_diag_low.png`, `attack_diag_mid.png`, `attack_diag_high.png` | 307 × 273 | `attack_2` sin estela, con brazo y espada girados |
+| `poses/attack_slam.png` | 298 × 269 | `attack_heavy` sin estela, con la espada hacia el suelo |
+| `masks/<pose>.png` (22) | Región de la pose + 32 px por lado | Máscaras de peso: R cabello, G alas, B faldones |
+| `rig.json` | — | Anclajes de cabeza, raíz del ala y cadera por pose |
+
+### Resolución para alta definición
+
+El apartado 2 describe pixel art nativo a 1×. Para conservar una definición parecida a la que muestra V0.1.7 en una pantalla de 1080p, se propone entregar a 3×. La decisión entre 1× y 3× corresponde a dirección artística y al propietario. En ambos casos ALIA mide 64 unidades lógicas y las colisiones no cambian.
+
+| Campo | 1× | 3× (propuesta) |
+| --- | --- | --- |
+| Altura del personaje en el archivo | 64 px | 192 px |
+| Escala en motor | 1.0 | 1/3 |
+| Celda estándar / pivote | 128 × 128 / (64, 112) | 384 × 384 / (192, 336) |
+| Celda amplia / pivote | 160 × 160 / (80, 144) | 480 × 480 / (240, 432) |
+| Celda máxima / pivote | 192 × 192 / (96, 176) | 576 × 576 / (288, 528) |
+| Hoja | Tira de una fila | Rejilla de hasta 4096 px por lado, con `columns` en `clip.json` |
+
+### Capas por nodo
+
+De atrás hacia delante. Anclajes y recorridos en unidades lógicas respecto al pivote, mirando a la derecha. Multiplicar por 3 si se entrega a 3×.
+
+| Nodo | Archivo de capa | Contenido | Anclaje | Canal | Recorrido / giro máx. |
+| --- | --- | --- | --- | --- | --- |
+| `WingVisual` | `wings` | Ambas alas, con la raíz oculta tras la espalda | (-2, -44) | `wings` | 3 / 8° |
+| `WingVisual` | `feathers` | Plumas largas exteriores | (-2, -44) | `feathers` | 5 / 17° |
+| `HairVisual` | `hair_back` | Melena posterior | (4, -52) | `hair` | 4 / 13° |
+| `ClothingVisual` | `cape` | Capa, si el diseño final la incluye | (2, -44) | `cape` | 4 / 11° |
+| `ClothingVisual` | `cloth_back` | Faldones traseros | (2, -30) | `cloth` | 3.5 / 11° |
+| `BodyVisual` | `body` | Piernas y base del cuerpo | (0, 0) | — | 0 |
+| `TorsoVisual` | `torso` | Tronco y brazos | (6, -38) | `torso` | 1.2 / 3° |
+| `TorsoVisual` | `chest` | Zona del pecho, solo si el diseño la separa | (6, -40) | `chest` | 0.5 / 1° |
+| `ClothingVisual` | `cloth_front` | Faldones delanteros | (4, -30) | `cloth` | 3.5 / 11° |
+| `ClothingVisual` | `ribbons`, `straps`, `accessories` | Cintas, correas y colgantes | (4, -30) | el mismo nombre | 5 / 20°, 1.5 / 9°, 1.5 / 11° |
+| `ArmorVisual` | `armor` | Peto, hombreras y piezas metálicas | (6, -36) | `armor` | Rígida, acompaña al torso |
+| `HeadVisual` | `head` | Cabeza y rostro | (6, -50) | `torso` | 1.2 |
+| `HairVisual` | `hair_front` | Flequillo y mechones | (6, -54) | `hair` | 4 / 13° |
+| `WeaponVisual` | `weapon` | Espada sin estela | (2, -32) | — | 0 |
+
+- Cada nodo admite hoy una imagen. Las subcapas de un mismo nodo se conectarán como hijos cuando llegue el primer lote.
+- Para cabello segmentado, entregar `hair_back` en tres tramos (`hair`, `hair_mid`, `hair_tip`) con 2 unidades de solape.
+- El movimiento del pecho será sobrio y quedará contenido por la armadura.
+- `CombatEffects` recibe las estelas definitivas de `vfx_front` y `vfx_back`.
+
+### Animaciones nuevas o revisadas
+
+Mismas celdas y pivotes del apartado 5. Sustituyen las filas equivalentes.
+
+| Clip | Fotogramas | fps | Bucle | Celda 1× | Contenido |
+| --- | --- | --- | --- | --- | --- |
+| `idle` | 8 | 8 | sí | 128 × 128 | Respiración normal. El motor ajusta el ritmo |
+| `idle_combat` | 8 | 12 | sí | 128 × 128 | Respiración rápida tras combatir, guardia tensa |
+| `idle_tired` | 10 | 10 | sí | 128 × 128 | Respiración profunda, hombros caídos |
+| `idle_variation_1` | 24 | 8 | no | 160 × 160 | A: relaja la postura, clava o apoya la espada, descansa y la recupera |
+| `idle_variation_2` | 24 | 8 | no | 160 × 160 | B: aparta el cabello con la mano libre, mira atrás y vuelve al frente |
+| `idle_variation_3` | 22 | 8 | no | 192 × 192 | C: recoge, estira las alas, bate dos veces y las pliega. Marcar `feather_frame` |
+| `wing_open` / `wing_close` | 4 cada uno | 14 | no | 192 × 192 | Solo capa `wings` |
+| `wing_flap` | 6 | 12 | sí | 160 × 160 | Batida completa, capa `wings` |
+| `feather_particle` | 4 | 8 | sí | 8 × 8 | Pluma luminosa suelta, pivote (4, 4) |
+
+Las tres inactividades empiezan y terminan en el primer fotograma de `idle` y deben poder cortarse en cualquier fotograma.

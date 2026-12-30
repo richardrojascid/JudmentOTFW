@@ -91,7 +91,7 @@ Las colisiones permanecen en `AliaMarker` y `AliaCombat`.
 
 ## 5. Etapas futuras
 
-Ninguna de estas etapas está implementada. El orden es una propuesta y cada una requiere aprobación.
+V0.1.7 adelanta de forma provisional las etapas 2 y 3 y parte de la 5. Ver [consolidation-v017-alia.md](consolidation-v017-alia.md). La versión con arte definitivo sigue pendiente. El orden es una propuesta y cada una requiere aprobación.
 
 ### Etapa 1 — Arte de locomoción por capas
 Producir el primer lote de [ALIA_ANIMATION_ASSET_REQUIREMENTS.md](ALIA_ANIMATION_ASSET_REQUIREMENTS.md) y ampliar `AliaRig` para reproducir tiras sincronizadas. Retirar los desplazamientos provisionales de cada clip que reciba arte.
@@ -124,3 +124,7 @@ Criterio: cada estado se reconoce a 1× y se restaura al reaparecer.
 ## 6. Herramientas
 
 AnimationLab se abre con F9. Controles en [CONTROLS.md](../CONTROLS.md). Pruebas en `tests/organic_v016_tests.gd`.
+
+## 7. V0.1.7
+
+Añade `SecondarySpring`, `AliaBreathing`, `AliaIdleController`, `AliaBodyRenderer` y los nodos `*Visual` de `AliaRig`. Pruebas en `tests/consolidation_v017_tests.gd`.

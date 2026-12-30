@@ -21,6 +21,18 @@ Propuesta aplicada, pendiente de confirmación del propietario:
 - Filtro nearest
 - Sin distorsión de escala no entera como objetivo
 
+## Presentación de ALIA en V0.1.7
+
+Propuesta aplicada, pendiente de confirmación del propietario:
+
+- Objetivo de High Detail Pixel Art coherente con el escenario 2.5D
+- ALIA se dibuja a la resolución de la ventana con filtrado lineal y mipmaps, sin enfoque artificial
+- La luz directa sobre ALIA se reduce al 70 % para conservar rostro y cabello
+- Movimiento secundario contenido: cabello hasta 4.5 px, faldones 3.5 px, torso 1.2 px. El pecho no tiene movimiento localizado
+- El metal rígido no ondula. Las poses y máscaras de `assets/characters/alia/derived_v017/` son provisionales
+- Aura de Juicio suave detrás del personaje
+- Especificación de capas en `docs/ALIA_ANIMATION_ASSET_REQUIREMENTS.md`
+
 ## Recursos provisionales
 
 Todo lo que está en `assets/provisional/` es un marcador técnico original:

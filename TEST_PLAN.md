@@ -1,4 +1,4 @@
-# Plan de pruebas — V0.1.6.2
+# Plan de pruebas — V0.1.7
 
 ## Objetivo
 
@@ -22,6 +22,22 @@ Validar el hotfix de combate: Heraldo visible, enemigos que dañan, derrotas per
 9. `./tools/qa_all.sh`
 10. FPS con display: `godot --path . --scene res://tools/measure_fps_runner.tscn`
 11. Captura: `godot --path . --scene res://tools/capture_v014.tscn -- --out-dir=ruta --shot=idle`
+
+12. Rendimiento aislado: `godot --path . res://tools/benchmark_v017.tscn -- --isolated-save`
+
+## Criterios de aceptación V0.1.7
+
+Cubiertos por `tests/consolidation_v017_tests.gd`.
+
+- J, combo y K desde la escena principal, con teclado y mando, en ambos lados y en los tres estados de Juicio
+- Golpes 2 y 3 sin poses compartidas; K sin estela pintada y con regreso gradual
+- Resortes estables, acotados e independientes de los FPS
+- Respuesta a carrera, frenado, giro, salto, caída, aterrizaje, dash, ataque y daño
+- Tres ritmos de respiración sin mover el cuerpo físico
+- Inactividades entre 10 y 18 s, sin repetición, interrumpidas por entrada, daño y amenaza
+- Mipmaps, escalado fraccionario, perfiles y preferencia
+- Panel de AnimationLab y guardado aislado
+- La orientación de enemigos sigue cubierta por `tests/organic_v016_tests.gd`
 
 ## Criterios de aceptación V0.1.6.2
 
@@ -122,6 +138,7 @@ Balance fino, mando real, Forward+ en Vulkan, 60 FPS en RTX 3050, arte final.
 
 ## Registro
 
+`docs/consolidation-v017-alia.md`  
 `docs/hotfix-v0141.md`  
 `docs/v014-visual-recovery.md`  
 `docs/v013-closing-report.md`

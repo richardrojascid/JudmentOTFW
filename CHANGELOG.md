@@ -1,5 +1,30 @@
 # Changelog
 
+## V0.1.7 — 2026-12-30
+
+Consolidación de combate y animación de ALIA. **Pendiente de que el propietario la juegue.** No se declara aprobada.
+
+### Añadido
+
+- Sistema modular de física secundaria con 13 componentes
+- Movimiento provisional de cabello, alas, faldones y torso mediante máscaras derivadas
+- Respiración normal, tras combatir y de cansancio
+- Tres animaciones de inactividad provisionales, interrumpibles
+- Nodos de arquitectura por capas y ganchos de alas
+- Panel de ajuste con comparación antes/después en AnimationLab (Y, Z, 7/8/9/0)
+- Opción de movimiento secundario en el menú de pausa
+- Medición de rendimiento aislada (`tools/benchmark_v017.tscn`)
+- Pruebas en `tests/consolidation_v017_tests.gd`
+
+### Cambiado
+
+- El golpe 2 de J es diagonal ascendente y el golpe 3 salta y remata contra el suelo
+- K usa poses sin estela pintada y baja la espada en varios pasos
+- Render a la resolución de la ventana con escalado fraccionario en los perfiles medio y alto
+- ALIA con mipmaps y menos luz directa
+- Aura de Juicio detrás de ALIA
+- Detalle en `docs/consolidation-v017-alia.md`
+
 ## V0.1.6.2 — 2026-12-30
 
 Corrección del ataque ligero (J). **Pendiente de que el propietario lo juegue.** No se declara aprobado.

@@ -1,4 +1,4 @@
-# Controles — Judgment of the Fallen Wings V0.1.6.2
+# Controles — Judgment of the Fallen Wings V0.1.7
 
 Todas las acciones pasan por `InputMap` y se registran en `App._ensure_input_map()`. Preparado para reasignación: cambiar las teclas de una acción no exige tocar el controlador.
 
@@ -56,12 +56,16 @@ godot --path . --scene res://scenes/technical/animation_lab.tscn
 | Tab | Alternar vista previa y control en vivo |
 | 1 / 2 / 3 | Probar salto / doble salto / aterrizaje |
 | 4 / 5 / 6 | Probar giro / caminar y correr / dash |
+| Y | Abrir o cerrar el panel de física secundaria |
+| Z | Comparar antes y después |
+| 7 / 8 / 9 | Inactividad A / B / C sin esperar |
+| 0 | Inactividad al azar |
 | G | Cambiar el viento |
 | I | Iniciar o detener el registro de FPS (`user://animation_lab_fps.csv`) |
 | R | Reiniciar |
 | F6 | Volver a la Costa |
 
-En modo en vivo se usan los controles normales de ALIA.
+En modo en vivo se usan los controles normales de ALIA. Para abrir directamente el panel: `godot --path . res://scenes/technical/animation_lab.tscn -- --panel`.
 
 ## Parry
 
@@ -71,10 +75,14 @@ Contraataque: J / X durante la ventana posterior a un parry perfecto.
 
 ## Combos y precisión
 
-El combo ligero son tres golpes con J: horizontal, diagonal y final. Cada pulsación ejecuta un golpe completo aunque se suelte la tecla, y mantenerla no repite. Una pulsación durante los golpes 1 y 2 queda guardada para el siguiente. Tras terminar un golpe hay 0.3 s para continuar el combo. Los dos primeros golpes apenas empujan y el tercero aleja al enemigo. Pulsar demasiado rápido aplica penalización de daño (`mash_damage_scale`). El buffer de entrada guarda un ataque pulsado un poco antes de poder ejecutarlo.
+El combo ligero son tres golpes con J: horizontal, diagonal ascendente y final. Cada pulsación ejecuta un golpe completo aunque se suelte la tecla, y mantenerla no repite. Una pulsación durante los golpes 1 y 2 queda guardada para el siguiente. Tras terminar un golpe hay 0.3 s para continuar el combo. Los dos primeros golpes apenas empujan y el tercero aleja al enemigo. Pulsar demasiado rápido aplica penalización de daño (`mash_damage_scale`). El buffer de entrada guarda un ataque pulsado un poco antes de poder ejecutarlo.
 
 Dash ofensivo: L + J a la vez, si hay energía.
 
 ## Desarrollo
 
 En builds de depuración, `judgment/dev_unlock_all_abilities=true` y `App.DEV_UNLOCK_ALL_ABILITIES` dejan todas las habilidades disponibles para probar. En una exportación comercial hay que desactivar ese flag para respetar el desbloqueo progresivo.
+
+## Movimiento secundario
+
+En el menú de pausa (Esc) se elige completo, reducido o apagado. Las inactividades aparecen tras 10–18 s sin tocar nada y se cortan con cualquier entrada.

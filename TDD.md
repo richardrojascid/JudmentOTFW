@@ -24,7 +24,7 @@ assets/provisional/v011/     marcadores provisionales V0.1.1
 assets/provisional/v012/     marcadores provisionales V0.1.2
 assets/provisional/v013/     marcadores provisionales V0.1.3
 assets/references/           manifiesto de referencias ALIA/IRIA (originales ausentes)
-assets/characters/alia/      carpetas de producción vacías de arte final
+assets/characters/alia/      carpetas de producción, derivados provisionales y shader de V0.1.7
 data/player/                 movimiento, combate, energía, habilidades, manifiesto
 data/enemies/                EnemyStats por arquetipo
 data/encounters/             catálogo de encuentros de la Costa
@@ -32,7 +32,7 @@ data/graphics/               perfiles gráficos
 data/weather/                presets de clima
 scenes/presentation/         DepthStage y WeatherRig
 scenes/world/                Costa jugable
-scenes/technical/            TechnicalSandbox, GraphicsLab, CombatLab y EnemyLab
+scenes/technical/            TechnicalSandbox, GraphicsLab, CombatLab, EnemyLab y AnimationLab
 scripts/enemies/             framework de criaturas e IA
 scripts/presentation/        ALIA visual, profundidad, VFX
 scripts/systems/             clima, combate, bestiario, stubs
@@ -73,13 +73,24 @@ scripts/systems/             clima, combate, bestiario, stubs
 - Manifiesto de ALIA: `data/player/alia_animation_manifest.json`
 - Manifiesto de referencias: `assets/references/alia_iria_manifest.json`
 
+## Animación de ALIA V0.1.7
+
+- `SecondarySpring` y `AliaSecondaryMotion`: resortes amortiguados por componente con paso fijo de 120 Hz
+- `AliaBreathing`: ritmo normal, tras combatir y cansancio
+- `AliaIdleController`: temporizador, selección e interrupción de inactividades
+- `AliaBodyRenderer` y `alia_body.gdshader`: dibujo con mipmaps y desplazamiento por regiones enmascaradas
+- `AliaRig`: nodos `*Visual` para arte separado; `CombatEffects`, `SecondaryMotionController` y `AnimationController` bajo `AliaPresentation`
+- `AnimationLabPanel`: ajuste y comparación antes/después
+- `SaveManager.isolate()`: guardado solo en memoria para `tools/benchmark_v017.tscn`
+- Detalle en `docs/consolidation-v017-alia.md`
+
 ## Perfiles gráficos
 
 - `low`: sin partículas, shaders, niebla, sombras ni postproceso; clima reducido
 - `medium`: partículas, shaders, niebla y sombras moderadas
 - `high`: más partículas, luces, niebla y postproceso de tinte; declara Forward+ como objetivo
 
-El renderer por defecto sigue siendo `gl_compatibility`.
+El renderer por defecto sigue siendo `gl_compatibility`. Desde V0.1.7 `low` usa movimiento secundario al 50 % y escalado clásico; `medium` y `high` usan movimiento completo y render a resolución de ventana.
 
 ## Guardado
 
@@ -87,7 +98,8 @@ JSON local versión 4. Añade bestiario descubierto, derrotas y `herald_defeated
 
 ## Resolución y rendimiento
 
-- Viewport lógico 640×360, stretch viewport, nearest, snap 2D
+- Espacio lógico 640×360, stretch `canvas_items` fraccionario (`viewport` entero en `low`), nearest en el escenario, lineal con mipmaps en ALIA, snap 2D
+- Medición: `godot --path . res://tools/benchmark_v017.tscn -- --isolated-save`
 - Enemigos lejanos desactivan física; proyectiles en pool; partículas con tope
 - Objetivo: 60 FPS en el equipo de referencia del propietario
 - Las mediciones de la VM llvmpipe no sustituyen esa validación

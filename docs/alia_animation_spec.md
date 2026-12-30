@@ -66,3 +66,7 @@ Cuando exista arte definitivo, colgar sprites hijos de esos anclajes.
 - Neutral: sin capa
 - Expiación: `alia_expiacion_tint_provisional.png`
 - Condena: `alia_condena_tint_provisional.png`
+
+## V0.1.7
+
+La especificación vigente y la clasificación de cada característica están en [ALIA_ANIMATION_ASSET_REQUIREMENTS.md](ALIA_ANIMATION_ASSET_REQUIREMENTS.md).
