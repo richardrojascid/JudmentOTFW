@@ -47,6 +47,18 @@ func tick(delta: float) -> void:
 			end_attack()
 
 
+## Coloca la hitbox inactiva delante del enemigo. No mueve un golpe ya en curso.
+func align_idle_hitbox(facing_sign: float) -> void:
+	if facing_sign == 0.0 or _active_timer > 0.0:
+		return
+	facing = signf(facing_sign)
+	if hitbox == null or hitbox.active:
+		return
+	if hitbox.position.x != 0.0:
+		hitbox.position.x = absf(hitbox.position.x) * facing
+	hitbox.knockback_x = absf(hitbox.knockback_x) * facing
+
+
 func can_attack() -> bool:
 	return cooldown <= 0.0 and stats != null and not stats.is_dummy
 
@@ -189,9 +201,11 @@ func _fire_bolt() -> void:
 	_ensure_pool()
 	if _projectile_pool == null or host == null:
 		return
+	var target := host.get_tree().get_first_node_in_group("alia_marker") as Node2D
+	if target != null and absf(target.global_position.x - host.global_position.x) > 1.0:
+		facing = signf(target.global_position.x - host.global_position.x)
 	var origin := host.global_position + Vector2(12.0 * facing, -12.0)
 	var dir := Vector2(facing, 0.0)
-	var target := host.get_tree().get_first_node_in_group("alia_marker") as Node2D
 	if target != null:
 		dir = (target.global_position + Vector2(0, -12) - origin).normalized()
 	var dmg := stats.damage if stats != null else 10

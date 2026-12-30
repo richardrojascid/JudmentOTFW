@@ -7,7 +7,17 @@ const GRAVITY: float = 640.0
 
 var host: CharacterBody2D
 var stats: EnemyStats
-var facing: float = 1.0
+var facing_controller: EnemyFacing
+## Dirección lógica. Cuando hay EnemyFacing, este es la única fuente de verdad.
+var facing: float:
+	get:
+		return facing_controller.direction if facing_controller != null else _facing
+	set(value):
+		if facing_controller != null:
+			facing_controller.set_direction(value)
+		elif value != 0.0:
+			_facing = signf(value)
+var _facing: float = 1.0
 var patrol_origin: float = 0.0
 var knockback: Vector2 = Vector2.ZERO
 
@@ -43,13 +53,18 @@ func chase(target: Node2D, speed: float, sensors: EnemySensors) -> void:
 	if target == null:
 		host.velocity.x = 0.0
 		return
-	var dir := signf(target.global_position.x - host.global_position.x)
-	if dir != 0.0:
+	var dx: float = target.global_position.x - host.global_position.x
+	var dir := signf(dx)
+	var inside_deadzone: bool = false
+	if facing_controller != null:
+		facing_controller.face_delta(dx)
+		inside_deadzone = absf(dx) <= facing_controller.tolerance
+	elif dir != 0.0:
 		facing = dir
 	if sensors != null and (sensors.at_ledge or sensors.at_wall) and (stats == null or not stats.flying):
 		host.velocity.x = 0.0
 		return
-	host.velocity.x = facing * speed
+	host.velocity.x = 0.0 if inside_deadzone else facing * speed
 	if stats != null and stats.flying:
 		var desired_y := target.global_position.y - 48.0
 		host.velocity.y = clampf(desired_y - host.global_position.y, -speed, speed)
@@ -60,20 +75,26 @@ func retreat(from: Node2D, speed: float) -> void:
 		host.velocity.x = -facing * speed
 		return
 	var dir := signf(host.global_position.x - from.global_position.x)
-	if dir != 0.0:
+	if facing_controller != null:
+		# Retrocede sin dar la espalda al objetivo.
+		facing_controller.face_delta(from.global_position.x - host.global_position.x)
+		if dir == 0.0:
+			dir = -facing
+	elif dir != 0.0:
 		facing = dir
 	host.velocity.x = dir * speed
 	if stats != null and stats.flying:
 		host.velocity.y = -speed * 0.35
 
 
-func return_home(home: Vector2, speed: float) -> void:
+func return_home(home: Vector2, speed: float, keep_facing: bool = false) -> void:
 	var dir := signf(home.x - host.global_position.x)
 	if absf(home.x - host.global_position.x) < 3.0:
 		host.velocity.x = 0.0
 	else:
-		facing = dir if dir != 0.0 else facing
-		host.velocity.x = facing * speed
+		if not keep_facing:
+			facing = dir if dir != 0.0 else facing
+		host.velocity.x = dir * speed
 	if stats != null and stats.flying:
 		host.velocity.y = clampf(home.y - host.global_position.y, -speed, speed)
 

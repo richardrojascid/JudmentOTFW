@@ -30,3 +30,5 @@ description_key = "bestiary.soldier.desc"
 patterns = PackedStringArray("melee")
 body_size = Vector2(14, 26)
 sprite_offset = Vector2(0, -14)
+sprite_native_facing = -1.0
+facing_tolerance = 6.0

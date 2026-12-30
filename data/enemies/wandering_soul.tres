@@ -30,3 +30,5 @@ description_key = "bestiary.soul.desc"
 patterns = PackedStringArray("bolt")
 body_size = Vector2(14, 18)
 sprite_offset = Vector2(0, -10)
+sprite_native_facing = -1.0
+facing_tolerance = 10.0

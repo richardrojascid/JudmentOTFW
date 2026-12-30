@@ -22,3 +22,6 @@ description_key = "bestiary.dummy.desc"
 patterns = PackedStringArray()
 body_size = Vector2(14, 26)
 sprite_offset = Vector2(0, -14)
+sprite_native_facing = 0.0
+fallback_native_facing = 0.0
+facing_tolerance = 8.0

@@ -30,3 +30,5 @@ description_key = "bestiary.winged.desc"
 patterns = PackedStringArray("dive")
 body_size = Vector2(18, 16)
 sprite_offset = Vector2(0, -10)
+sprite_native_facing = -1.0
+facing_tolerance = 10.0

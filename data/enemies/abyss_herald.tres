@@ -31,3 +31,5 @@ description_key = "bestiary.herald.desc"
 patterns = PackedStringArray("melee", "area", "shockwave")
 body_size = Vector2(20, 36)
 sprite_offset = Vector2(0, -20)
+sprite_native_facing = -1.0
+facing_tolerance = 14.0

@@ -30,3 +30,5 @@ description_key = "bestiary.guardian.desc"
 patterns = PackedStringArray("slam")
 body_size = Vector2(20, 32)
 sprite_offset = Vector2(0, -17)
+sprite_native_facing = -1.0
+facing_tolerance = 10.0

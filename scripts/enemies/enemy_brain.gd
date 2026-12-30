@@ -15,6 +15,9 @@ var intro_done: bool = false
 var announced_pattern: String = ""
 var boss_profile: BossFightProfile
 var _block_gap: float = 0.0
+var _dive_direction: Vector2 = Vector2.ZERO
+## Distancia a la que un enemigo que vuelve a su zona sigue vigilando a ALIA.
+const WATCH_DISTANCE: float = 96.0
 
 
 func setup(owner_enemy: EnemyBase, owner_stats: EnemyStats) -> void:
@@ -50,6 +53,7 @@ func tick(delta: float) -> void:
 	timer = maxf(timer - delta, 0.0)
 	_block_gap = maxf(_block_gap - delta, 0.0)
 	host.movement.apply_gravity(delta)
+	_update_facing()
 	match state:
 		BrainState.INTRO:
 			host.movement.stop_horizontal()
@@ -64,13 +68,15 @@ func tick(delta: float) -> void:
 			elif timer <= 0.0:
 				_change_state(BrainState.PATROL)
 		BrainState.PATROL:
-			host.movement.patrol(stats.move_speed, host.sensors)
+			if _watching_outside_zone():
+				host.movement.stop_horizontal()
+			else:
+				host.movement.patrol(stats.move_speed, host.sensors)
 			host.movement.hover(delta)
 			if host.sensors.in_detect_range():
 				_change_state(BrainState.ALERT, 0.22)
 		BrainState.ALERT:
 			host.movement.stop_horizontal()
-			host.movement.facing = host.sensors.facing_to_target()
 			if not host.sensors.in_detect_range():
 				_change_state(BrainState.PATROL)
 			elif timer <= 0.0:
@@ -84,8 +90,7 @@ func tick(delta: float) -> void:
 				_begin_attack()
 		BrainState.ATTACK:
 			if host.combat._pattern == "dive" and host.sensors.target != null:
-				var dive_dir := (host.sensors.target.global_position - host.global_position).normalized()
-				host.velocity = dive_dir * 200.0
+				host.velocity = _dive_velocity()
 			else:
 				host.movement.stop_horizontal()
 			if timer <= 0.0 and host.combat._active_timer <= 0.0:
@@ -110,7 +115,7 @@ func tick(delta: float) -> void:
 			if timer <= 0.0:
 				_change_state(BrainState.RECOVERY, stats.recovery_sec)
 		BrainState.RETURN:
-			host.movement.return_home(host.home_position, stats.move_speed)
+			host.movement.return_home(host.home_position, stats.move_speed, _watching_target())
 			if host.global_position.distance_to(host.home_position) < 6.0:
 				_change_state(BrainState.PATROL)
 			elif host.sensors.in_detect_range() and not host.sensors.outside_zone:
@@ -122,9 +127,84 @@ func tick(delta: float) -> void:
 		_change_state(BrainState.RETURN)
 
 
+## Mantiene la mirada en ALIA fuera de los ataques comprometidos.
+func _update_facing() -> void:
+	var facing_ctl: EnemyFacing = host.facing_controller
+	if facing_ctl == null:
+		return
+	if state != BrainState.TELEGRAPH and state != BrainState.ATTACK:
+		facing_ctl.unlock()
+	var target: Node2D = host.sensors.target
+	if target == null or not is_instance_valid(target):
+		return
+	var dx: float = target.global_position.x - host.global_position.x
+	match state:
+		BrainState.INTRO, BrainState.ALERT, BrainState.CHASE, BrainState.RETREAT, BrainState.RECOVERY:
+			facing_ctl.face_delta(dx)
+		BrainState.TELEGRAPH, BrainState.ATTACK:
+			# Solo llega a girar si el patrón no bloquea la dirección.
+			facing_ctl.face_delta(dx)
+		BrainState.IDLE:
+			if host.sensors.in_detect_range() or _watching_target():
+				facing_ctl.face_delta(dx)
+		BrainState.RETURN:
+			if _watching_target():
+				facing_ctl.face_delta(dx)
+		BrainState.PATROL:
+			if _watching_outside_zone():
+				facing_ctl.face_delta(dx)
+
+
+func _watching_target() -> bool:
+	return host.sensors.target != null and host.sensors.can_see_target and host.sensors.distance_to_target <= WATCH_DISTANCE
+
+
+func _watching_outside_zone() -> bool:
+	return host.sensors.outside_zone and _watching_target()
+
+
+func _locks_facing(pattern: String) -> bool:
+	return not stats.facing_free_patterns.has(pattern)
+
+
+func _commit_facing(pattern: String) -> void:
+	var facing_ctl: EnemyFacing = host.facing_controller
+	if facing_ctl == null:
+		return
+	facing_ctl.unlock()
+	if host.sensors.target != null:
+		facing_ctl.commit_towards(host.sensors.target.global_position.x - host.global_position.x)
+	if _locks_facing(pattern):
+		facing_ctl.lock()
+
+
+func _release_facing() -> void:
+	var facing_ctl: EnemyFacing = host.facing_controller
+	if facing_ctl == null:
+		return
+	facing_ctl.unlock()
+	if host.sensors.target != null and is_instance_valid(host.sensors.target):
+		facing_ctl.face_target(host.global_position.x, host.sensors.target.global_position.x)
+
+
+func _dive_velocity() -> Vector2:
+	var to_target: Vector2 = host.sensors.target.global_position - host.global_position
+	var dive_dir: Vector2 = to_target.normalized()
+	var facing_ctl: EnemyFacing = host.facing_controller
+	if facing_ctl != null and facing_ctl.locked:
+		# La picada conserva el lado comprometido. Si ALIA cruza, sigue la trayectoria inicial.
+		if to_target.x * facing_ctl.direction < 0.0:
+			dive_dir = _dive_direction
+		else:
+			_dive_direction = dive_dir
+	return dive_dir * 200.0
+
+
 func on_stagger() -> void:
 	if state == BrainState.DEATH:
 		return
+	if host.facing_controller != null:
+		host.facing_controller.unlock()
 	_change_state(BrainState.STAGGER)
 
 
@@ -140,6 +220,9 @@ func reset_brain() -> void:
 	_block_gap = 0.0
 	host.stun_timer = 0.0
 	announced_pattern = ""
+	_dive_direction = Vector2.ZERO
+	if host.facing_controller != null:
+		host.facing_controller.reset()
 	if stats != null and stats.is_miniboss:
 		boss_profile = BossFightProfile.for_id(stats.enemy_id)
 		state = BrainState.INTRO
@@ -181,6 +264,7 @@ func _tick_chase(_delta: float) -> void:
 				boss_profile = BossFightProfile.for_id(stats.enemy_id)
 			telegraph = boss_profile.telegraph_for_phase(phase)
 			host.combat.boss_profile = boss_profile
+		_commit_facing(announced_pattern)
 		host.combat.announce_pattern(announced_pattern, phase, host.movement.facing)
 		host.combat.begin_telegraph()
 		_change_state(BrainState.TELEGRAPH, telegraph)
@@ -201,22 +285,25 @@ func _position_soul() -> void:
 		host.movement.chase(target, stats.move_speed, host.sensors)
 	else:
 		host.movement.stop_horizontal()
-		host.movement.facing = host.sensors.facing_to_target()
 
 
 func _begin_attack() -> void:
 	var pattern := announced_pattern if announced_pattern != "" else _next_pattern()
 	announced_pattern = ""
+	if host.facing_controller != null and not host.facing_controller.locked and _locks_facing(pattern):
+		_commit_facing(pattern)
 	host.combat.start_attack(pattern, host.movement.facing)
 	_change_state(BrainState.ATTACK, stats.attack_active_sec + 0.04)
 	if pattern == "charge":
 		host.velocity.x = host.movement.facing * stats.chase_speed * 1.6
 	if pattern == "dive" and host.sensors.target != null:
-		var dive_dir := (host.sensors.target.global_position - host.global_position).normalized()
-		host.velocity = dive_dir * 200.0
+		_dive_direction = (host.sensors.target.global_position - host.global_position).normalized()
+		_dive_direction.x = absf(_dive_direction.x) * host.movement.facing
+		host.velocity = _dive_velocity()
 
 
 func _after_attack() -> void:
+	_release_facing()
 	if stats.flying and not stats.ranged:
 		_change_state(BrainState.RETREAT, 0.38)
 		return

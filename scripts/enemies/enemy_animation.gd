@@ -16,6 +16,7 @@ var _herald_visual: bool = false
 var _flying: bool = false
 var _base_position: Vector2 = Vector2.ZERO
 var _bob_phase: float = 0.0
+var facing_controller: EnemyFacing
 
 
 func setup(owner_sprite: Sprite2D, owner_body: CharacterBody2D) -> void:
@@ -88,7 +89,9 @@ func uses_visual_recovery() -> bool:
 func tick(facing: float, state_name: String, executable: bool, blocking: bool, vulnerable: bool) -> void:
 	if sprite == null:
 		return
-	if facing != 0.0:
+	if facing_controller != null:
+		facing_controller.apply_visual()
+	elif facing != 0.0:
 		sprite.flip_h = facing < 0.0
 	if _recovery:
 		_bob_phase += 0.08

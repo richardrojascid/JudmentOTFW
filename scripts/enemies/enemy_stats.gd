@@ -41,6 +41,16 @@ extends Resource
 @export var body_size: Vector2 = Vector2(14, 26)
 @export var sprite_offset: Vector2 = Vector2(0, -14)
 
+@export_group("Orientación")
+## Lado al que mira el arte principal: -1 izquierda, +1 derecha, 0 simétrico.
+@export var sprite_native_facing: float = 1.0
+## Lado al que mira el marcador de `texture_path` cuando falta el arte principal.
+@export var fallback_native_facing: float = 1.0
+## Zona muerta horizontal, en píxeles, antes de girar.
+@export var facing_tolerance: float = 6.0
+## Patrones que no bloquean la dirección porque no dependen de un lado.
+@export var facing_free_patterns: PackedStringArray = PackedStringArray(["area", "shockwave", "bolt"])
+
 
 static func for_id(enemy_id: String) -> EnemyStats:
 	var path := "res://data/enemies/%s.tres" % enemy_id
@@ -158,4 +168,9 @@ static func _builtin(enemy_id: String) -> EnemyStats:
 			stats.patterns = PackedStringArray()
 		_:
 			pass
+	if enemy_id in ["condemned_soldier", "winged_devourer", "ruin_guardian", "wandering_soul", "abyss_herald"]:
+		stats.sprite_native_facing = -1.0
+	elif enemy_id == "training_dummy":
+		stats.sprite_native_facing = 0.0
+		stats.fallback_native_facing = 0.0
 	return stats

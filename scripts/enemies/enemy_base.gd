@@ -37,6 +37,8 @@ var animation: EnemyAnimation
 var sensors: EnemySensors
 var rewards: EnemyRewards
 var enemy_health: EnemyHealth
+var facing_controller: EnemyFacing
+var weapon_anchor: Node2D
 
 var stun_timer: float = 0.0
 var block_timer: float = 0.0
@@ -156,6 +158,10 @@ func _build_components() -> void:
 	movement.name = "EnemyMovement"
 	add_child(movement)
 	movement.setup(self, stats)
+	facing_controller = EnemyFacing.new()
+	facing_controller.name = "EnemyFacing"
+	add_child(facing_controller)
+	movement.facing_controller = facing_controller
 	combat = EnemyCombat.new()
 	combat.name = "EnemyCombat"
 	add_child(combat)
@@ -183,6 +189,16 @@ func _build_components() -> void:
 		var label := get_node_or_null("NameLabel") as Label
 		if label != null:
 			label.position = Vector2(-28, -visual_h - 16.0)
+	var native: float = stats.sprite_native_facing if animation.uses_visual_recovery() else stats.fallback_native_facing
+	facing_controller.configure(native, stats.facing_tolerance, 1.0)
+	facing_controller.bind_sprite(sprite)
+	# Las armas actuales vienen pintadas en el sprite. Este anclaje orienta armas separadas futuras.
+	weapon_anchor = Node2D.new()
+	weapon_anchor.name = "WeaponAnchor"
+	weapon_anchor.position = Vector2(stats.body_size.x * 0.5, -stats.body_size.y * 0.5)
+	add_child(weapon_anchor)
+	facing_controller.bind_anchor(weapon_anchor, stats.body_size.x * 0.5)
+	animation.facing_controller = facing_controller
 	rewards = EnemyRewards.new()
 	rewards.name = "EnemyRewards"
 	add_child(rewards)
@@ -323,6 +339,7 @@ func _physics_process(delta: float) -> void:
 		brain.notify_phase_from_health()
 	if combat != null:
 		combat.facing = get_facing_sign()
+		combat.align_idle_hitbox(get_facing_sign())
 		combat.tick(delta)
 	if movement != null:
 		movement.apply_knockback(delta)
