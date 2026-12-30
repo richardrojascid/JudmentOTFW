@@ -11,6 +11,9 @@ extends Resource
 @export var chase_speed: float = 82.0
 @export var detect_radius: float = 140.0
 @export var attack_range: float = 36.0
+## Distancia a la que un enemigo terrestre se detiene e inicia el ataque. 0 usa attack_range.
+## El tamaño del golpe sigue saliendo de attack_range.
+@export var engage_range: float = 0.0
 @export var resistance: float = 0.0
 @export var recovery_sec: float = 0.42
 @export var stun_sec: float = 0.55
@@ -64,6 +67,8 @@ static func for_id(enemy_id: String) -> EnemyStats:
 static func _builtin(enemy_id: String) -> EnemyStats:
 	var stats := EnemyStats.new()
 	stats.enemy_id = enemy_id
+	if enemy_id == "condemned_soldier":
+		stats.engage_range = 25.0
 	match enemy_id:
 		"winged_devourer":
 			stats.display_name_key = "bestiary.winged.name"

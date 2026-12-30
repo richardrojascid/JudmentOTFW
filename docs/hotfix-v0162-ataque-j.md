@@ -69,6 +69,6 @@ El ataque descendente sigue sin desplazamiento horizontal. Con el soldado entre 
 
 ## Límites
 
-- El combo completo conecta con el soldado hasta unos 24 px. Desde unos 26 px el remate puede quedar corto. El soldado empieza su ataque a 36 px, fuera del alcance de J en reposo (unos 30 px), así que hay que acercarse.
+- El combo completo conecta con el soldado hasta unos 24 px. Desde unos 26 px el remate puede quedar corto. El soldado empieza su ataque a 36 px, fuera del alcance de J en reposo (unos 30 px), así que hay que acercarse. Desde V0.1.7 el soldado se acerca hasta unos 22–24 px.
 - La vida normal del soldado es 28, por lo que el remate lo derrota y su cuerpo desaparece sin desplazarse.
 - El empuje que recibe ALIA al ser golpeada conserva su cálculo anterior.

@@ -57,7 +57,7 @@ func in_attack_range() -> bool:
 		var vertical_limit := 150.0 if stats.ranged else 56.0
 		var horizontal_limit := stats.attack_range + (18.0 if not stats.ranged else 8.0)
 		return dx <= horizontal_limit and dy <= vertical_limit
-	return distance_to_target <= stats.attack_range
+	return distance_to_target <= (stats.engage_range if stats.engage_range > 0.0 else stats.attack_range)
 
 
 func facing_to_target() -> float:

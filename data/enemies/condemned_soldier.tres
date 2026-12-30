@@ -12,6 +12,7 @@ move_speed = 50.0
 chase_speed = 82.0
 detect_radius = 140.0
 attack_range = 36.0
+engage_range = 25.0
 recovery_sec = 0.4
 stun_sec = 0.55
 soul_drop = 2

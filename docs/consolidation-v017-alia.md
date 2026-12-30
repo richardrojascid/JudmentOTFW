@@ -61,12 +61,13 @@ El cambio afecta a soldados, guardián y Heraldo, que ahora recorren las distanc
 
 ### Verificación en la Costa real
 
-`tests/enemy_patrol_v017_tests.gd` cubre estos cuatro casos en la Costa real.
+`tests/enemy_patrol_v017_tests.gd` cubre estos casos en la Costa real.
 
 - **Aparición segura.** El primer soldado (x=260) llegaba hasta ALIA en unos 5 s. Ahora patrulla solo hacia la derecha (`patrol_min_x` = 256) y abandona la persecución si ALIA vuelve antes de x=150 (`zone_min_x`). Ambos límites son opcionales en `costa_encounters.json` y conservan la posición y la clave de guardado del soldado. El punto de aparición y el único punto de control quedan a más de 150 px, así que las inactividades vuelven a aparecer.
 - **Recorrido.** Ningún enemigo terrestre cae del mapa ni cruza puertas. Si ALIA esperaba en ciertas plataformas o justo en el borde de la zona, un soldado alternaba sin fin entre perseguir y regresar. Ahora, cuando pierde de vista a ALIA o rebasa su límite, vuelve a patrullar y solo reanuda la persecución si ella se mueve más de 24 px. Con ALIA encima, fuera de alcance, el enemigo espera debajo.
 - **Heraldo.** Los muros de la arena ya lo contenían. Un golpe que lo aturdía durante la presentación la cancelaba; ahora la retoma. La recompensa y el alma del Juicio no tenían forma de colisión desde V0.1.4.2 y V0.1.5, por lo que no se podían activar jugando. Ambas la tienen, y la recompensa cae hacia el interior si el Heraldo muere junto a la puerta derecha.
-- **Combo.** Sin cambios. Acercándose a un soldado que persigue y pulsando J a unos 26–36 px conectan los tres golpes. Si ALIA espera quieta, el soldado se detiene a unos 36 px, fuera del alcance de J, igual que en V0.1.6.2.
+- **Combo.** El soldado se detenía a 36 px, fuera del alcance de J. Ahora avanza hasta unos 22–24 px antes de atacar, así que con ALIA quieta conectan los tres golpes. La distancia de parada es `engage_range` (25 px, menos el último paso); el golpe conserva sus 36 px y sus 10 de daño. El alcance y el daño de ALIA no cambian.
+- **Guardián.** También se detiene fuera del alcance de J, a unos 51 px, pero se deja igual. Su diseño es un golpe lento de gran alcance, con defensa frontal y una ventana de castigo posterior. Acercarlo anularía ese rasgo y permitiría interrumpir cada golpe con J. El Heraldo tampoco cambia.
 
 ## Física secundaria
 

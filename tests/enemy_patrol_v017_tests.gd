@@ -17,6 +17,7 @@ func run(host: Node, assert_fn: Callable) -> void:
 	await _test_ground_roaming()
 	await _test_herald_arena()
 	await _test_combo_on_chaser()
+	await _test_combo_standing()
 	SaveManager.end_isolation()
 	JudgmentSystem.load_from_save()
 
@@ -283,4 +284,47 @@ func _test_combo_on_chaser() -> void:
 		await _chain(3)
 		await _until_idle()
 		_ok(chasing and _seq() == "J1,J2,J3" and _view.light_slash.impact_count == 3, "%s: el combo de tres conecta contra un soldado que persigue (%d impactos)" % ["derecha" if side > 0.0 else "izquierda", _view.light_slash.impact_count])
+		await _close()
+
+
+func _lone_chaser(side: float) -> EnemyBase:
+	await _open()
+	var enemy: EnemyBase = _enemy_at(980.0)
+	_keep_only(enemy)
+	enemy.stats.block_chance = 0.0
+	enemy.health.max_health = 300
+	enemy.health.current_health = 300
+	_put(980.0 - side * 110.0)
+	_alia_ref.set("_facing", side)
+	return enemy
+
+
+func _test_combo_standing() -> void:
+	for side: float in SIDES:
+		var label: String = "derecha" if side > 0.0 else "izquierda"
+		var enemy: EnemyBase = await _lone_chaser(side)
+		var combat: AliaCombat = _alia_ref.combat
+		combat.attack_started.connect(func(_kind: StringName) -> void: _starts.append("J%d" % combat.get_combo_index()))
+		var start_x: float = _alia_ref.global_position.x
+		var hp: int = _alia_ref.health.current_health
+		var chased: bool = false
+		for _f in 200:
+			await _tick()
+			chased = chased or enemy.get_ai_state_name() == "CHASE"
+			if enemy.get_ai_state_name() == "TELEGRAPH":
+				break
+		var gap: float = absf(enemy.global_position.x - _alia_ref.global_position.x)
+		_ok(chased and gap >= 21.0 and gap <= 25.0, "%s: el soldado se detiene dentro del alcance de J (%.1f px)" % [label, gap])
+		await _chain(3)
+		await _until_idle()
+		_ok(_seq() == "J1,J2,J3" and _view.light_slash.impact_count == 3 and _alia_ref.health.current_health == hp and absf(_alia_ref.global_position.x - start_x) < 1.0, "%s: con ALIA quieta conectan los tres golpes (%d impactos)" % [label, _view.light_slash.impact_count])
+		await _close()
+		enemy = await _lone_chaser(side)
+		hp = _alia_ref.health.current_health
+		for _f in 240:
+			await _tick()
+			if _alia_ref.health.current_health < hp:
+				break
+		var shape: RectangleShape2D = (enemy.combat.hitbox.get_node("CollisionShape2D") as CollisionShape2D).shape as RectangleShape2D
+		_ok(hp - _alia_ref.health.current_health == 10 and is_equal_approx(shape.size.x, 36.0), "%s: el soldado conserva el tamaño y el daño de su ataque" % label)
 		await _close()
