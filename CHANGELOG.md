@@ -1,5 +1,31 @@
 # Changelog
 
+## V0.1.4 — 2026-12-29
+
+Recuperación visual. **Pendiente de confirmación del propietario.** No se declara aprobada. Sin mecánicas nuevas ni Bestia del Mar Escarlata.
+
+### Añadido
+
+- Paquete `assets/visual_recovery_v014/` con atlas provisionales y referencias de ALIA
+- Copias derivadas con alfa limpiado; originales intactos
+- ALIA visible con regiones AtlasTexture para idle, carrera, salto/caída/aterrizaje y ataque
+- Soldado, devorador, guardián y alma errante con una pose cada uno
+- Documentación de poses, regiones descartadas y pendientes en `docs/v014-visual-recovery.md`
+
+### Cambiado
+
+- Versión `0.1.4` en `project.godot` y `App.GAME_VERSION`
+- Indicador `V0.1.4 | rama | commit`
+
+### Conservado
+
+- Colisiones, daño, velocidad, cámara e IA
+- Heraldo y maniquí con marcador provisional
+
+### Ausente
+
+- `hermana de ALIA.png` y `Hermana de ALIA foto .png` no estaban en el zip
+
 ## V0.1.3 — 2026-12-29
 
 Infernal Creatures & AI. **Pendiente de confirmación del propietario.** No se declara aprobada.

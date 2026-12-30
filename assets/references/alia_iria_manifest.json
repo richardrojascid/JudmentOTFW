@@ -1,61 +1,60 @@
 {
-  "version": "0.1.3",
+  "version": "0.1.4",
   "searched_at": "2026-12-29",
   "search_locations": [
     "/workspace",
     "git history of /workspace",
     "/cursor/stores/bc-c4b87dd2-2b88-4fe9-ae84-1d59d00b1b40",
-    "/cursor/stores/user",
-    "PC del propietario (búsqueda de solo lectura; informe interno alia-original-designs-search.md)"
+    "paquete JudgmentOfTheFallenWings_Visual_Assets_V0.1.4.zip"
   ],
-  "originals_recovered": false,
-  "owner_pc_search": {
-    "mode": "solo lectura",
-    "found_requested_originals": false,
-    "report": "internal/alia-original-designs-search.md",
-    "notes": "No se encontraron ALIA.png, los tres mixboard ni las dos imágenes de la hermana de ALIA. No se copió nada al repositorio. No se usaron fotos personales ni capturas."
+  "originals_recovered": true,
+  "owner_package": {
+    "zip": "JudgmentOfTheFallenWings_Visual_Assets_V0.1.4.zip",
+    "alia_references_found": true,
+    "sister_references_found": false,
+    "notes": "El zip incluye las cuatro referencias de ALIA. No incluye hermana de ALIA.png ni Hermana de ALIA foto .png."
   },
-  "notes": "Los archivos originales pedidos no están en el checkout, el historial git, los stores de esta sesión ni en las carpetas revisadas del PC del propietario. No se copiaron ni se usaron como sprites. El sprite jugable de ALIA sigue provisional. No se inventó el diseño de IRIA. No se usaron fotos personales ni capturas como referencia.",
+  "notes": "Las cuatro referencias de ALIA se copiaron a assets/references/alia/ y a assets/visual_recovery_v014/references/alia/. Tienen fondo y paneles: no se usan como sprites de gameplay. El sprite jugable usa el atlas provisional V0.1.4. No se inventó el diseño de IRIA.",
   "entries": [
     {
       "resource": "ALIA.png",
-      "provenance": "ausente",
-      "visual_identity": "no analizable: archivo no encontrado",
+      "provenance": "suministrada por el propietario en el paquete V0.1.4",
+      "visual_identity": "cabello rubio platino, armadura oscura con detalles rojizos, alas de luz azul, espada celestial",
       "intended_use": "referencia de identidad visual de ALIA; no sprite animado automático",
-      "resolution": null,
-      "license": "desconocida hasta recuperar el original",
+      "resolution": "1280x853",
+      "license": "suministrada por el propietario; confirmar derechos de uso comercial antes de publicar",
       "derivatives": [],
-      "missing_animations": ["todas: no hay original de referencia"]
+      "missing_animations": ["animación final de producción"]
     },
     {
       "resource": "ALIA - mixboard-image.png",
-      "provenance": "ausente",
-      "visual_identity": "no analizable: archivo no encontrado",
+      "provenance": "suministrada por el propietario en el paquete V0.1.4",
+      "visual_identity": "referencia de ALIA con fondo y paneles",
       "intended_use": "referencia de identidad visual de ALIA; no sprite animado automático",
-      "resolution": null,
-      "license": "desconocida hasta recuperar el original",
+      "resolution": "1344x768",
+      "license": "suministrada por el propietario; confirmar derechos de uso comercial antes de publicar",
       "derivatives": [],
-      "missing_animations": ["todas: no hay original de referencia"]
+      "missing_animations": ["animación final de producción"]
     },
     {
       "resource": "ALIA - mixboard-image (3).png",
-      "provenance": "ausente",
-      "visual_identity": "no analizable: archivo no encontrado",
+      "provenance": "suministrada por el propietario en el paquete V0.1.4",
+      "visual_identity": "referencia de ALIA con fondo y paneles",
       "intended_use": "referencia de identidad visual de ALIA; no sprite animado automático",
-      "resolution": null,
-      "license": "desconocida hasta recuperar el original",
+      "resolution": "1344x768",
+      "license": "suministrada por el propietario; confirmar derechos de uso comercial antes de publicar",
       "derivatives": [],
-      "missing_animations": ["todas: no hay original de referencia"]
+      "missing_animations": ["animación final de producción"]
     },
     {
       "resource": "ALIA - mixboard-image (4).png",
-      "provenance": "ausente",
-      "visual_identity": "no analizable: archivo no encontrado",
+      "provenance": "suministrada por el propietario en el paquete V0.1.4",
+      "visual_identity": "referencia de ALIA con fondo y paneles",
       "intended_use": "referencia de identidad visual de ALIA; no sprite animado automático",
-      "resolution": null,
-      "license": "desconocida hasta recuperar el original",
+      "resolution": "1344x768",
+      "license": "suministrada por el propietario; confirmar derechos de uso comercial antes de publicar",
       "derivatives": [],
-      "missing_animations": ["todas: no hay original de referencia"]
+      "missing_animations": ["animación final de producción"]
     },
     {
       "resource": "hermana de ALIA.png",
@@ -78,14 +77,14 @@
       "missing_animations": ["todas: no hay original de referencia"]
     },
     {
-      "resource": "assets/provisional/v012/sprites/alia_sheet_provisional.png",
-      "provenance": "generado en V0.1.2 por tools/generate_v012_provisional_assets.py",
-      "visual_identity": "marcador técnico provisional; no es el diseño definitivo de ALIA",
-      "intended_use": "sprite jugable provisional actual",
-      "resolution": "16x32 por frame, hoja de 24 frames",
-      "license": "original del proyecto",
-      "derivatives": ["tintes Expiación/Condena provisionales"],
-      "missing_animations": ["animación final de producción"]
+      "resource": "assets/visual_recovery_v014/derived/alia_atlas_clean.png",
+      "provenance": "copia derivada del atlas provisional generado del paquete V0.1.4",
+      "visual_identity": "ALIA con cabello rubio platino, armadura oscura y rojiza, alas de luz azul y espada celestial",
+      "intended_use": "sprite jugable provisional V0.1.4",
+      "resolution": "1261x1247, 16 poses",
+      "license": "propuesta generada provisional; no es animación final",
+      "derivatives": ["limpieza de alfa documentada en docs/v014-visual-recovery.md"],
+      "missing_animations": ["animación final aprobada"]
     }
   ]
 }

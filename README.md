@@ -2,14 +2,14 @@
 
 JudmentOTFW con Godot y Cursor.
 
-**Versión actual:** V0.1.3  
+**Versión actual:** V0.1.4  
 **Estudio provisional:** Nexora Games  
 **Motor:** Godot 4.x estable (preparado con 4.8)  
 **Lenguaje:** GDScript tipado  
 
-Metroidvania de fantasía oscura con combate hack and slash y presentación 2.5D. V0.1.3 añade criaturas infernales, IA modular, bestiario y el minijefe El Heraldo del Abismo. Se conservan ALIA, combate, Energía Celestial, Costa 2.5D, clima, parallax y CombatLab.
+Metroidvania de fantasía oscura con combate hack and slash y presentación 2.5D. V0.1.4 es recuperación visual: ALIA y los cuatro enemigos de la Costa usan atlas provisionales. Se conservan combate, IA, Energía Celestial, Costa 2.5D, clima, parallax y CombatLab. No incluye la Bestia del Mar Escarlata.
 
-**V0.1.3, V0.1.2, V0.1.1 y V0.1.0 no se declaran aprobadas** hasta confirmación del propietario.
+**V0.1.4, V0.1.3, V0.1.2, V0.1.1 y V0.1.0 no se declaran aprobadas** hasta confirmación del propietario.
 
 ## Cómo abrir el proyecto
 
@@ -31,7 +31,7 @@ EnemyLab: `scenes/technical/enemy_lab.tscn`.
 
 Ver [CONTROLS.md](CONTROLS.md). Resumen: A/D, Espacio, J ligero, K pesado, L/Shift dash, U bloqueo/parry, F ejecución, E interactuar, B bestiario, Esc pausa, F3 diagnóstico.
 
-La esquina inferior izquierda muestra `V0.1.3 | rama | commit`.
+La esquina inferior izquierda muestra `V0.1.4 | rama | commit`.
 
 ### Flag de desarrollo
 
@@ -41,8 +41,9 @@ La esquina inferior izquierda muestra `V0.1.3 | rama | commit`.
 
 - [GDD.md](GDD.md), [TDD.md](TDD.md), [ROADMAP.md](ROADMAP.md)
 - [CONTROLS.md](CONTROLS.md), [docs/alia_animation_spec.md](docs/alia_animation_spec.md)
+- [docs/v014-visual-recovery.md](docs/v014-visual-recovery.md)
 - [docs/v013-closing-report.md](docs/v013-closing-report.md)
 - [docs/consolidated-v012-report.md](docs/consolidated-v012-report.md)
 - [TEST_PLAN.md](TEST_PLAN.md), [CHANGELOG.md](CHANGELOG.md), [ASSET_LICENSES.md](ASSET_LICENSES.md)
 
-Los archivos en `assets/provisional/`, `assets/provisional/v011/`, `assets/provisional/v012/` y `assets/provisional/v013/` son marcadores originales, no arte final. Las referencias originales de ALIA no están en el repositorio.
+Los archivos en `assets/provisional/` y los atlas de `assets/visual_recovery_v014/` son provisionales, no arte final. Las referencias de ALIA están en `assets/references/alia/` y no se usan como sprites. Confirmar derechos de uso comercial antes de publicar.

@@ -11,8 +11,8 @@ config_version=5
 [application]
 
 config/name="Judgment of the Fallen Wings"
-config/description="V0.1.3 — Infernal Creatures & AI. Estudio provisional: Nexora Games."
-config/version="0.1.3"
+config/description="V0.1.4 — Visual recovery. Estudio provisional: Nexora Games."
+config/version="0.1.4"
 run/main_scene="res://scenes/world/costa_apocalipsis_sala01.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 run/max_fps=60

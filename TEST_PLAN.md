@@ -1,8 +1,8 @@
-# Plan de pruebas — V0.1.3
+# Plan de pruebas — V0.1.4
 
 ## Objetivo
 
-Validar que V0.1.3 abre, la Costa sigue jugable, V0.1.2 no regresiona, cada criatura aparece y combate, el Heraldo cambia de fase y se reinicia, y el bestiario se guarda.
+Validar que V0.1.4 abre, la Costa sigue jugable, V0.1.3 no regresiona, ALIA y los cuatro enemigos muestran figuras del atlas provisional, y el Heraldo sigue registrado como marcador pendiente.
 
 ## Entorno
 
@@ -21,7 +21,15 @@ Validar que V0.1.3 abre, la Costa sigue jugable, V0.1.2 no regresiona, cada cria
 8. EnemyLab: `SANDBOX_HEADLESS=1 PLAYABLE_SCENE=res://scenes/technical/enemy_lab.tscn ./tools/run_playable_scene.sh`
 9. `./tools/qa_all.sh`
 10. FPS con display: `godot --path . --scene res://tools/measure_fps_runner.tscn`
-11. Captura: `godot --path . --scene res://tools/capture_v013.tscn -- --out-dir=ruta --shot=alia`
+11. Captura: `godot --path . --scene res://tools/capture_v014.tscn -- --out-dir=ruta --shot=idle`
+
+## Criterios de aceptación V0.1.4
+
+- ALIA y los cuatro enemigos muestran figuras reconocibles, no cuadrados
+- Filtro nearest, pies alineados, giro lateral
+- Colisiones independientes de la textura
+- Indicador `V0.1.4 | rama | commit`
+- Heraldo y maniquí documentados como pendientes
 
 ## Criterios de aceptación V0.1.3
 

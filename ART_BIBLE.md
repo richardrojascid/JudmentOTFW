@@ -36,7 +36,7 @@ Estos recursos no son arte final y deben sustituirse cuando exista arte aprobado
 
 ## Referencias de ALIA e IRIA
 
-Las imágenes originales pedidas no se encontraron en el repositorio, el historial git, los stores ni la búsqueda de solo lectura del PC del propietario. No se rediseña a ALIA a partir de marcadores. El sprite jugable sigue provisional. No se inventa el diseño de IRIA. Carpetas: `assets/references/alia/`, `assets/references/iria/`, `assets/characters/alia/`.
+V0.1.4 incorpora las cuatro referencias de ALIA suministradas por el propietario. Tienen fondo y paneles: no se usan como sprites. Identidad a preservar: cabello rubio platino, armadura oscura con detalles rojizos, alas de luz azul y espada celestial. El sprite jugable usa el atlas provisional `assets/visual_recovery_v014/`. `hermana de ALIA.png` y `Hermana de ALIA foto .png` no estaban en el paquete. No se inventa el diseño de IRIA. Carpetas: `assets/references/alia/`, `assets/references/iria/`, `assets/characters/alia/`. Confirmar derechos de uso comercial antes de publicar.
 
 ## Paleta provisional de validación
 
@@ -44,9 +44,10 @@ Uso exclusivo del sandbox:
 
 - Fondo: púrpuras y carbón
 - Acento: ámbar de eclipse
-- ALIA: manto burdeos, halo ocre, alas rotas grises
+- ALIA: manto burdeos, halo ocre, alas rotas grises en marcadores antiguos
 - Suelo: piedra cálida oscura
-- Criaturas V0.1.3: siluetas de lectura (óxido, ala, piedra, alma, heraldo)
+- ALIA V0.1.4: atlas provisional con la identidad de las referencias
+- Criaturas V0.1.4: poses provisionales del atlas de enemigos; el Heraldo sigue con silueta V0.1.3
 
 La paleta final está pendiente.
 

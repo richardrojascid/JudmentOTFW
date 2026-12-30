@@ -14,14 +14,19 @@
 | `assets/provisional/v012/**` | Generados en V0.1.2 (`tools/generate_v012_provisional_assets.py`) | Original del proyecto | **Provisionales.** Hoja de ALIA de 24 frames, maniquí, partículas y tintes. No son arte definitivo |
 | `assets/provisional/v013/**` | Generados en V0.1.3 (`tools/generate_v013_provisional_assets.py`) | Original del proyecto | **Provisionales.** Criaturas, proyectil y retratos de bestiario. No son arte definitivo |
 | `assets/provisional/sprites/enemy_*_provisional.png` | Generado V0.1.0 | Original del proyecto | Enemigos provisionales previos |
-| `assets/references/**` | Manifiesto y carpetas vacías | N/A | Los originales de ALIA e IRIA no se encontraron; no hay archivos de terceros |
+| `assets/references/alia/ALIA.png` y mixboards | Suministradas por el propietario en el paquete V0.1.4 | Referencias del propietario | Tienen fondo y paneles. No se usan como sprites. El README del paquete pide **confirmar derechos de uso comercial antes de publicar** |
+| `assets/visual_recovery_v014/references/alia/**` | Copia de preservación del mismo paquete | Referencias del propietario | Originales del zip; no gameplay |
+| `assets/visual_recovery_v014/sprites/alia_atlas_provisional.png` | Propuesta generada del paquete V0.1.4 | Provisional generado | 16 poses candidatas. No es animación final |
+| `assets/visual_recovery_v014/sprites/enemies_atlas_provisional.png` | Propuesta generada del paquete V0.1.4 | Provisional generado | Cuatro poses individuales, no hojas animadas |
+| `assets/visual_recovery_v014/derived/**` | Copias derivadas con alfa limpiado | Provisional generado | El RGB no se redibuja. Originales intactos |
+| `assets/references/iria/**` | Carpeta de IRIA | N/A | `hermana de ALIA.png` y `Hermana de ALIA foto .png` no estaban en el zip |
 | `icon.svg` | Creado para este proyecto | Original del proyecto | Icono provisional |
 | `assets/provisional/shaders/*` y `assets/provisional/v011/shaders/*` | Creados para este proyecto | Original del proyecto | Shaders de validación |
 | Tipografía por defecto de Godot | Motor | MIT / licencia del motor | No se añadieron fuentes externas |
 
 ## Terceros
 
-V0.1.3 no incorpora assets, música, fuentes ni plugins de terceros. No se usaron imágenes extraídas de otros juegos. No se usaron fotos personales ni capturas como referencia de personajes.
+V0.1.4 incorpora referencias de ALIA suministradas por el propietario y atlas provisionales generados. No se usaron imágenes extraídas de otros juegos. No se copió arte de *Blasphemous*, *Dead Cells*, *Nine Sols* ni de otras obras. Confirmar derechos de uso comercial de las referencias antes de publicar.
 
 ## Obras de referencia
 
@@ -29,4 +34,4 @@ V0.1.3 no incorpora assets, música, fuentes ni plugins de terceros. No se usaro
 
 ## Regla permanente
 
-No añadir un asset sin verificar y registrar su licencia en este archivo. Los recursos de `v011`, `v012` y `v013` deben sustituirse sin cambiar la lógica: las rutas viven en datos y presentación.
+No añadir un asset sin verificar y registrar su licencia en este archivo. Los recursos de `v011`, `v012`, `v013` y `visual_recovery_v014` deben sustituirse sin cambiar la lógica: las rutas viven en datos y presentación.
