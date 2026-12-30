@@ -5,6 +5,8 @@ extends Node
 @export var shake_enabled: bool = true
 @export var shake_scale: float = 1.0
 
+## Escala base fuera del hitstop. Solo los laboratorios la cambian.
+var base_time_scale: float = 1.0
 var _hitstop_remaining: float = 0.0
 var _shake_remaining: float = 0.0
 var _shake_duration: float = 0.12
@@ -21,9 +23,9 @@ func _process(delta: float) -> void:
 		# El delta de _process ya viene escalado. El hitstop se mide en tiempo real para no alargar el ataque.
 		var real_delta := delta / maxf(Engine.time_scale, 0.001)
 		_hitstop_remaining = maxf(_hitstop_remaining - real_delta, 0.0)
-		Engine.time_scale = 0.05 if _hitstop_remaining > 0.0 else 1.0
-	elif Engine.time_scale != 1.0:
-		Engine.time_scale = 1.0
+		Engine.time_scale = 0.05 if _hitstop_remaining > 0.0 else base_time_scale
+	elif Engine.time_scale != base_time_scale:
+		Engine.time_scale = base_time_scale
 	_apply_camera_shake(delta)
 
 

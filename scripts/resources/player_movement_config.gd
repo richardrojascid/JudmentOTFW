@@ -46,3 +46,23 @@ extends Resource
 @export var max_fall_speed: float = 520.0
 @export var hurt_lock_sec: float = 0.22
 @export var hurt_i_frames_sec: float = 0.45
+
+@export_group("Locomoción orgánica")
+## Fracción de la velocidad objetivo que se aplica en el primer cuadro desde reposo.
+@export_range(0.0, 1.0) var start_impulse_ratio: float = 0.25
+## Multiplicador de aceleración en el último tramo hasta la velocidad máxima.
+@export var top_speed_accel_scale: float = 0.8
+## Multiplicador de aceleración al invertir la dirección en el suelo.
+@export var turn_accel_scale: float = 1.35
+## Multiplicador de frenado en el último tramo, para asentar el peso.
+@export var settle_decel_scale: float = 0.75
+## Velocidad vertical absoluta que delimita el punto máximo del salto.
+@export var apex_threshold: float = 55.0
+## Escala de gravedad en el punto máximo mientras se mantiene el salto.
+@export var apex_gravity_scale: float = 0.75
+## Escala de gravedad durante la caída.
+@export var fall_gravity_scale: float = 1.12
+## Fracción final del dash en la que la velocidad se suaviza.
+@export_range(0.0, 1.0) var dash_ease_ratio: float = 0.3
+## Fracción de velocidad del dash al terminar el suavizado.
+@export_range(0.3, 1.0) var dash_exit_scale: float = 0.7

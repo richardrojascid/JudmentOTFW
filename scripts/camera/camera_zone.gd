@@ -48,6 +48,8 @@ func _on_body_exited(body: Node2D) -> void:
 
 
 func _reset_camera_if_no_zones() -> void:
+	if not is_inside_tree():
+		return
 	for node in get_tree().get_nodes_in_group("camera_zone"):
 		if node is CameraZone and (node as CameraZone).is_player_inside():
 			return

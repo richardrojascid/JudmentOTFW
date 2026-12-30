@@ -6,6 +6,14 @@ extends CharacterBody2D
 
 enum MoveState { GROUND, AIR, DASH, GLIDE, LAND, HURT, DEAD }
 
+## Señales de locomoción para la presentación. No alteran la física.
+signal jumped(is_double: bool)
+signal landed(fall_speed: float)
+signal turned(direction: float)
+signal dash_started(direction: float)
+signal dash_ended
+signal locomotion_reset
+
 @export var movement_config: PlayerMovementConfig
 @export var respawn_position: Vector2 = Vector2(80, 304)
 
@@ -38,6 +46,12 @@ var _knockback_velocity: Vector2 = Vector2.ZERO
 var _respawn_pos: Vector2
 var _last_fall_speed: float = 0.0
 var _dash_is_air: bool = false
+var _dash_total: float = 0.0
+var _dash_base_speed: float = 0.0
+var _move_input: float = 0.0
+## Entrada horizontal opcional para pruebas y demostraciones del laboratorio.
+var scripted_input_enabled: bool = false
+var scripted_axis: float = 0.0
 
 
 func _ready() -> void:
@@ -107,6 +121,11 @@ func _physics_process(delta: float) -> void:
 		_jump_held = true
 
 	_process_combat_input()
+	# Salto y planeo comparten tecla: el coyote time tiene prioridad sobre planear.
+	if _jump_buffer_timer > 0.0 and _coyote_timer > 0.0 and not is_on_floor() and (_move_state == MoveState.GLIDE or _move_state == MoveState.AIR or _move_state == MoveState.GROUND or _move_state == MoveState.LAND):
+		_try_jump()
+		if velocity.y < 0.0 and _move_state == MoveState.GLIDE:
+			_move_state = MoveState.AIR
 	if _move_state == MoveState.DASH:
 		_process_dash(delta)
 	elif _move_state == MoveState.GLIDE:
@@ -173,6 +192,11 @@ func _process_gravity(delta: float) -> void:
 	var g := movement_config.gravity if movement_config != null else 640.0
 	var max_fall := movement_config.max_fall_speed if movement_config != null else 520.0
 	if not is_on_floor():
+		if movement_config != null and (combat == null or not combat.is_attacking()):
+			if _jump_held and absf(velocity.y) <= movement_config.apex_threshold:
+				g *= movement_config.apex_gravity_scale
+			elif velocity.y > 0.0:
+				g *= movement_config.fall_gravity_scale
 		velocity.y += g * delta
 		velocity.y = minf(velocity.y, max_fall)
 	elif velocity.y > 0.0:
@@ -216,9 +240,11 @@ func _try_start_glide() -> void:
 
 func _process_horizontal(delta: float) -> void:
 	if combat != null and combat.is_attacking():
+		_move_input = 0.0
 		velocity.x = lerpf(velocity.x, 0.0, clampf(delta * 12.0, 0.0, 1.0))
 		return
-	var direction: float = Input.get_axis("move_left", "move_right")
+	var direction: float = scripted_axis if scripted_input_enabled else Input.get_axis("move_left", "move_right")
+	_move_input = direction
 	var on_floor := is_on_floor()
 	var cfg := movement_config
 	var speed := cfg.move_speed if cfg != null else 90.0
@@ -240,9 +266,20 @@ func _process_horizontal(delta: float) -> void:
 		accel = cfg.ground_accel if on_floor else cfg.air_accel * cfg.air_control_multiplier
 		decel = cfg.ground_decel if on_floor else cfg.air_decel
 	if direction != 0.0:
+		if cfg != null and on_floor:
+			if absf(velocity.x) < 1.0:
+				velocity.x = target_speed * cfg.start_impulse_ratio
+			elif signf(velocity.x) != signf(direction):
+				accel *= cfg.turn_accel_scale
+			elif absf(velocity.x) > absf(target_speed) * 0.7:
+				accel *= cfg.top_speed_accel_scale
 		velocity.x = move_toward(velocity.x, target_speed, accel * delta)
-		_facing = signf(direction)
+		if signf(direction) != _facing:
+			_facing = signf(direction)
+			turned.emit(_facing)
 	elif absf(velocity.x) > 0.1:
+		if cfg != null and on_floor and absf(velocity.x) < cfg.move_speed * 0.4:
+			decel *= cfg.settle_decel_scale
 		velocity.x = move_toward(velocity.x, 0.0, decel * delta)
 	else:
 		velocity.x = 0.0
@@ -254,7 +291,8 @@ func _try_jump() -> void:
 	var can_ground_jump := _coyote_timer > 0.0 and AbilityUnlock.is_unlocked("jump")
 	var can_air_jump := not is_on_floor() and _air_jumps_left > 0 and AbilityUnlock.is_unlocked("double_jump")
 	if _jump_buffer_timer > 0.0 and (can_ground_jump or can_air_jump):
-		if not can_ground_jump and can_air_jump:
+		var is_double: bool = not can_ground_jump and can_air_jump
+		if is_double:
 			velocity.y = movement_config.double_jump_velocity
 			_air_jumps_left -= 1
 			_used_double_jump = true
@@ -267,6 +305,7 @@ func _try_jump() -> void:
 		_land_timer = 0.0
 		if _move_state == MoveState.LAND:
 			_move_state = MoveState.AIR
+		jumped.emit(is_double)
 
 
 func _try_dash() -> bool:
@@ -289,27 +328,47 @@ func _try_dash() -> bool:
 	_dash_cooldown_timer = movement_config.dash_cooldown
 	_move_state = MoveState.DASH
 	_land_timer = 0.0
+	_begin_dash_curve()
 	return true
+
+
+func _begin_dash_curve() -> void:
+	_dash_total = _dash_timer
+	_dash_base_speed = velocity.x
+	dash_started.emit(_facing)
 
 
 func begin_dodge(duration: float) -> void:
 	_move_state = MoveState.DASH
 	_dash_timer = duration
 	velocity = Vector2(_facing * (movement_config.dash_speed * 0.85 if movement_config != null else 220.0), 0.0)
+	_begin_dash_curve()
 
 
 func _process_dash(delta: float) -> void:
 	_dash_timer -= delta
 	if _dash_is_air:
 		velocity.y = 0.0
+	var ease_window: float = _dash_total * movement_config.dash_ease_ratio if movement_config != null else 0.0
+	if ease_window > 0.0 and _dash_timer < ease_window and velocity.x != 0.0:
+		var t: float = clampf(1.0 - _dash_timer / ease_window, 0.0, 1.0)
+		velocity.x = _dash_base_speed * lerpf(1.0, movement_config.dash_exit_scale, t)
 	if _dash_timer <= 0.0:
 		_move_state = MoveState.AIR if not is_on_floor() else MoveState.GROUND
-		velocity.x *= 0.5
+		if ease_window > 0.0 and velocity.x != 0.0:
+			velocity.x = _dash_base_speed * 0.5
+		else:
+			velocity.x *= 0.5
 		_dash_is_air = false
+		dash_ended.emit()
 
 
 func get_facing_sign() -> float:
 	return _facing
+
+
+func get_move_input() -> float:
+	return _move_input
 
 
 func get_horizontal_speed() -> float:
@@ -376,6 +435,7 @@ func _update_move_state(was_on_floor: bool) -> void:
 func _begin_land() -> void:
 	var threshold := movement_config.land_min_fall_speed if movement_config != null else 180.0
 	var recovery := movement_config.land_recovery_sec if movement_config != null else 0.1
+	landed.emit(_last_fall_speed)
 	if _last_fall_speed >= threshold:
 		_land_timer = recovery
 		_move_state = MoveState.LAND
@@ -460,6 +520,8 @@ func _respawn_at(pos: Vector2) -> void:
 	_hurt_timer = 0.0
 	_hurt_iframes = 0.0
 	_land_timer = 0.0
+	_move_input = 0.0
+	locomotion_reset.emit()
 	if health != null:
 		health.reset_health()
 	if combat != null:

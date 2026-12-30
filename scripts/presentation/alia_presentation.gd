@@ -6,6 +6,8 @@ extends Node2D
 
 enum Appearance { BASE, EXPIACION, CONDENA }
 
+signal locomotion_phase_changed(previous: String, current: String)
+
 const SHEET_PATH := "res://assets/provisional/v012/sprites/alia_sheet_provisional.png"
 const FALLBACK_SHEET := "res://assets/provisional/v011/sprites/alia_sheet_provisional.png"
 const FRAME_W := 16
@@ -41,6 +43,21 @@ var _recovery_atlas: Texture2D
 var _frame_timer: float = 0.0
 var _frame_index: int = 0
 var _current_pose: String = "idle_0"
+
+var animator: AliaLocomotionAnimator = AliaLocomotionAnimator.new()
+var secondary: AliaSecondaryMotion = AliaSecondaryMotion.new()
+var rig: AliaRig = AliaRig.new()
+var motion_vfx: AliaMotionVfx
+var playback_speed: float = 1.0
+var paused: bool = false
+var wind_override: bool = false
+var _alia: AliaMarker
+var _clip: String = "idle"
+var _clip_time: float = 0.0
+var _manual_clip: String = ""
+var _manual_facing: float = 1.0
+var _streak_timer: float = 0.0
+var _weather: WeatherController
 
 
 func _ready() -> void:
@@ -89,6 +106,122 @@ func _ready() -> void:
 		if combat.has_signal("attack_finished"):
 			combat.attack_finished.connect(_on_attack_finished)
 	EventBus.alia_form_changed.connect(_on_form_changed)
+	_setup_organic_animation()
+
+
+func _setup_organic_animation() -> void:
+	rig.build(self)
+	motion_vfx = AliaMotionVfx.new()
+	motion_vfx.name = "MotionVfx"
+	add_child(motion_vfx)
+	animator.phase_changed.connect(_on_phase_changed)
+	_alia = _owner as AliaMarker
+	if _alia == null:
+		return
+	var cfg: PlayerMovementConfig = _alia.movement_config
+	if cfg != null:
+		animator.apex_threshold = cfg.apex_threshold
+		animator.run_speed = cfg.run_speed
+	_alia.jumped.connect(animator.notify_jump)
+	_alia.landed.connect(animator.notify_land)
+	_alia.turned.connect(func(_dir: float) -> void: animator.notify_turn())
+	_alia.dash_started.connect(_on_dash_started)
+	_alia.locomotion_reset.connect(reset_locomotion)
+
+
+func reset_locomotion() -> void:
+	animator.reset()
+	secondary.reset()
+	if motion_vfx != null:
+		motion_vfx.clear()
+
+
+func locomotion_phase() -> String:
+	return animator.phase
+
+
+func current_clip() -> String:
+	return _clip
+
+
+func current_frame() -> int:
+	return _frame_index
+
+
+func clip_time() -> float:
+	return _clip_time
+
+
+## Modo manual del laboratorio: reproduce un clip sin depender de la física.
+func play_manual(clip: String, facing: float = 1.0) -> void:
+	_manual_clip = clip if AliaAnimationLibrary.has_clip(clip) else "idle"
+	_manual_facing = -1.0 if facing < 0.0 else 1.0
+	_clip = _manual_clip
+	_clip_time = 0.0
+	_render_clip(0.0)
+
+
+func stop_manual() -> void:
+	_manual_clip = ""
+	_clip_time = 0.0
+	_clip = ""
+
+
+func is_manual() -> bool:
+	return _manual_clip != ""
+
+
+func set_manual_facing(facing: float) -> void:
+	_manual_facing = -1.0 if facing < 0.0 else 1.0
+	_render_clip(0.0)
+
+
+func step_frame(direction: int = 1) -> void:
+	if _manual_clip == "":
+		return
+	var count: int = AliaAnimationLibrary.frame_count(_manual_clip)
+	var frame_sec: float = 1.0 / AliaAnimationLibrary.fps(_manual_clip)
+	if count > 1:
+		var next: int = posmod(_frame_index + direction, count)
+		_clip_time = (float(next) + 0.01) * frame_sec
+	else:
+		_clip_time = maxf(_clip_time + frame_sec * float(direction), 0.0)
+	_render_clip(0.0)
+
+
+func _on_dash_started(_direction: float) -> void:
+	_streak_timer = 0.0
+
+
+func _on_phase_changed(_previous: String, current: String) -> void:
+	locomotion_phase_changed.emit(_previous, current)
+	if motion_vfx == null or _owner == null or _manual_clip != "":
+		return
+	var origin: Vector2 = _owner.global_position
+	var facing: float = _facing_sign()
+	match current:
+		"start":
+			motion_vfx.dust(origin, -facing, 3, 0.7)
+		"brake", "turn":
+			motion_vfx.dust(origin, signf(_owner.velocity.x), 5, 1.0)
+		"jump_impulse":
+			motion_vfx.dust(origin, 0.0, 4, 0.8)
+			secondary.impulse(Vector2(0, 60))
+		"double_jump":
+			motion_vfx.ring(origin)
+			secondary.impulse(Vector2(0, 80))
+			_burst_feathers(5)
+		"land":
+			motion_vfx.dust(origin, 0.0, 4 + int(animator.land_strength * 6.0), 0.6 + animator.land_strength)
+			secondary.impulse(Vector2(0, 90.0 * animator.land_strength))
+
+
+func _facing_sign() -> float:
+	if _manual_clip != "":
+		return _manual_facing
+	if _owner != null and _owner.has_method("get_facing_sign"):
+		return -1.0 if float(_owner.call("get_facing_sign")) < 0.0 else 1.0
+	return 1.0
 
 
 func set_appearance(next: Appearance) -> void:
@@ -115,6 +248,13 @@ func uses_visual_recovery() -> bool:
 func _process(delta: float) -> void:
 	if _owner == null:
 		return
+	if _manual_clip != "":
+		if not paused:
+			_clip_time += delta * playback_speed
+			_render_clip(delta * playback_speed)
+		return
+	if paused:
+		return
 	_land_timer = maxf(_land_timer - delta, 0.0)
 	var on_floor := _owner.is_on_floor()
 	if on_floor and not _was_on_floor:
@@ -128,12 +268,92 @@ func _process(delta: float) -> void:
 	_visual_state = next_state
 	if _visual_state in ["heavy", "light_1", "light_3"] and _combat() != null and _combat().has_method("get_attack_kind") and _combat().call("get_attack_kind") == &"heavy":
 		_visual_state = _heavy_visual(_combat())
-	_advance_recovery_frame(delta)
-	_apply_frame(_visual_state)
-	_update_facing()
+	_update_organic(delta)
+	if _recovery and _recovery_atlas != null:
+		_render_clip(delta)
+	else:
+		_advance_recovery_frame(delta)
+		_apply_frame(_visual_state)
+		_update_facing()
 	_update_trail()
 	_update_wings(delta)
 	_update_secondary_motion(delta)
+
+
+func _update_organic(delta: float) -> void:
+	var move_state: String = _alia.get_move_state_name() if _alia != null else "GROUND"
+	var axis: float = _alia.get_move_input() if _alia != null else signf(_owner.velocity.x)
+	var idle: float = _alia.idle_time() if _alia != null else 0.0
+	animator.update(delta, _owner.velocity, _owner.is_on_floor(), axis, move_state, idle)
+	var next: String = animator.phase
+	if _visual_state in ["light_1", "light_2", "light_3", "heavy", "air", "down", "block", "parry", "counter", "execute", "transform"]:
+		next = _visual_state
+	elif _visual_state == "dash":
+		next = "dash"
+	if next != _clip:
+		# Caminar y correr comparten ciclo: se conserva el paso en curso.
+		var keep: bool = _clip in ["walk", "run"] and next in ["walk", "run"]
+		_clip_time = _clip_time * AliaAnimationLibrary.fps(_clip) / AliaAnimationLibrary.fps(next) if keep else 0.0
+		_clip = next
+	_clip_time += delta * animator.cadence(_owner.velocity.x) * playback_speed
+	if not wind_override:
+		secondary.wind = _sample_wind()
+	if _clip == "dash" and motion_vfx != null:
+		_streak_timer -= delta
+		if _streak_timer <= 0.0:
+			_streak_timer = 0.05
+			motion_vfx.streak(_owner.global_position, _facing_sign(), body_sprite if _recovery else null)
+
+
+func _sample_wind() -> Vector2:
+	if _weather == null or not is_instance_valid(_weather):
+		_weather = get_tree().get_first_node_in_group("weather_controller") as WeatherController
+	if _weather == null or _weather.config == null:
+		return Vector2.ZERO
+	return Vector2(_weather.config.wind, 0.0)
+
+
+func _render_clip(delta: float) -> void:
+	var facing: float = _facing_sign()
+	var manual: bool = _manual_clip != ""
+	var offset: Vector2 = Vector2.ZERO
+	var velocity: Vector2 = _owner.velocity if _owner != null else Vector2.ZERO
+	if manual:
+		var t: float = fmod(_clip_time, AliaAnimationLibrary.duration(_clip))
+		offset = AliaLocomotionAnimator.sample_offset(_clip, t)
+		offset.x *= facing
+		velocity = _preview_velocity(_clip, facing)
+	else:
+		if _clip == animator.phase:
+			offset = animator.body_offset(facing)
+	secondary.update(delta, velocity, _clip)
+	rig.update(facing, offset, secondary)
+	if body_sprite == null or not _recovery or _recovery_atlas == null:
+		return
+	if not manual and _visual_state in ["heavy", "light_1", "light_3"]:
+		# El tajo pesado sigue gobernado por el progreso real del ataque.
+		_frame_index = 0
+		_current_pose = VisualRecoveryCatalog.alia_pose_names(_visual_state)[0]
+	else:
+		_frame_index = AliaAnimationLibrary.frame_at(_clip, _clip_time, manual)
+		_current_pose = AliaAnimationLibrary.pose_at(_clip, _frame_index)
+	AliaAnimationLibrary.apply_pose(body_sprite, _recovery_atlas, _current_pose, facing)
+	body_sprite.position = offset
+
+
+func _preview_velocity(clip: String, facing: float) -> Vector2:
+	match clip:
+		"walk":
+			return Vector2(90.0 * facing, 0.0)
+		"run", "start":
+			return Vector2(148.0 * facing, 0.0)
+		"dash":
+			return Vector2(260.0 * facing, 0.0)
+		"jump_impulse", "jump_rise", "double_jump":
+			return Vector2(0.0, -200.0)
+		"fall":
+			return Vector2(0.0, 220.0)
+	return Vector2.ZERO
 
 
 func _resolve_state() -> String:
@@ -361,7 +581,7 @@ func _on_attack_started(kind: StringName) -> void:
 			tint = Color(0.7, 0.2, 0.28, 0.85)
 		elif appearance == Appearance.EXPIACION:
 			tint = Color(1.0, 0.92, 0.7, 0.85)
-		var origin := global_position + Vector2(18 if _recovery else 12, -28 if _recovery else -16)
+		var origin := global_position + Vector2((18 if _recovery else 12) * _facing_sign(), -28 if _recovery else -16)
 		CombatVfx.spawn_impact(origin, tint)
 		if kind == &"down":
 			CombatVfx.spawn_down_wave(global_position)

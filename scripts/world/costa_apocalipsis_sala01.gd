@@ -227,7 +227,7 @@ func _localize_ui() -> void:
 	if title != null:
 		title.text = LocalizationService.t("costa.room01.title")
 	if hint != null:
-		hint.text = LocalizationService.t("costa.v015.hint")
+		hint.text = LocalizationService.t("costa.v016.hint")
 
 
 func _process(delta: float) -> void:
