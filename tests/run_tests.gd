@@ -1142,6 +1142,14 @@ func _test_physics_flush_death_and_arena_reset() -> void:
 		_assert(foreground_sprite != null and not foreground_sprite.is_visible_in_tree(), "el sprite del Parallax2D no se dibuja encima de los actores")
 		_assert(foreground_plane != null and foreground_plane.is_visible_in_tree(), "el primer plano vuelve a dibujarse en el gameplay")
 		_assert(foreground_draw != null and foreground_draw.is_visible_in_tree(), "hay un sprite de primer plano visible fuera del Parallax2D")
+		if foreground_draw is Sprite2D and (foreground_draw as Sprite2D).texture != null:
+			var fg_image := (foreground_draw as Sprite2D).texture.get_image()
+			_assert(fg_image != null, "el primer plano visible conserva una imagen legible")
+			if fg_image != null:
+				if fg_image.is_compressed():
+					fg_image.decompress()
+				_assert(fg_image.get_pixel(10, 300).a < 0.05, "la masa negra del primer plano ya no cubre la altura de las piernas")
+				_assert(fg_image.get_pixel(40, 340).a > 0.5, "las rocas del primer plano siguen dibujadas")
 		var fg_canvas := scene.get_node_or_null("World/FgCanvas") as CanvasLayer
 		_assert(fg_canvas != null and not fg_canvas.follow_viewport_enabled, "FgCanvas no sigue el viewport, porque en Godot 4.8 ese seguimiento tapa a ALIA")
 		var gate := scene.find_child("FortressGate", true, false) as CanvasItem

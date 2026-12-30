@@ -139,14 +139,41 @@ func _build_foreground_plane() -> void:
 	for child in foreground_plane.get_children():
 		child.queue_free()
 	_foreground_copies.clear()
+	# La textura provisional trae dos masas negras opacas por encima de las rocas
+	# (x 0..89 e y 1180..1269, desde y≈270). En el punto de aparición esa masa
+	# cae sobre las piernas de ALIA. Las rocas empiezan en y=327: se deja solo esa franja.
+	var draw_texture := _foreground_texture_without_cover()
 	for _i in 4:
 		var copy := foreground_sprite.duplicate() as Sprite2D
 		copy.visible = true
 		copy.z_as_relative = true
 		copy.z_index = 0
+		if draw_texture != null:
+			copy.texture = draw_texture
 		foreground_plane.add_child(copy)
 		_foreground_copies.append(copy)
 	_sync_foreground_plane()
+
+
+func _foreground_texture_without_cover() -> Texture2D:
+	var source := foreground_sprite.texture
+	if source == null:
+		return null
+	var image := source.get_image()
+	if image == null:
+		return source
+	if image.is_compressed():
+		image.decompress()
+	# y=327 es el techo más alto de las rocas fuera de las masas negras.
+	var rock_top := 327
+	for y in range(mini(rock_top, image.get_height())):
+		for x in range(image.get_width()):
+			var pixel := image.get_pixel(x, y)
+			if pixel.a <= 0.0:
+				continue
+			pixel.a = 0.0
+			image.set_pixel(x, y, pixel)
+	return ImageTexture.create_from_image(image)
 
 
 func _sync_foreground_plane() -> void:
@@ -173,9 +200,8 @@ func _sync_foreground_plane() -> void:
 
 
 func _place_foreground_copy(copy: Sprite2D, world_pos: Vector2) -> void:
-	# En Godot 4.8 un CanvasLayer con follow_viewport y capa negativa se dibuja
-	# delante del canvas principal. Sin seguimiento, FgCanvas queda detrás de ALIA,
-	# pero sus hijos viven en píxeles de pantalla: hay que proyectar la posición de mundo.
+	# FgCanvas no sigue el viewport: sus hijos viven en píxeles de pantalla
+	# y hay que proyectar la posición de mundo.
 	var canvas := foreground_plane.get_parent() as CanvasLayer
 	var camera := get_viewport().get_camera_2d()
 	if canvas != null and not canvas.follow_viewport_enabled and camera != null:
@@ -194,7 +220,7 @@ func _install_draw_canvases() -> void:
 	# En Godot 4.8 el z negativo no deja el primer plano detrás de los actores:
 	# el Parallax2D y el mismo sprite en el canvas principal se dibujan encima.
 	# Capas propias, de atrás hacia delante: fondos, mar, suelo, primer plano, actores.
-	# FgCanvas no puede seguir el viewport: con follow_viewport esa capa -1 tapa a ALIA.
+	# FgCanvas no sigue el viewport; la posición de sus copias se proyecta a pantalla.
 	var world := get_parent()
 	if world == null or world.get_node_or_null("FgCanvas") != null:
 		return
