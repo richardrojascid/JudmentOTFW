@@ -12,6 +12,7 @@ var timer: float = 0.0
 var pattern_index: int = 0
 var phase: int = 1
 var intro_done: bool = false
+var _block_gap: float = 0.0
 
 
 func setup(owner_enemy: EnemyBase, owner_stats: EnemyStats) -> void:
@@ -44,6 +45,7 @@ func tick(delta: float) -> void:
 	if host.stun_timer > 0.0:
 		state = BrainState.STAGGER
 	timer = maxf(timer - delta, 0.0)
+	_block_gap = maxf(_block_gap - delta, 0.0)
 	host.movement.apply_gravity(delta)
 	match state:
 		BrainState.INTRO:
@@ -78,7 +80,11 @@ func tick(delta: float) -> void:
 			if timer <= 0.0:
 				_begin_attack()
 		BrainState.ATTACK:
-			host.movement.stop_horizontal()
+			if host.combat._pattern == "dive" and host.sensors.target != null:
+				var dive_dir := (host.sensors.target.global_position - host.global_position).normalized()
+				host.velocity = dive_dir * 200.0
+			else:
+				host.movement.stop_horizontal()
 			if timer <= 0.0 and host.combat._active_timer <= 0.0:
 				_after_attack()
 		BrainState.RECOVERY:
@@ -124,6 +130,7 @@ func reset_brain() -> void:
 	intro_done = false
 	pattern_index = 0
 	phase = 1
+	_block_gap = 0.0
 	host.stun_timer = 0.0
 	if stats != null and stats.is_miniboss:
 		state = BrainState.INTRO
@@ -138,14 +145,20 @@ func reset_brain() -> void:
 func _tick_chase(_delta: float) -> void:
 	if stats.flying and stats.ranged:
 		_position_soul()
+	elif stats.flying:
+		host.movement.chase(host.sensors.target, stats.chase_speed, host.sensors)
+		if host.sensors.target != null:
+			var hover_y := host.sensors.target.global_position.y - 24.0
+			host.velocity.y = clampf(hover_y - host.global_position.y, -stats.chase_speed, stats.chase_speed)
 	else:
 		host.movement.chase(host.sensors.target, stats.chase_speed, host.sensors)
 	if host.sensors.distance_to_target > stats.detect_radius * 1.35 or not host.sensors.can_see_target:
 		_change_state(BrainState.RETURN)
 		return
-	if stats.block_chance > 0.0 and host.combat.wants_block() and host.sensors.in_attack_range():
+	if stats.block_chance > 0.0 and _block_gap <= 0.0 and host.block_timer <= 0.0 and host.combat.wants_block() and host.sensors.in_attack_range():
 		host.combat.blocking = true
 		host.block_timer = 0.45
+		_block_gap = 1.4
 	if host.block_timer > 0.0:
 		host.combat.blocking = true
 		host.movement.stop_horizontal()
@@ -165,14 +178,16 @@ func _position_soul() -> void:
 		host.movement.stop_horizontal()
 		return
 	var dist := host.sensors.distance_to_target
-	if dist < 78.0:
+	var dx := absf(target.global_position.x - host.global_position.x)
+	var desired_y := target.global_position.y - 52.0
+	host.velocity.y = clampf(desired_y - host.global_position.y, -stats.chase_speed, stats.chase_speed)
+	if dx < 70.0:
 		host.movement.retreat(target, stats.chase_speed)
-	elif dist > 118.0:
+	elif dx > 112.0:
 		host.movement.chase(target, stats.move_speed, host.sensors)
 	else:
 		host.movement.stop_horizontal()
 		host.movement.facing = host.sensors.facing_to_target()
-		host.movement.hover(0.016)
 
 
 func _begin_attack() -> void:

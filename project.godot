@@ -11,8 +11,8 @@ config_version=5
 [application]
 
 config/name="Judgment of the Fallen Wings"
-config/description="V0.1.4 — Visual recovery. Estudio provisional: Nexora Games."
-config/version="0.1.4"
+config/description="V0.1.4.1 — Combat hotfix. Estudio provisional: Nexora Games."
+config/version="0.1.4.1"
 run/main_scene="res://scenes/world/costa_apocalipsis_sala01.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 run/max_fps=60

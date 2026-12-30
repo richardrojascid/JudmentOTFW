@@ -1,0 +1,74 @@
+# Hotfix V0.1.4.1
+
+**Estado:** implementado en `develop`. Pendiente de confirmación del propietario. **No se declara aprobado.**
+
+Base: `5406f11`, versión previa `0.1.4`. Este hotfix no avanza a V0.1.5.
+
+## Causas medidas antes del cambio
+
+Reproducción en Costa, Godot 4.8, commit `5406f11`.
+
+### 1. Jefe al final de la Costa
+
+El actor es **El Heraldo del Abismo** (`abyss_herald`), minijefe de la arena. No es el jefe definitivo del juego. Usaba `enemy_herald_provisional.png` de 24×40, escala 1.35, y se veía como un bloque oscuro pequeño. Captura previa: bloque junto a ALIA, sin la figura del PNG nuevo.
+
+### 2. Enemigos que no dañaban
+
+No todos fallaban igual:
+
+- Soldado quieto y en movimiento, guardián y Heraldo sí dañaron en la primera reproducción (`100→90`, `100→78`, `100→84`).
+- Devorador alado: `PATROL`, `can_see=false`, distancia 132.2, sin daño.
+- Alma errante: distancia 116.3, `can_see=false`, sin daño.
+
+Causa de esos dos: la línea de visión chocaba con plataformas y el alcance de detección era euclídeo, así que un volador encima de ALIA quedaba fuera. Además el volador cuerpo a cuerpo colisionaba con plataformas y no bajaba hasta el suelo. La embestida se amortiguaba en el estado de ataque, y el golpe `slam` quedaba corto y bajo respecto al cuerpo de ALIA. El soldado podía renovar el bloqueo en cada cuadro y dejar de atacar. El daño también se descartaba si la vida de ALIA volvía al valor que tenía en un golpe anterior de la misma hitbox: el identificador del impacto se armaba con la vida actual.
+
+### 3. «Recuperan 4»
+
+Medido, sin asumir la frase del propietario:
+
+- Soldado: vida 28. Tras un golpe, 20. A los 4.5 s seguía en 20. No regenera HP.
+- `recovery_sec` del soldado: 0.400. No hay un temporizador de 4 segundos.
+- Recovery de IA no cura.
+- Matar al soldado y reentrar en la zona: no reapareció en esa medición (`key_count=0`).
+- Volver a llamar `start_all`: enemigos 8→17. Duplicaba y revivía al derrotado.
+- Muerte de ALIA: soldados otra vez en 4. Esa restauración por muerte ya existía.
+- Recargar Costa: el Heraldo volvía y `herald_defeated` seguía en false. La arena se reactivaba porque la derrota no se persistía.
+- El punto de reaparición, al tocarlo, disparaba una reaparición completa y restauraba encuentros. ALIA aparece sobre ese punto al cargar Costa.
+
+La frase «recuperan 4» no coincide con curación de HP ni con un timer de 4 s. Lo medido es reaparición, duplicado y falta de persistencia.
+
+### 4. Ataque fuerte K
+
+La hitbox pesada estaba fija en `(16, -12)`, abajo. La pose era `attack_heavy`. Tras 1.1 s el estado seguía en `ACTIVE` porque el hitstop ponía `Engine.time_scale=0.05` y el propio hitstop descontaba tiempo escalado, así que 0.07 s reales se alargaban. El maniquí bajó de 160 a 142. Hacia la izquierda el ataque no llegó a reiniciarse porque el primero no había terminado.
+
+## Qué se cambió
+
+- PNG original `assets/combat_hotfix_v0141/herald_of_the_abyss_idle.png` (1536×1024 RGBA). Alfa máximo 254; ningún píxel opaco. En la captura de juego la figura se ve; no hizo falta copia derivada. Pose única, sin animación cuadro a cuadro. Escala uniforme ≈0.176, altura visual ≈176 px (unas 2.75 veces ALIA), pivote al suelo, filtro lineal. Colisión del Heraldo sigue en 20×36. Se conservan vida, barra, arena y muerte. Queda pendiente animación real del Heraldo.
+- Voladores: sin línea de visión contra plataformas, detección por ejes, máscara de colisión libre para bajar, embestida mantenida durante el ataque.
+- Golpe `slam` alineado al cuerpo. Hitbox cuerpo a cuerpo cubre el alcance de ataque.
+- Bloqueo del soldado con pausa entre intentos.
+- Daño único por activación de hitbox, sin depender de la vida actual.
+- Derrota persistida por `spawn_key`. Guardado versión 5. `start_all` no revive ni duplica. Reaparición del jugador restaura enemigos normales. Jefe derrotado no revive al reactivar la arena ni al recargar. El contacto con el checkpoint guarda el punto y no reinicia encuentros.
+- K: anticipación 0.18 s, arco activo 0.24 s, recuperación 0.28 s. La hitbox barre de abajo a arriba. Estela provisional ascendente. Sin pose ascendente propia: secuencia provisional `heavy` → `light_1` → `light_3`. Hitstop medido en tiempo real.
+- Versión e indicador `V0.1.4.1`.
+
+## Pruebas después del cambio
+
+- Reproducción posterior: soldado, guardián, alma, devorador y Heraldo causan daño. Soldado en movimiento también.
+- Soldado 28→20; a los 4.5 s sigue en 20.
+- Muerte y reentrada: `key_count=0`. `start_all`: sigue en 0 y el total no sube.
+- Heraldo derrotado: cuenta 0, arena inactiva, guardado true; reactivar no lo revive.
+- `./tools/qa_all.sh`: tests headless `passed=382 failed=0`, `RESULT=OK`. Exportación omitida: faltan plantillas.
+- Captura del Heraldo visible y videos cortos de K y de un golpe del soldado, tomados en la Costa con el indicador de versión.
+
+## Pendiente
+
+- Confirmación del propietario. Este documento no declara aprobación.
+- Animación cuadro a cuadro del Heraldo y pose ascendente propia de ALIA.
+- El alfa del PNG original no llega a 255. Si en otro equipo se ve lavado, valorar una copia derivada sin sustituir el original.
+- Maniquí y retratos de bestiario siguen provisionales.
+- No se actualizó el PC del propietario en este turno.
+
+## Commit
+
+El commit de este hotfix queda en `develop` al publicar. El indicador de la captura posterior muestra ese HEAD.

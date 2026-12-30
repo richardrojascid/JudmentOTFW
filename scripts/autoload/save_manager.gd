@@ -35,7 +35,12 @@ func read_save(slot: int) -> SaveGameData:
 		var fallback := SaveGameData.new()
 		fallback.slot = slot
 		return fallback
-	var parsed: Variant = JSON.parse_string(file.get_as_text())
+	var raw := file.get_as_text()
+	if raw.strip_edges() == "":
+		var blank := SaveGameData.new()
+		blank.slot = slot
+		return blank
+	var parsed: Variant = JSON.parse_string(raw)
 	if typeof(parsed) != TYPE_DICTIONARY:
 		var invalid := SaveGameData.new()
 		invalid.slot = slot
@@ -59,6 +64,8 @@ func migrate(data: SaveGameData) -> SaveGameData:
 		data.version = 3
 	if data.version < 4:
 		data.version = 4
+	if data.version < 5:
+		data.version = 5
 	if data.version < CURRENT_VERSION:
 		data.version = CURRENT_VERSION
 	return data

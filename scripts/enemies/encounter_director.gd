@@ -18,6 +18,7 @@ var _wave_index: Dictionary = {}
 
 func setup(root: Node2D) -> void:
 	world_root = root
+	add_to_group("encounter_director")
 	_load_catalog()
 	if EventBus != null and not EventBus.player_respawned.is_connected(_on_player_respawned):
 		EventBus.player_respawned.connect(_on_player_respawned)
@@ -39,7 +40,28 @@ func restore_after_respawn() -> void:
 	_clear_runtime_enemies()
 	_cleared.clear()
 	_wave_index.clear()
-	call_deferred("start_all")
+	_clear_regular_defeats()
+	call_deferred("_start_all_after_clear")
+
+
+func _start_all_after_clear() -> void:
+	await get_tree().process_frame
+	start_all()
+
+
+func record_defeat(spawn_key: String) -> void:
+	if spawn_key == "" or spawn_key.begins_with("herald"):
+		return
+	var save := SaveManager.read_save(0)
+	if not save.defeated_spawn_keys.has(spawn_key):
+		save.defeated_spawn_keys.append(spawn_key)
+		SaveManager.write_save(save)
+
+
+func is_defeated(spawn_key: String) -> bool:
+	if spawn_key == "":
+		return false
+	return SaveManager.read_save(0).defeated_spawn_keys.has(spawn_key)
 
 
 func living_count() -> int:
@@ -91,6 +113,12 @@ func _spawn_encounter(encounter: Dictionary, wave: int) -> void:
 		var enemy_id := str(member.get("id", "condemned_soldier"))
 		var pos := Vector2(float(member.get("x", 0.0)), float(member.get("y", 304.0)))
 		var key := "%s_%s_%.0f" % [encounter_id, enemy_id, pos.x]
+		var living := _enemy_with_key(key)
+		if living != null:
+			spawned.append(living)
+			continue
+		if is_defeated(key):
+			continue
 		var enemy := EnemyFactory.spawn(enemy_id, world_root, pos, key)
 		if enemy != null:
 			spawned.append(enemy)
@@ -132,7 +160,7 @@ func _prune() -> void:
 	for encounter_id in _alive.keys():
 		var kept: Array = []
 		for item in _alive[encounter_id]:
-			if item != null and is_instance_valid(item):
+			if item != null and is_instance_valid(item) and not item.is_queued_for_deletion():
 				kept.append(item)
 		_alive[encounter_id] = kept
 
@@ -149,3 +177,17 @@ func _clear_runtime_enemies() -> void:
 
 func _on_player_respawned() -> void:
 	call_deferred("restore_after_respawn")
+
+
+func _enemy_with_key(spawn_key: String) -> EnemyBase:
+	for node in get_tree().get_nodes_in_group("enemies"):
+		var enemy := node as EnemyBase
+		if enemy != null and is_instance_valid(enemy) and not enemy.is_queued_for_deletion() and enemy.spawn_key == spawn_key:
+			return enemy
+	return null
+
+
+func _clear_regular_defeats() -> void:
+	var save := SaveManager.read_save(0)
+	save.defeated_spawn_keys = PackedStringArray()
+	SaveManager.write_save(save)

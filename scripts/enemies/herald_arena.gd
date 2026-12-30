@@ -17,6 +17,8 @@ var _right_wall: StaticBody2D
 var _health_bar: ProgressBar
 var _name_label: Label
 var _layer: CanvasLayer
+var _herald_defeated_cached: bool = false
+var _herald_flag_loaded: bool = false
 
 
 func _ready() -> void:
@@ -27,6 +29,8 @@ func _ready() -> void:
 		EventBus.player_died.connect(_on_player_died)
 		EventBus.herald_defeated.connect(_on_herald_defeated)
 		EventBus.herald_phase_changed.connect(_on_phase_changed)
+		if not EventBus.save_written.is_connected(_on_save_written):
+			EventBus.save_written.connect(_on_save_written)
 
 
 func _physics_process(_delta: float) -> void:
@@ -34,12 +38,16 @@ func _physics_process(_delta: float) -> void:
 	if player == null:
 		return
 	var inside := player.global_position.x >= arena_left and player.global_position.x <= arena_right
+	if _herald_already_defeated():
+		return
 	if inside and not active:
 		activate()
 	_refresh_bar()
 
 
 func activate() -> void:
+	if _herald_already_defeated():
+		return
 	if active:
 		return
 	active = true
@@ -150,11 +158,30 @@ func _on_herald_health(_current: int, _maximum: int) -> void:
 
 func _on_herald_defeated(_pos: Vector2) -> void:
 	herald = null
+	var save := SaveManager.read_save(0)
+	save.herald_defeated = true
+	SaveManager.write_save(save)
+	_herald_defeated_cached = true
+	_herald_flag_loaded = true
 	deactivate()
 
 
 func _on_player_died() -> void:
+	if _herald_already_defeated():
+		deactivate()
+		return
 	reset_arena()
+
+
+func _on_save_written(_slot: int, _version: int) -> void:
+	_herald_flag_loaded = false
+
+
+func _herald_already_defeated() -> bool:
+	if not _herald_flag_loaded:
+		_herald_defeated_cached = SaveManager.read_save(0).herald_defeated
+		_herald_flag_loaded = true
+	return _herald_defeated_cached
 
 
 func _on_phase_changed(phase: int) -> void:

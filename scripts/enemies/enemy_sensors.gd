@@ -36,14 +36,24 @@ func tick() -> void:
 
 
 func in_detect_range() -> bool:
-	if stats == null:
+	if stats == null or target == null:
 		return false
+	if stats.flying:
+		var dx := absf(target.global_position.x - host.global_position.x)
+		var dy := absf(target.global_position.y - host.global_position.y)
+		return dx <= stats.detect_radius and dy <= stats.detect_radius * 1.2 and can_see_target
 	return distance_to_target <= stats.detect_radius and can_see_target
 
 
 func in_attack_range() -> bool:
-	if stats == null:
+	if stats == null or target == null:
 		return false
+	if stats.flying:
+		var dx := absf(target.global_position.x - host.global_position.x)
+		var dy := absf(target.global_position.y - host.global_position.y)
+		var vertical_limit := 150.0 if stats.ranged else 56.0
+		var horizontal_limit := stats.attack_range + (18.0 if not stats.ranged else 8.0)
+		return dx <= horizontal_limit and dy <= vertical_limit
 	return distance_to_target <= stats.attack_range
 
 
@@ -55,7 +65,7 @@ func facing_to_target() -> float:
 
 
 func _has_line_of_sight() -> bool:
-	if stats != null and not stats.uses_line_of_sight:
+	if stats != null and (not stats.uses_line_of_sight or stats.flying):
 		return true
 	if target == null or host.get_world_2d() == null:
 		return false

@@ -12,7 +12,7 @@ signal healed(amount: int)
 var _hurtbox: HurtboxComponent
 var _health: HealthComponent
 var _last_hitbox: HitboxComponent
-var _last_applied_hit_id: int = 0
+var _last_activation_id: int = -1
 
 
 func _ready() -> void:
@@ -50,10 +50,10 @@ func _on_hit_received(hitbox: HitboxComponent) -> void:
 		return
 	if hitbox == null:
 		return
-	var hit_token := hitbox.get_instance_id() + _health.current_health * 1000
-	if hit_token == _last_applied_hit_id and hitbox.already_hit(_hurtbox):
+	if hitbox == _last_hitbox and hitbox.activation_id == _last_activation_id:
 		return
 	_last_hitbox = hitbox
+	_last_activation_id = hitbox.activation_id
 	var amount := maxi(hitbox.damage, 0)
 	if amount <= 0:
 		return
@@ -65,7 +65,6 @@ func _on_hit_received(hitbox: HitboxComponent) -> void:
 			parent.call("on_perfect_defense", hitbox)
 		return
 	_health.apply_damage(amount)
-	_last_applied_hit_id = hit_token
 	damaged.emit(amount, hitbox.team)
 	if parent != null and parent.has_method("apply_knockback_from_hit"):
 		parent.call("apply_knockback_from_hit", hitbox)

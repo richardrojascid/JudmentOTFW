@@ -1,5 +1,27 @@
 # Changelog
 
+## V0.1.4.1 — 2026-12-29
+
+Hotfix de combate. **Pendiente de confirmación del propietario.** No se declara aprobado. No incluye V0.1.5.
+
+### Corregido
+
+- El Heraldo del Abismo deja el marcador cuadrado y usa el PNG provisional del hotfix
+- Devorador alado y alma errante detectan y dañan a ALIA en el suelo
+- Las derrotas persisten por ID; reactivar encuentros no duplica ni revive
+- El Heraldo derrotado no revive por recarga ni por reactivar la arena
+- El ataque fuerte K completa un tajo ascendente y sale del estado
+
+### Cambiado
+
+- Versión `0.1.4.1` e indicador `V0.1.4.1 | rama | commit`
+- Guardado versión 5 con `defeated_spawn_keys`
+- El checkpoint guarda el punto de reaparición y no reinicia encuentros
+
+### Conservado
+
+- Sprites de ALIA y de los cuatro enemigos, clima, combate previo y controles
+
 ## V0.1.4 — 2026-12-29
 
 Recuperación visual. **Pendiente de confirmación del propietario.** No se declara aprobada. Sin mecánicas nuevas ni Bestia del Mar Escarlata.

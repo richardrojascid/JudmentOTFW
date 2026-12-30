@@ -2,14 +2,14 @@
 
 JudmentOTFW con Godot y Cursor.
 
-**Versión actual:** V0.1.4  
+**Versión actual:** V0.1.4.1  
 **Estudio provisional:** Nexora Games  
 **Motor:** Godot 4.x estable (preparado con 4.8)  
 **Lenguaje:** GDScript tipado  
 
-Metroidvania de fantasía oscura con combate hack and slash y presentación 2.5D. V0.1.4 es recuperación visual: ALIA y los cuatro enemigos de la Costa usan atlas provisionales. Se conservan combate, IA, Energía Celestial, Costa 2.5D, clima, parallax y CombatLab. No incluye la Bestia del Mar Escarlata.
+Metroidvania de fantasía oscura con combate hack and slash y presentación 2.5D. V0.1.4.1 es un hotfix de combate sobre la recuperación visual: Heraldo visible, enemigos que dañan, persistencia de derrotas y tajo ascendente con K. Se conservan combate, IA, Energía Celestial, Costa 2.5D, clima, parallax y CombatLab. No incluye la Bestia del Mar Escarlata.
 
-**V0.1.4, V0.1.3, V0.1.2, V0.1.1 y V0.1.0 no se declaran aprobadas** hasta confirmación del propietario.
+**V0.1.4.1, V0.1.4, V0.1.3, V0.1.2, V0.1.1 y V0.1.0 no se declaran aprobadas** hasta confirmación del propietario.
 
 ## Cómo abrir el proyecto
 
@@ -31,7 +31,7 @@ EnemyLab: `scenes/technical/enemy_lab.tscn`.
 
 Ver [CONTROLS.md](CONTROLS.md). Resumen: A/D, Espacio, J ligero, K pesado, L/Shift dash, U bloqueo/parry, F ejecución, E interactuar, B bestiario, Esc pausa, F3 diagnóstico.
 
-La esquina inferior izquierda muestra `V0.1.4 | rama | commit`.
+La esquina inferior izquierda muestra `V0.1.4.1 | rama | commit`.
 
 ### Flag de desarrollo
 
@@ -41,6 +41,7 @@ La esquina inferior izquierda muestra `V0.1.4 | rama | commit`.
 
 - [GDD.md](GDD.md), [TDD.md](TDD.md), [ROADMAP.md](ROADMAP.md)
 - [CONTROLS.md](CONTROLS.md), [docs/alia_animation_spec.md](docs/alia_animation_spec.md)
+- [docs/hotfix-v0141.md](docs/hotfix-v0141.md)
 - [docs/v014-visual-recovery.md](docs/v014-visual-recovery.md)
 - [docs/v013-closing-report.md](docs/v013-closing-report.md)
 - [docs/consolidated-v012-report.md](docs/consolidated-v012-report.md)

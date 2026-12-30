@@ -1,13 +1,14 @@
 extends Node
 
-## Runner de V0.1.4. Se ejecuta como escena para disponer de autoloads.
+## Runner de V0.1.4.1. Se ejecuta como escena para disponer de autoloads.
 
 var _failures: PackedStringArray = PackedStringArray()
 var _passed: int = 0
 
 
 func _ready() -> void:
-	print("[tests] Inicio V0.1.4")
+	print("[tests] Inicio V0.1.4.1")
+	_clear_hotfix_save_flags()
 	_test_required_files()
 	_test_project_settings()
 	_test_save_roundtrip()
@@ -43,6 +44,7 @@ func _ready() -> void:
 	await _test_encounter_respawn()
 	_test_visual_recovery_v014()
 	await _test_visual_recovery_runtime()
+	await _test_hotfix_v0141()
 	_finish()
 
 
@@ -99,6 +101,9 @@ func _test_required_files() -> void:
 		"res://data/presentation/v014_sprite_regions.json",
 		"res://scripts/presentation/visual_recovery_catalog.gd",
 		"res://docs/v014-visual-recovery.md",
+		"res://assets/combat_hotfix_v0141/PROMPT_CURSOR.md",
+		"res://assets/combat_hotfix_v0141/herald_of_the_abyss_idle.png",
+		"res://docs/hotfix-v0141.md",
 	])
 	for path in required:
 		_assert(FileAccess.file_exists(path) or ResourceLoader.exists(path), "archivo requerido presente: %s" % path)
@@ -107,16 +112,16 @@ func _test_required_files() -> void:
 func _test_project_settings() -> void:
 	_assert(int(ProjectSettings.get_setting("display/window/size/viewport_width")) == 640, "viewport_width es 640")
 	_assert(str(ProjectSettings.get_setting("application/run/main_scene")) == "res://scenes/world/costa_apocalipsis_sala01.tscn", "main_scene es Costa")
-	_assert(str(App.GAME_VERSION) == "0.1.4", "App.GAME_VERSION es 0.1.4")
-	_assert(str(ProjectSettings.get_setting("application/config/version")) == "0.1.4", "project.godot version es 0.1.4")
+	_assert(str(App.GAME_VERSION) == "0.1.4.1", "App.GAME_VERSION es 0.1.4.1")
+	_assert(str(ProjectSettings.get_setting("application/config/version")) == "0.1.4.1", "project.godot version es 0.1.4.1")
 	_assert(InputMap.has_action("interact"), "existe acción interact")
 	_assert(InputMap.has_action("attack_light"), "existe attack_light")
 	_assert(InputMap.has_action("dash"), "existe dash")
-	_assert(BuildIdentity.version == "0.1.4", "el indicador usa la versión 0.1.4")
+	_assert(BuildIdentity.version == "0.1.4.1", "el indicador usa la versión 0.1.4.1")
 	_assert(BuildIdentity.branch != "" and BuildIdentity.branch != "desconocida", "el indicador resuelve la rama")
 	_assert(BuildIdentity.commit != "" and BuildIdentity.commit != "desconocido", "el indicador resuelve el commit")
 	_assert(BuildIdentity.display_text().contains(BuildIdentity.commit), "el texto visible incluye el commit")
-	_assert(BuildIdentity.display_text().contains("V0.1.4"), "el indicador muestra V0.1.4")
+	_assert(BuildIdentity.display_text().contains("V0.1.4.1"), "el indicador muestra V0.1.4.1")
 	_assert(bool(ProjectSettings.get_setting("judgment/dev_unlock_all_abilities", false)), "flag de desarrollo de habilidades activo")
 
 
@@ -152,6 +157,7 @@ func _test_localization_csv() -> void:
 	_assert(LocalizationService.t("costa.v012.hint").contains("V0.1.2"), "costa.v012.hint se resuelve")
 	_assert(LocalizationService.t("costa.v013.hint").contains("V0.1.3"), "costa.v013.hint se resuelve")
 	_assert(LocalizationService.t("costa.v014.hint").contains("V0.1.4"), "costa.v014.hint se resuelve")
+	_assert(LocalizationService.t("costa.v0141.hint").contains("V0.1.4.1"), "costa.v0141.hint se resuelve")
 	_assert(LocalizationService.t("hud.energy") != "hud.energy", "hud.energy se resuelve")
 	_assert(LocalizationService.t("bestiary.soldier.name").contains("Soldado") or LocalizationService.t("bestiary.soldier.name").contains("Soldier"), "bestiario soldado se resuelve")
 
@@ -240,7 +246,7 @@ func _test_costa_scene() -> void:
 	_assert(scene.get_node_or_null("World/FollowCamera") is Camera2D, "existe cámara en la sala")
 	_assert(scene.get_node_or_null("UI/GameHud") != null, "existe HUD")
 	var stamp := get_tree().root.find_child("BuildStampLabel", true, false) as Label
-	_assert(stamp != null and stamp.text.contains("V0.1.4"), "el indicador de versión es visible")
+	_assert(stamp != null and stamp.text.contains("V0.1.4.1"), "el indicador de versión es visible")
 	_assert(scene.get_node_or_null("World/TestRelic") != null, "existe reliquia de prueba")
 	var floor_layer := scene.get_node("World/FloorLayer") as TileMapLayer
 	_assert(floor_layer.get_used_cells().size() > 0, "el suelo de la sala tiene tiles")
@@ -721,11 +727,19 @@ func _test_herald_phases_and_reset() -> void:
 		await get_tree().process_frame
 		await get_tree().process_frame
 		_assert(not arena.active, "al morir el Heraldo la arena se desactiva")
+		_assert(SaveManager.read_save(0).herald_defeated, "la derrota del Heraldo queda persistida")
 	arena.activate()
 	await get_tree().process_frame
-	arena.reset_arena()
 	await get_tree().process_frame
-	_assert(arena.herald != null and is_instance_valid(arena.herald), "el reinicio de arena vuelve a crear al Heraldo")
+	_assert(arena.herald == null or not is_instance_valid(arena.herald), "el Heraldo derrotado no revive al reactivar la arena")
+	var save := SaveManager.read_save(0)
+	save.herald_defeated = false
+	SaveManager.write_save(save)
+	arena.reset_arena()
+	arena.activate()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_assert(arena.herald != null and is_instance_valid(arena.herald), "el reinicio explícito de arena vuelve a crear al Heraldo")
 	_assert(arena.herald.health.current_health == arena.herald.health.max_health, "el Heraldo reinicia con vida completa")
 	scene.queue_free()
 	await get_tree().process_frame
@@ -783,7 +797,7 @@ func _test_visual_recovery_v014() -> void:
 		var enemy_pose: Dictionary = enemy_poses.get(enemy_id, {})
 		_assert(bool(enemy_pose.get("animated_sheet", true)) == false, "%s no se trata como hoja animada" % enemy_id)
 	var pending: Array = data.get("pending_placeholders", [])
-	_assert(pending.has("abyss_herald"), "el Heraldo queda registrado como pendiente")
+	_assert(not pending.has("abyss_herald"), "el Heraldo ya no queda como marcador pendiente del atlas")
 	_assert(pending.has("training_dummy"), "el maniquí queda registrado como pendiente")
 	var soldier := EnemyStats.for_id("condemned_soldier")
 	_assert(soldier.body_size == Vector2(14, 26), "la colisión del soldado no cambia por el sprite")
@@ -841,7 +855,6 @@ func _test_visual_recovery_runtime() -> void:
 				break
 		_assert(saw_fall, "ALIA muestra la pose de caída mientras desciende")
 	var recovered := 0
-	var herald_square := false
 	for node in get_tree().get_nodes_in_group("enemies"):
 		var enemy := node as EnemyBase
 		if enemy == null:
@@ -850,15 +863,201 @@ func _test_visual_recovery_runtime() -> void:
 			_assert(enemy.animation != null and enemy.animation.uses_visual_recovery(), "%s usa pose del atlas V0.1.4" % enemy.enemy_id)
 			_assert(enemy.sprite != null and enemy.sprite.texture is AtlasTexture, "%s muestra AtlasTexture" % enemy.enemy_id)
 			recovered += 1
-		elif enemy.enemy_id == "abyss_herald":
-			herald_square = enemy.animation == null or not enemy.animation.uses_visual_recovery()
 		elif enemy.enemy_id == "training_dummy":
 			_assert(enemy.animation == null or not enemy.animation.uses_visual_recovery(), "el maniquí no finge el atlas de los cuatro enemigos")
 	_assert(recovered >= 4, "los cuatro enemigos prioritarios quedan visibles con el atlas")
-	if herald_square:
-		_assert(true, "el Heraldo sigue con su marcador provisional")
 	scene.queue_free()
 	await get_tree().process_frame
+
+
+func _clear_hotfix_save_flags() -> void:
+	var save := SaveManager.read_save(0)
+	save.herald_defeated = false
+	save.defeated_spawn_keys = PackedStringArray()
+	SaveManager.write_save(save)
+
+
+func _test_hotfix_v0141() -> void:
+	_clear_hotfix_save_flags()
+	_assert(FileAccess.file_exists("res://assets/combat_hotfix_v0141/herald_of_the_abyss_idle.png"), "el PNG original del Heraldo está en el repo")
+	var packed: PackedScene = load("res://scenes/world/costa_apocalipsis_sala01.tscn")
+	var scene: Node = packed.instantiate()
+	add_child(scene)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	await get_tree().physics_frame
+	var alia := scene.get_node_or_null("World/AliaMarker") as AliaMarker
+	_assert(alia != null, "ALIA presente para el hotfix")
+	if alia == null:
+		scene.queue_free()
+		return
+	alia.health.current_health = 100
+	var arena := scene.get_node_or_null("World/HeraldArena") as HeraldArena
+	_assert(arena != null, "arena del Heraldo presente")
+	if arena != null:
+		alia.global_position = Vector2(1860, 304)
+		arena.activate()
+		await get_tree().process_frame
+		await get_tree().process_frame
+		_assert(arena.herald != null and is_instance_valid(arena.herald), "el Heraldo aparece")
+		if arena.herald != null:
+			_assert(arena.herald.animation != null and arena.herald.animation.uses_herald_visual(), "el Heraldo usa el PNG provisional")
+			_assert(arena.herald.sprite != null and arena.herald.sprite.texture != null, "el Heraldo tiene textura")
+			if arena.herald.sprite != null and arena.herald.sprite.texture != null:
+				var tex_size := arena.herald.sprite.texture.get_size()
+				_assert(tex_size.x >= 1500.0 and tex_size.y >= 1000.0, "la textura del Heraldo es el PNG 1536x1024")
+				_assert(is_equal_approx(arena.herald.sprite.scale.x, arena.herald.sprite.scale.y), "la escala del Heraldo es uniforme")
+				var visual_h := tex_size.y * arena.herald.sprite.scale.y
+				_assert(visual_h > 140.0 and visual_h < 240.0, "el Heraldo mide unas 2.5 a 3.5 veces ALIA")
+			_assert(arena.herald.stats.body_size == Vector2(20, 36), "la colisión del Heraldo no depende del sprite")
+			alia.health.current_health = 100
+			alia.hurtbox.set_invulnerable(false)
+			alia.set("_hurt_iframes", 0.0)
+			alia.set("_knockback_velocity", Vector2.ZERO)
+			var herald_stand := arena.herald.global_position + Vector2(-28, 0)
+			alia.global_position = herald_stand
+			var herald_hp_before := alia.health.current_health
+			for _h in 240:
+				alia.global_position = herald_stand
+				alia.velocity = Vector2.ZERO
+				await get_tree().physics_frame
+				if alia.health.current_health < herald_hp_before:
+					break
+			_assert(alia.health.current_health < herald_hp_before, "el Heraldo causa daño real a ALIA quieta")
+	await _assert_enemy_damages(alia, "condemned_soldier", Vector2(248, 304), false, "soldado quieta")
+	await _assert_enemy_damages(alia, "condemned_soldier", Vector2(248, 304), true, "soldado en movimiento")
+	await _assert_enemy_damages(alia, "winged_devourer", Vector2(540, 304), false, "devorador quieta")
+	await _assert_enemy_damages(alia, "ruin_guardian", Vector2(1360, 304), false, "guardián quieta")
+	await _assert_enemy_damages(alia, "wandering_soul", Vector2(860, 304), false, "alma quieta")
+	var soldier := _find_enemy_by_id("condemned_soldier")
+	_assert(soldier != null and soldier.health != null, "hay soldado para medir HP")
+	if soldier != null and soldier.health != null:
+		soldier.health.apply_damage(6)
+		var hp_after := soldier.health.current_health
+		var recovery := soldier.stats.recovery_sec
+		_assert(recovery < 2.0, "la recuperación del soldado no es un temporizador de 4 s")
+		for _w in 270:
+			await get_tree().physics_frame
+		_assert(is_instance_valid(soldier) and soldier.health.current_health == hp_after, "el soldado no regenera HP tras más de 4 s")
+		var key := soldier.spawn_key
+		var before_count := get_tree().get_nodes_in_group("enemies").size()
+		soldier.receive_execute(999)
+		await get_tree().process_frame
+		await get_tree().process_frame
+		_assert(not is_instance_valid(soldier), "el soldado desaparece al morir")
+		alia.global_position = Vector2(80, 304)
+		for _a in 20:
+			await get_tree().physics_frame
+		alia.global_position = Vector2(260, 304)
+		for _b in 24:
+			await get_tree().physics_frame
+		_assert(_count_spawn_key(key) == 0, "el soldado derrotado no reaparece al reentrar en zona")
+		var director := scene.get_node_or_null("EncounterDirector") as EncounterDirector
+		if director != null:
+			director.start_all()
+			await get_tree().process_frame
+			await get_tree().process_frame
+			_assert(_count_spawn_key(key) == 0, "start_all no duplica ni revive al soldado derrotado")
+			_assert(get_tree().get_nodes_in_group("enemies").size() <= before_count, "no aparecen duplicados al reactivar encuentros")
+	alia.global_position = Vector2(180, 304)
+	alia.velocity = Vector2.ZERO
+	alia.set("_facing", 1.0)
+	await get_tree().physics_frame
+	var dummy := _find_enemy_by_id("training_dummy")
+	if dummy != null:
+		dummy.global_position = Vector2(214, 304)
+		dummy.home_position = dummy.global_position
+	var started := alia.combat.try_heavy_attack()
+	_assert(started, "K inicia el ataque pesado")
+	var min_y := 999.0
+	var max_y := -999.0
+	var saw_low := false
+	var saw_high := false
+	var finished := false
+	for _k in 90:
+		await get_tree().physics_frame
+		if alia.combat.heavy_hitbox != null:
+			min_y = minf(min_y, alia.combat.heavy_hitbox.position.y)
+			max_y = maxf(max_y, alia.combat.heavy_hitbox.position.y)
+			if alia.combat.heavy_hitbox.position.y > -16.0:
+				saw_low = true
+			if alia.combat.heavy_hitbox.position.y < -28.0:
+				saw_high = true
+		if not alia.combat.is_attacking() and _k > 8:
+			finished = true
+			break
+	_assert(saw_low and saw_high, "K recorre hitbox baja y alta")
+	_assert(max_y - min_y > 16.0, "la hitbox de K no queda fija abajo")
+	_assert(finished and alia.combat.get_phase_name() == "IDLE", "K termina y no deja el estado atascado")
+	if dummy != null and is_instance_valid(dummy) and dummy.health != null:
+		var dummy_before := dummy.health.current_health
+		alia.combat.try_heavy_attack()
+		for _d in 50:
+			await get_tree().physics_frame
+			if not alia.combat.is_attacking():
+				break
+		var lost := dummy_before - dummy.health.current_health
+		_assert(lost == 0 or lost == 18 or lost == 24, "el maniquí recibe un solo impacto de K o ya estaba fuera")
+	alia.set("_facing", -1.0)
+	for _idle in 20:
+		await get_tree().physics_frame
+	var started_left := alia.combat.try_heavy_attack()
+	_assert(started_left, "K inicia hacia la izquierda")
+	var left_progress := false
+	for _l in 90:
+		await get_tree().physics_frame
+		if alia.combat.heavy_hitbox != null and alia.combat.heavy_hitbox.position.x < 0.0:
+			left_progress = true
+		if not alia.combat.is_attacking() and _l > 8:
+			break
+	_assert(left_progress, "K alinea la hitbox a la izquierda")
+	_assert(not alia.combat.is_attacking(), "K a la izquierda también sale del estado")
+	scene.queue_free()
+	await get_tree().process_frame
+	_clear_hotfix_save_flags()
+
+
+func _assert_enemy_damages(alia: AliaMarker, enemy_id: String, pos: Vector2, moving: bool, label: String) -> void:
+	alia.health.current_health = 100
+	alia.hurtbox.set_invulnerable(false)
+	alia.set("_hurt_iframes", 0.0)
+	alia.set("_hurt_timer", 0.0)
+	alia.set("_knockback_velocity", Vector2.ZERO)
+	alia.global_position = pos
+	alia.velocity = Vector2.ZERO
+	var hp0 := alia.health.current_health
+	var damaged := false
+	for i in 240:
+		if moving:
+			var dir := 1.0 if (i / 24) % 2 == 0 else -1.0
+			alia.global_position.x = pos.x + dir * 10.0
+			alia.global_position.y = pos.y
+			alia.velocity = Vector2(dir * 36.0, 0.0)
+		else:
+			alia.global_position = pos
+			alia.velocity = Vector2.ZERO
+		await get_tree().physics_frame
+		if alia.health.current_health < hp0:
+			damaged = true
+			break
+	_assert(damaged, "%s: %s causa daño real" % [label, enemy_id])
+
+
+func _find_enemy_by_id(enemy_id: String) -> EnemyBase:
+	for node in get_tree().get_nodes_in_group("enemies"):
+		var enemy := node as EnemyBase
+		if enemy != null and is_instance_valid(enemy) and enemy.enemy_id == enemy_id:
+			return enemy
+	return null
+
+
+func _count_spawn_key(spawn_key: String) -> int:
+	var n := 0
+	for node in get_tree().get_nodes_in_group("enemies"):
+		var enemy := node as EnemyBase
+		if enemy != null and is_instance_valid(enemy) and enemy.spawn_key == spawn_key:
+			n += 1
+	return n
 
 
 func _assert(condition: bool, message: String) -> void:

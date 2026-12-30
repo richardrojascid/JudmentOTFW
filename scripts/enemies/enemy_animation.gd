@@ -5,7 +5,14 @@ extends Node
 
 var sprite: Sprite2D
 var host: CharacterBody2D
+const HERALD_TEXTURE := "res://assets/combat_hotfix_v0141/herald_of_the_abyss_idle.png"
+const HERALD_TARGET_HEIGHT := 176.0
+const HERALD_CONTENT_HEIGHT := 999.0
+const HERALD_PIVOT := Vector2(680.0, 1006.0)
+const HERALD_TEX_SIZE := Vector2(1536.0, 1024.0)
+
 var _recovery: bool = false
+var _herald_visual: bool = false
 var _flying: bool = false
 var _base_position: Vector2 = Vector2.ZERO
 var _bob_phase: float = 0.0
@@ -26,7 +33,34 @@ func apply_texture(path: String) -> void:
 		sprite.texture = load(path)
 
 
+func apply_herald_visual() -> bool:
+	if sprite == null or not ResourceLoader.exists(HERALD_TEXTURE):
+		return false
+	var texture := load(HERALD_TEXTURE) as Texture2D
+	if texture == null:
+		return false
+	var scale_value := HERALD_TARGET_HEIGHT / HERALD_CONTENT_HEIGHT
+	sprite.texture = texture
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	sprite.centered = true
+	sprite.scale = Vector2(scale_value, scale_value)
+	sprite.offset = Vector2(HERALD_TEX_SIZE.x * 0.5 - HERALD_PIVOT.x, HERALD_TEX_SIZE.y * 0.5 - HERALD_PIVOT.y)
+	sprite.position = Vector2.ZERO
+	sprite.modulate = Color(1, 1, 1, 1)
+	_herald_visual = true
+	_recovery = true
+	_flying = false
+	_base_position = sprite.position
+	return true
+
+
+func uses_herald_visual() -> bool:
+	return _herald_visual
+
+
 func apply_visual_recovery(enemy_id: String, flying: bool, body_height: float) -> bool:
+	if enemy_id == "abyss_herald":
+		return apply_herald_visual()
 	if sprite == null or not VisualRecoveryCatalog.is_ready():
 		return false
 	var pose := VisualRecoveryCatalog.enemy_pose(enemy_id)

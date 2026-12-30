@@ -2,14 +2,24 @@
 
 ## Versión
 
-- Versión en desarrollo: **V0.1.4**
-- Estado: **recuperación visual implementada, pendiente de confirmación del propietario**
+- Versión en desarrollo: **V0.1.4.1**
+- Estado: **hotfix de combate implementado, pendiente de confirmación del propietario**
+- V0.1.4: recuperación visual implementada; pendiente de confirmación. **No se declara aprobada en este documento.**
 - V0.1.3: implementada; pendiente de confirmación. **No se declara aprobada en este documento.**
 - V0.1.2: implementada; pendiente de confirmación. **No se declara aprobada en este documento.**
 - V0.1.1: implementada; pendiente de confirmación. **No se declara aprobada en este documento.**
 - V0.1.0: implementada; el propietario la abrió en su PC. **No se declara aprobada en este documento.**
 - V0.0.1: aprobada (2026-12-29)
 - V0.0.2: sustituida por V0.1.0 en `develop`
+
+## Completado en V0.1.4.1
+
+- Heraldo visible con el PNG provisional del hotfix, escala uniforme y pivote al suelo
+- Los cuatro arquetipos y el Heraldo detectan y causan daño real
+- Derrotas persistidas por ID de spawn; sin duplicar al reactivar encuentros
+- Ataque fuerte K con tajo ascendente provisional
+- Indicador `V0.1.4.1 | rama | commit`
+- Informe en `docs/hotfix-v0141.md`
 
 ## Completado en V0.1.4
 
@@ -35,9 +45,9 @@ ALIA, combate, Energía Celestial, Costa 2.5D, clima, parallax, luces, laborator
 
 ## Pendiente
 
-- Confirmación del propietario de V0.1.4, V0.1.3, V0.1.2, V0.1.1 y V0.1.0
+- Confirmación del propietario de V0.1.4.1, V0.1.4, V0.1.3, V0.1.2, V0.1.1 y V0.1.0
 - Referencias de la hermana de ALIA: ausentes del paquete V0.1.4
-- Sprite del Heraldo, maniquí y retratos de bestiario
+- Animación del Heraldo, maniquí y retratos de bestiario
 - Arte y animación finales (los atlas V0.1.4 son provisionales)
 - Bestia del Mar Escarlata: fuera de esta versión
 - Sistema moral completo de Juicio

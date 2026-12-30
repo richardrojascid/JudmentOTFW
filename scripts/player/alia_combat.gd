@@ -37,6 +37,7 @@ var _last_light_press: float = -10.0
 var _mash_penalty: bool = false
 var _recovery_elapsed: float = 0.0
 var _active_end: float = 0.0
+var _active_elapsed: float = 0.0
 var _recovery: float = 0.0
 var _hit_connected: bool = false
 
@@ -49,6 +50,7 @@ func _ready() -> void:
 	if _owner == null:
 		_owner = get_parent() as CharacterBody2D
 	_deactivate_all_hitboxes()
+	_unique_heavy_shape()
 	_connect_hitboxes()
 
 
@@ -99,6 +101,19 @@ func get_attack_kind() -> StringName:
 
 func get_phase_name() -> String:
 	return Phase.keys()[_phase]
+
+
+func heavy_arc_progress() -> float:
+	if _current_kind != &"heavy":
+		return 0.0
+	if _phase == Phase.WINDUP:
+		return 0.0
+	if _phase == Phase.ACTIVE:
+		var duration := maxf(_active_end, 0.001)
+		return clampf(_active_elapsed / duration, 0.0, 1.0)
+	if _phase == Phase.RECOVERY:
+		return 1.0
+	return 0.0
 
 
 func buffer_action(kind: StringName) -> void:
@@ -165,7 +180,10 @@ func try_heavy_attack() -> bool:
 	if not _spend(combat_config.cost_heavy):
 		return false
 	_combo_index = 0
-	_begin_attack(&"heavy", combat_config.heavy_windup, combat_config.heavy_active_end, combat_config.recovery_heavy)
+	var heavy_active := combat_config.heavy_active_end
+	if heavy_active > 0.28:
+		heavy_active = 0.24
+	_begin_attack(&"heavy", combat_config.heavy_windup, heavy_active, combat_config.recovery_heavy)
 	heavy_hitbox.damage = combat_config.heavy_damage
 	heavy_hitbox.knockback_x = combat_config.knockback_heavy * _facing
 	heavy_hitbox.stun_sec = combat_config.stun_heavy_sec
@@ -390,6 +408,7 @@ func _interrupt_attack() -> void:
 	if _phase == Phase.IDLE:
 		return
 	_deactivate_all_hitboxes()
+	_reset_heavy_hitbox()
 	_phase = Phase.IDLE
 	_current_kind = &""
 
@@ -423,6 +442,7 @@ func _begin_attack(kind: StringName, windup: float, active_end: float, recovery:
 	_current_kind = kind
 	_hit_connected = false
 	_recovery_elapsed = 0.0
+	_active_elapsed = 0.0
 	_phase = Phase.WINDUP if windup > 0.0 else Phase.ACTIVE
 	_phase_timer = windup if windup > 0.0 else active_end
 	_active_end = active_end
@@ -435,12 +455,14 @@ func _begin_attack(kind: StringName, windup: float, active_end: float, recovery:
 func _update_phase() -> void:
 	if _phase_timer > 0.0:
 		if _phase == Phase.ACTIVE:
+			_active_elapsed += get_physics_process_delta_time()
 			_align_hitbox(_current_kind)
 		return
 	match _phase:
 		Phase.WINDUP:
 			_phase = Phase.ACTIVE
 			_phase_timer = _active_end
+			_active_elapsed = 0.0
 			_activate_hitbox(_current_kind)
 		Phase.ACTIVE:
 			_deactivate_all_hitboxes()
@@ -476,6 +498,7 @@ func _finish_attack() -> void:
 	_phase = Phase.IDLE
 	_current_kind = &""
 	_deactivate_all_hitboxes()
+	_reset_heavy_hitbox()
 	if finished != &"":
 		if combat_config != null and CombatFeedback != null:
 			CombatFeedback.request_camera_shake(combat_config.camera_shake_strength * 0.15, 0.08)
@@ -499,6 +522,15 @@ func _align_hitbox(kind: StringName) -> void:
 		box.position.x = 0.0
 		return
 	box.position.x = absf(box.position.x) * _facing
+	if kind == &"heavy":
+		var progress := heavy_arc_progress()
+		# Tajo ascendente: bajo, medio y alto delante de ALIA. El origen está en los pies.
+		box.position.y = lerpf(-8.0, -40.0, progress)
+		box.position.x = (18.0 + progress * 6.0) * _facing
+		var shape_node := box.get_node_or_null("CollisionShape2D") as CollisionShape2D
+		if shape_node != null and shape_node.shape is RectangleShape2D:
+			var rect := shape_node.shape as RectangleShape2D
+			rect.size = Vector2(26.0, 22.0 + progress * 8.0)
 
 
 func _hitbox_for(kind: StringName) -> HitboxComponent:
@@ -517,6 +549,23 @@ func _hitbox_for(kind: StringName) -> HitboxComponent:
 			return execute_hitbox
 		_:
 			return null
+
+
+func _unique_heavy_shape() -> void:
+	if heavy_hitbox == null:
+		return
+	var shape_node := heavy_hitbox.get_node_or_null("CollisionShape2D") as CollisionShape2D
+	if shape_node != null and shape_node.shape != null:
+		shape_node.shape = shape_node.shape.duplicate()
+
+
+func _reset_heavy_hitbox() -> void:
+	if heavy_hitbox == null:
+		return
+	heavy_hitbox.position = Vector2(16.0 * _facing, -12.0)
+	var shape_node := heavy_hitbox.get_node_or_null("CollisionShape2D") as CollisionShape2D
+	if shape_node != null and shape_node.shape is RectangleShape2D:
+		(shape_node.shape as RectangleShape2D).size = Vector2(24.0, 18.0)
 
 
 func _deactivate_all_hitboxes() -> void:

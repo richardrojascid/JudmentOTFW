@@ -125,6 +125,8 @@ func _process(delta: float) -> void:
 		_frame_index = 0
 		_frame_timer = 0.0
 	_visual_state = next_state
+	if _visual_state in ["heavy", "light_1", "light_3"] and _combat() != null and _combat().has_method("get_attack_kind") and _combat().call("get_attack_kind") == &"heavy":
+		_visual_state = _heavy_visual(_combat())
 	_advance_recovery_frame(delta)
 	_apply_frame(_visual_state)
 	_update_facing()
@@ -172,6 +174,21 @@ func _resolve_state() -> String:
 	return "idle"
 
 
+func _heavy_visual(combat: Node) -> String:
+	# No hay pose ascendente propia. Secuencia provisional sobre poses existentes.
+	var progress := 0.0
+	if combat.has_method("heavy_arc_progress"):
+		progress = float(combat.call("heavy_arc_progress"))
+	var phase := ""
+	if combat.has_method("get_phase_name"):
+		phase = str(combat.call("get_phase_name"))
+	if phase == "WINDUP" or progress < 0.28:
+		return "heavy"
+	if progress < 0.62:
+		return "light_1"
+	return "light_3"
+
+
 func _combat_visual(combat: Node) -> String:
 	var kind := &""
 	if combat.has_method("get_attack_kind"):
@@ -183,7 +200,7 @@ func _combat_visual(combat: Node) -> String:
 				idx = int(combat.call("get_combo_index"))
 			return "light_%d" % clampi(idx, 1, 3)
 		&"heavy":
-			return "heavy"
+			return _heavy_visual(combat)
 		&"air":
 			return "air"
 		&"down":
@@ -300,14 +317,26 @@ func _update_trail() -> void:
 	if not attacking:
 		weapon_trail.clear_points()
 		_trail_points.clear()
+		weapon_trail.width = 2.0
+		weapon_trail.default_color = Color(0.95, 0.86, 0.55, 0.7)
 		return
 	var facing := 1.0
 	if _owner != null and _owner.has_method("get_facing_sign"):
 		facing = float(_owner.call("get_facing_sign"))
 	var tip := Vector2((22.0 if _recovery else 14.0) * facing, -28.0 if _recovery else -16.0)
+	if combat.has_method("get_attack_kind") and combat.call("get_attack_kind") == &"heavy":
+		var progress := 0.0
+		if combat.has_method("heavy_arc_progress"):
+			progress = float(combat.call("heavy_arc_progress"))
+		var reach := 28.0 if _recovery else 16.0
+		tip = Vector2(reach * facing, lerpf(-6.0, -52.0, progress))
 	_trail_points.append(tip)
-	while _trail_points.size() > 6:
+	var heavy: bool = combat.has_method("get_attack_kind") and combat.call("get_attack_kind") == &"heavy"
+	var limit := 14 if heavy else 6
+	while _trail_points.size() > limit:
 		_trail_points.remove_at(0)
+	weapon_trail.width = 4.0 if heavy else 2.0
+	weapon_trail.default_color = Color(1.0, 0.92, 0.45, 0.95) if heavy else Color(0.95, 0.86, 0.55, 0.7)
 	weapon_trail.clear_points()
 	for point in _trail_points:
 		weapon_trail.add_point(point)

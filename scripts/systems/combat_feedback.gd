@@ -18,7 +18,9 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	if _hitstop_remaining > 0.0:
-		_hitstop_remaining = maxf(_hitstop_remaining - delta, 0.0)
+		# El delta de _process ya viene escalado. El hitstop se mide en tiempo real para no alargar el ataque.
+		var real_delta := delta / maxf(Engine.time_scale, 0.001)
+		_hitstop_remaining = maxf(_hitstop_remaining - real_delta, 0.0)
 		Engine.time_scale = 0.05 if _hitstop_remaining > 0.0 else 1.0
 	elif Engine.time_scale != 1.0:
 		Engine.time_scale = 1.0

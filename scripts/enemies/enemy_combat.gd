@@ -71,9 +71,17 @@ func start_attack(pattern: String, facing_sign: float) -> void:
 		hitbox.knockback_x = 90.0 * facing
 		hitbox.stun_sec = 0.0
 		hitbox.attack_kind = StringName(pattern)
-		hitbox.position.x = absf(hitbox.position.x) * facing
+		var reach := stats.attack_range if stats != null else 28.0
+		var shape_node := hitbox.get_node_or_null("CollisionShape2D") as CollisionShape2D
+		if shape_node != null and shape_node.shape is RectangleShape2D:
+			var rect := shape_node.shape as RectangleShape2D
+			rect.size = Vector2(maxf(24.0, reach), 18.0)
+			hitbox.position = Vector2((rect.size.x * 0.5) * facing, -12.0)
+		else:
+			hitbox.position = Vector2(absf(hitbox.position.x) * facing, -12.0)
 		if pattern == "slam":
-			hitbox.position = Vector2(8.0 * facing, 4.0)
+			# El golpe anunciado cubre el cuerpo de ALIA delante del atacante, no solo el suelo.
+			hitbox.position = Vector2(maxf(20.0, reach * 0.42) * facing, -12.0)
 		hitbox.set_active(true)
 	_active_timer = stats.attack_active_sec if stats != null else 0.18
 	cooldown = stats.attack_cooldown_sec if stats != null else 1.1

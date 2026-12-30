@@ -91,17 +91,22 @@ func _configure_nodes() -> void:
 		attack_hitbox.damage = stats.damage
 		attack_hitbox.active = false
 		attack_hitbox.monitoring = false
+		var attack_shape := attack_hitbox.get_node_or_null("CollisionShape2D") as CollisionShape2D
+		if attack_shape != null and attack_shape.shape != null:
+			attack_shape.shape = attack_shape.shape.duplicate()
 	if sprite != null:
 		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		if ResourceLoader.exists(stats.texture_path):
 			sprite.texture = load(stats.texture_path)
 		sprite.position = stats.sprite_offset
 		if stats.is_miniboss:
-			sprite.scale = Vector2(1.35, 1.35)
-			sprite.modulate = Color(1.15, 1.05, 1.0, 1)
+			sprite.modulate = Color(1, 1, 1, 1)
 	_apply_body_sizes()
 	if telegraph != null:
 		telegraph.visible = false
+	if stats.flying:
+		# Los voladores atraviesan plataformas para descender y alcanzar a ALIA en el suelo.
+		collision_mask = 0
 	_ensure_name_label()
 	_configured = true
 
@@ -158,7 +163,11 @@ func _build_components() -> void:
 	add_child(animation)
 	animation.setup(sprite, self)
 	if animation.apply_visual_recovery(enemy_id, stats.flying, stats.body_size.y):
-		var visual_h := float(VisualRecoveryCatalog.enemy_pose(enemy_id).get("target_height", stats.body_size.y))
+		var visual_h := stats.body_size.y
+		if animation.uses_herald_visual():
+			visual_h = EnemyAnimation.HERALD_TARGET_HEIGHT
+		else:
+			visual_h = float(VisualRecoveryCatalog.enemy_pose(enemy_id).get("target_height", stats.body_size.y))
 		if telegraph != null:
 			telegraph.offset_top = -visual_h - 12.0
 			telegraph.offset_bottom = -visual_h - 4.0
@@ -296,6 +305,8 @@ func _physics_process(delta: float) -> void:
 	if movement != null:
 		movement.apply_knockback(delta)
 	move_and_slide()
+	if stats != null and stats.flying:
+		global_position.y = minf(global_position.y, 300.0)
 	if animation != null:
 		var vulnerable := combat.vulnerable if combat != null else false
 		var blocking := combat.blocking if combat != null else false
@@ -348,4 +359,17 @@ func _on_depleted() -> void:
 	EventBus.enemy_vanished.emit(global_position)
 	if rewards != null:
 		rewards.grant(global_position, get_parent())
+	_persist_defeat()
 	queue_free()
+
+
+func _persist_defeat() -> void:
+	if spawn_key == "":
+		return
+	var director := get_tree().get_first_node_in_group("encounter_director") as EncounterDirector
+	if director != null:
+		director.record_defeat(spawn_key)
+	if stats != null and stats.is_miniboss:
+		var save := SaveManager.read_save(0)
+		save.herald_defeated = true
+		SaveManager.write_save(save)

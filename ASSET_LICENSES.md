@@ -19,6 +19,7 @@
 | `assets/visual_recovery_v014/sprites/alia_atlas_provisional.png` | Propuesta generada del paquete V0.1.4 | Provisional generado | 16 poses candidatas. No es animación final |
 | `assets/visual_recovery_v014/sprites/enemies_atlas_provisional.png` | Propuesta generada del paquete V0.1.4 | Provisional generado | Cuatro poses individuales, no hojas animadas |
 | `assets/visual_recovery_v014/derived/**` | Copias derivadas con alfa limpiado | Provisional generado | El RGB no se redibuja. Originales intactos |
+| `assets/combat_hotfix_v0141/herald_of_the_abyss_idle.png` | Suministrado por el propietario en `JudgmentOfTheFallenWings_Combat_Hotfix_V0.1.4.1.zip` | Recurso del propietario, provisional | PNG RGBA 1536×1024. Pose única del Heraldo. El original se conserva. Alfa máximo 254 |
 | `assets/references/iria/**` | Carpeta de IRIA | N/A | `hermana de ALIA.png` y `Hermana de ALIA foto .png` no estaban en el zip |
 | `icon.svg` | Creado para este proyecto | Original del proyecto | Icono provisional |
 | `assets/provisional/shaders/*` y `assets/provisional/v011/shaders/*` | Creados para este proyecto | Original del proyecto | Shaders de validación |
@@ -26,7 +27,7 @@
 
 ## Terceros
 
-V0.1.4 incorpora referencias de ALIA suministradas por el propietario y atlas provisionales generados. No se usaron imágenes extraídas de otros juegos. No se copió arte de *Blasphemous*, *Dead Cells*, *Nine Sols* ni de otras obras. Confirmar derechos de uso comercial de las referencias antes de publicar.
+V0.1.4.1 incorpora el PNG provisional del Heraldo suministrado por el propietario. V0.1.4 incorpora referencias de ALIA suministradas por el propietario y atlas provisionales generados. No se usaron imágenes extraídas de otros juegos. No se copió arte de *Blasphemous*, *Dead Cells*, *Nine Sols* ni de otras obras. Confirmar derechos de uso comercial de las referencias antes de publicar.
 
 ## Obras de referencia
 

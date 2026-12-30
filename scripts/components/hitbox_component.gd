@@ -15,6 +15,7 @@ signal hit_hurtbox(hurtbox: HurtboxComponent)
 @export var attack_kind: StringName = &""
 
 var _hit_ids: Dictionary = {}
+var activation_id: int = 0
 
 
 func _ready() -> void:
@@ -28,6 +29,7 @@ func set_active(value: bool) -> void:
 	monitoring = value
 	_hit_ids.clear()
 	if value:
+		activation_id += 1
 		call_deferred("_scan_overlaps")
 
 

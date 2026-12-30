@@ -31,6 +31,6 @@ func _activate() -> void:
 	save.last_respawn_x = global_position.x
 	save.last_respawn_y = global_position.y
 	SaveManager.write_save(save)
-	EventBus.player_respawn_requested.emit(global_position)
+	# El checkpoint guarda el punto de reaparición. No reinicia encuentros ni trata el contacto como muerte.
 	if marker != null:
 		marker.modulate = Color(0.6, 1.0, 0.85, 1.0)
