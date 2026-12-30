@@ -1,0 +1,22 @@
+{
+  "enemies_atlas_provisional.png": {
+    "width": 1254,
+    "height": 1254,
+    "mode": "RGBA",
+    "alpha_min_max": [
+      0,
+      255
+    ],
+    "status": "provisional; inspect and define accurate atlas regions manually; not validated in Godot"
+  },
+  "alia_atlas_provisional.png": {
+    "width": 1261,
+    "height": 1247,
+    "mode": "RGBA",
+    "alpha_min_max": [
+      0,
+      255
+    ],
+    "status": "provisional; inspect and define accurate atlas regions manually; not validated in Godot"
+  }
+}
