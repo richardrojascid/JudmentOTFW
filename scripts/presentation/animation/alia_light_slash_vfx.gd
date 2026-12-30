@@ -9,18 +9,20 @@ extends AliaHeavySlashVfx
 const CURVES: Dictionary = {
 	# Tajo horizontal: arco aplanado que barre hacia delante a la altura del pecho.
 	1: [Vector2(2, -24), Vector2(20, -19), Vector2(44, -20), Vector2(51, -32), -1.0, 8.0, 1.0, 0.0],
-	# Tajo diagonal: gira alrededor del hombro y termina en la punta de la hoja de attack_3,
-	# (31, -7) en la pose más el avance corporal de (4, 1).
-	2: [Vector2(6, -62), Vector2(24, -56), Vector2(40, -34), Vector2(35, -6), 1.0, 8.0, 0.95, 10.5],
-	# Golpe final: arco amplio y pesado que termina contra el suelo.
-	3: [Vector2(0, -73), Vector2(58, -76), Vector2(62, -20), Vector2(44, -4), 1.0, 12.0, 1.0, 15.0],
+	# Tajo diagonal ascendente: sale bajo, cruza por delante y termina en la punta de la hoja
+	# de attack_diag_high, (30.5, -50.3) en la pose más el avance corporal de (5, 0).
+	2: [Vector2(14, -8), Vector2(34, -12), Vector2(46, -32), Vector2(36, -51), -1.0, 8.0, 0.95, 10.5],
+	# Golpe final: arco amplio y pesado que cae desde arriba contra el suelo.
+	3: [Vector2(-4, -74), Vector2(62, -78), Vector2(62, -16), Vector2(40, -3), 1.0, 12.0, 1.0, 15.0],
 }
 ## golpe: [retroceso en anticipación, avance al golpear, desplazamiento vertical al golpear]
 const BODY: Dictionary = {
 	1: [2.0, 3.0, 0.0],
-	2: [2.0, 4.0, 1.0],
-	3: [4.0, 6.0, 2.0],
+	2: [2.0, 5.0, 0.0],
+	3: [3.0, 7.0, 2.0],
 }
+## Punta de la hoja en attack_diag_high, en píxeles de mundo.
+const DIAGONAL_TIP: Vector2 = Vector2(30.5, -50.3)
 const LIGHT_LEAD: float = 0.3
 ## Fracción de la recuperación en la que termina el barrido visual.
 const FOLLOW: float = 0.25
@@ -204,7 +206,7 @@ func impact(world_target: Vector2) -> void:
 	if _particles_allowed():
 		var base: float = 11.0 if hit == 3 else 6.0
 		var count: int = maxi(3, int(round(base * SettingsManager.vfx_scale())))
-		var aim: float = 0.0 if hit == 1 else (0.6 if hit == 2 else 0.3)
+		var aim: float = 0.0 if hit == 1 else (-0.6 if hit == 2 else 0.3)
 		for i in count:
 			var spread: float = float(i) / float(maxi(count - 1, 1))
 			var angle: float = clampf(aim + lerpf(-0.9, 0.9, spread), -1.4, 1.2)
@@ -220,13 +222,21 @@ func _draw() -> void:
 	if hit != 3 or not is_trail_visible() or head < 0.85:
 		return
 	# Onda corta a ras de suelo al cerrar el golpe final.
-	var reach: int = int(4.0 + 10.0 * opacity)
+	var reach: int = int(6.0 + 16.0 * opacity)
 	var base: Vector2 = curve_point(3, 1.0)
 	for i in range(-reach, reach + 1):
 		var k: float = 1.0 - absf(float(i)) / float(reach + 1)
 		var p: Vector2 = Vector2(base.x + i, -1.0)
 		if not _occluded_at(p):
 			draw_rect(Rect2(p.round(), Vector2.ONE), Color(CYAN if k > 0.5 else CELESTIAL, k * opacity))
+			if k > 0.35:
+				draw_rect(Rect2(p.round() + Vector2(0, -1), Vector2.ONE), Color(CELESTIAL, k * 0.6 * opacity))
+		# Esquirlas cortas que saltan del punto de impacto.
+		if i % 7 == 0 and absi(i) > 0:
+			var lift: float = roundf((1.0 - k) * 14.0 + 3.0 * opacity)
+			var shard: Vector2 = Vector2(base.x + i * 1.2, -2.0 - lift)
+			if not _occluded_at(shard):
+				draw_rect(Rect2(shard.round(), Vector2(1, 2)), Color(CYAN, 0.8 * opacity))
 
 
 func _draw_front() -> void:
@@ -236,7 +246,7 @@ func _draw_front() -> void:
 		var strength: float = SettingsManager.flash_scale()
 		var big: bool = hit == 3
 		_draw_star(_front, _impact_pos, roundf((4.0 if big else 2.0) + 3.0 * k), minf(1.0, 1.3 * k) * strength)
-		var dir: Vector2 = Vector2(1, 0) if hit == 1 else (Vector2(0.5, 1).normalized() if hit == 2 else Vector2(0.2, 1).normalized())
+		var dir: Vector2 = Vector2(1, 0) if hit == 1 else (Vector2(0.6, -1).normalized() if hit == 2 else Vector2(0.2, 1).normalized())
 		var length: int = int((6.0 if big else 4.0) + 6.0 * k)
 		for i in range(-length, length + 1):
 			_front_pixel(_impact_pos + dir * float(i), Color(CYAN, 0.85 * k * strength))
@@ -260,14 +270,14 @@ static func light_timeline(frames: float) -> Array:
 	return ["RECOVERY", lerpf(0.7, 1.0, local)]
 
 
-static func light_pose(at_phase: String, t: float) -> int:
+static func light_pose(at_phase: String, t: float, index: int = 1) -> int:
 	match at_phase:
 		"WINDUP":
 			return 0
 		"ACTIVE":
-			return 1 if t < 0.5 else 2
+			return 1 if t < (0.5 if index == 1 else 0.3) else 2
 		"RECOVERY":
-			return 3 if t < 0.6 else 4
+			return 3 if t < (0.75 if index == 3 else 0.6) else 4
 	return 4
 
 
@@ -278,9 +288,14 @@ static func light_offset(index: int, at_phase: String, t: float) -> Vector2:
 	var drop: float = b[2]
 	match at_phase:
 		"WINDUP":
-			return Vector2(-roundf(lerpf(1.0, back, t)), 1.0 if index == 3 else 0.0)
+			if index == 3:
+				# El remate toma impulso con un salto corto antes de caer.
+				return Vector2(-roundf(lerpf(1.0, back, t)), -roundf(lerpf(2.0, 7.0, t)))
+			return Vector2(-roundf(lerpf(1.0, back, t)), 1.0 if index == 2 else 0.0)
 		"ACTIVE":
 			var e: float = 1.0 - (1.0 - t) * (1.0 - t)
+			if index == 3:
+				return Vector2(roundf(lerpf(0.0, fwd, e)), roundf(lerpf(-5.0, drop, minf(t * 2.5, 1.0))))
 			return Vector2(roundf(lerpf(0.0, fwd, e)), roundf(drop * e))
 		"RECOVERY":
 			var k: float = 1.0 - smoothstep(0.2, 0.95, t)

@@ -394,7 +394,7 @@ func _render_clip(delta: float) -> void:
 	elif manual and AliaLightSlashVfx.hit_for(_clip) > 0:
 		_sync_manual_light(facing, offset)
 	if not manual and _is_light_active():
-		_frame_index = AliaLightSlashVfx.light_pose(_heavy_combat.get_phase_name(), _heavy_combat.phase_progress())
+		_frame_index = AliaLightSlashVfx.light_pose(_heavy_combat.get_phase_name(), _heavy_combat.phase_progress(), _heavy_combat.get_combo_index())
 		_current_pose = AliaAnimationLibrary.pose_at(_clip, _frame_index)
 	elif not manual and _is_heavy_active():
 		# El tajo pesado sigue gobernado por el progreso real del ataque.
@@ -539,7 +539,7 @@ func _on_light_hit(hurtbox: HurtboxComponent) -> void:
 	if _recovery and body_sprite != null:
 		var offset: Vector2 = AliaLightSlashVfx.light_offset(index, ph, pr)
 		offset.x *= side
-		var pose: String = AliaAnimationLibrary.pose_at(AliaLightSlashVfx.clip_for(index), AliaLightSlashVfx.light_pose(ph, pr))
+		var pose: String = AliaAnimationLibrary.pose_at(AliaLightSlashVfx.clip_for(index), AliaLightSlashVfx.light_pose(ph, pr, index))
 		light_slash.set_occluder(pose, _recovery_atlas, offset, side)
 	light_slash.sync(ph, pr, side)
 	light_slash.impact(hurtbox.global_position)

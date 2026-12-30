@@ -483,7 +483,7 @@ func _draw_part(canvas: CanvasItem, part: Dictionary, front: bool) -> void:
 
 ## Fase equivalente para cada fotograma del clip manual del laboratorio.
 static func timeline_for_frames(frames: float) -> Array:
-	var f: float = clampf(frames, 0.0, 5.999)
+	var f: float = clampf(frames, 0.0, 8.999)
 	var local: float = f - floorf(f)
 	match int(f):
 		0:
@@ -495,11 +495,18 @@ static func timeline_for_frames(frames: float) -> Array:
 		3:
 			return ["ACTIVE", lerpf(0.75, 1.0, local)]
 		4:
-			return ["RECOVERY", lerpf(0.2, 0.55, local)]
+			return ["RECOVERY", lerpf(0.1, 0.39, local)]
+		5:
+			return ["RECOVERY", lerpf(0.4, 0.55, local)]
+		6:
+			return ["RECOVERY", lerpf(0.56, 0.71, local)]
+		7:
+			return ["RECOVERY", lerpf(0.72, 0.87, local)]
 	return ["RECOVERY", 1.0]
 
 
-## Índice en el clip "heavy": anticipación, filo bajo, medio, alto, sostén y reposo.
+## Índice en el clip "heavy": anticipación, filo bajo, medio, alto, sostén,
+## tres pasos de bajada de la espada y reposo.
 static func pose_index(at_phase: String, t: float) -> int:
 	match at_phase:
 		"WINDUP":
@@ -509,8 +516,14 @@ static func pose_index(at_phase: String, t: float) -> int:
 				return 1
 			return 2 if t < 0.6 else 3
 		"RECOVERY":
-			return 4 if t < 0.55 else 5
-	return 5
+			if t < 0.4:
+				return 4
+			if t < 0.56:
+				return 5
+			if t < 0.72:
+				return 6
+			return 7 if t < 0.88 else 8
+	return 8
 
 
 ## Desplazamiento corporal en píxeles enteros: carga atrás, empuje arriba y asentamiento.
@@ -521,6 +534,6 @@ static func body_offset(at_phase: String, t: float) -> Vector2:
 		"ACTIVE":
 			return Vector2(roundf(lerpf(1.0, 3.0, t)), -roundf(3.0 * t))
 		"RECOVERY":
-			var k: float = 1.0 - clampf(t / 0.85, 0.0, 1.0)
-			return Vector2(roundf(3.0 * k), -roundf(3.0 * k * k))
+			var k: float = 1.0 - smoothstep(0.0, 0.95, t)
+			return Vector2(roundf(3.0 * k), -roundf(3.0 * (1.0 - smoothstep(0.0, 0.6, t))))
 	return Vector2.ZERO

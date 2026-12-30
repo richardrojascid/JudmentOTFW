@@ -33,9 +33,9 @@ const CLIPS: Dictionary = {
 	"dash": ["Dash", ["run_1", "run_2"], 14.0, true, Source.PROCEDURAL, "dash"],
 	"glide": ["Planeo", ["fall"], 6.0, true, Source.PROCEDURAL, "glide"],
 	"light_1": ["Ligero 1", ["run_1", "attack_2_clean", "attack_2_clean", "attack_2_clean", "idle_0"], 11.0, false, Source.PROCEDURAL, "light_1"],
-	"light_2": ["Ligero 2", ["attack_1", "attack_3", "attack_3", "attack_3", "idle_0"], 11.0, false, Source.PROCEDURAL, "light_2"],
-	"light_3": ["Ligero 3", ["land", "attack_heavy_clean", "attack_heavy_clean", "attack_heavy_clean", "idle_0"], 9.0, false, Source.PROCEDURAL, "light_3"],
-	"heavy": ["Pesado", ["land", "attack_heavy", "attack_2", "attack_1", "attack_1", "idle_0"], 8.5, false, Source.PROCEDURAL, "heavy"],
+	"light_2": ["Ligero 2", ["attack_diag_low", "attack_diag_mid", "attack_diag_high", "attack_diag_high", "idle_0"], 11.0, false, Source.PROCEDURAL, "light_2"],
+	"light_3": ["Ligero 3", ["attack_1", "attack_heavy_clean", "attack_slam", "attack_slam", "idle_0"], 9.0, false, Source.PROCEDURAL, "light_3"],
+	"heavy": ["Pesado", ["land", "attack_heavy_clean", "attack_2_clean", "attack_1", "attack_1", "attack_diag_high", "attack_diag_low", "attack_3", "idle_0"], 10.0, false, Source.PROCEDURAL, "heavy"],
 	"air": ["Ataque aéreo", ["attack_2"], 12.0, false, Source.PROCEDURAL, "air"],
 	"down": ["Ataque descendente", ["attack_heavy"], 12.0, false, Source.PROCEDURAL, "down"],
 	"block": ["Bloqueo", ["idle_0"], 8.0, true, Source.PROCEDURAL, "block"],
@@ -59,6 +59,10 @@ const SINGLE_POSE_SEC: float = 0.5
 const CLEAN_POSES: Dictionary = {
 	"attack_2_clean": ["attack_2", "res://assets/visual_recovery_v014/derived/alia_attack_2_noslash.png"],
 	"attack_heavy_clean": ["attack_heavy", "res://assets/visual_recovery_v014/derived/alia_attack_heavy_noslash.png"],
+	"attack_diag_low": ["attack_2", "res://assets/characters/alia/derived_v017/poses/attack_diag_low.png"],
+	"attack_diag_mid": ["attack_2", "res://assets/characters/alia/derived_v017/poses/attack_diag_mid.png"],
+	"attack_diag_high": ["attack_2", "res://assets/characters/alia/derived_v017/poses/attack_diag_high.png"],
+	"attack_slam": ["attack_heavy", "res://assets/characters/alia/derived_v017/poses/attack_slam.png"],
 }
 
 static var _texture_cache: Dictionary = {}

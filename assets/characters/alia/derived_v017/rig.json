@@ -1,0 +1,362 @@
+{
+ "provisional": true,
+ "pad": 32,
+ "poses": {
+  "idle_0": {
+   "base": "idle_0",
+   "mask": "res://assets/characters/alia/derived_v017/masks/idle_0.png",
+   "head": [
+    124,
+    50
+   ],
+   "wing": [
+    92,
+    92
+   ],
+   "hip": [
+    118,
+    160
+   ]
+  },
+  "idle_1": {
+   "base": "idle_1",
+   "mask": "res://assets/characters/alia/derived_v017/masks/idle_1.png",
+   "head": [
+    124,
+    50
+   ],
+   "wing": [
+    92,
+    92
+   ],
+   "hip": [
+    118,
+    160
+   ]
+  },
+  "idle_2": {
+   "base": "idle_2",
+   "mask": "res://assets/characters/alia/derived_v017/masks/idle_2.png",
+   "head": [
+    138,
+    50
+   ],
+   "wing": [
+    104,
+    92
+   ],
+   "hip": [
+    132,
+    160
+   ]
+  },
+  "idle_3": {
+   "base": "idle_3",
+   "mask": "res://assets/characters/alia/derived_v017/masks/idle_3.png",
+   "head": [
+    136,
+    50
+   ],
+   "wing": [
+    102,
+    92
+   ],
+   "hip": [
+    130,
+    160
+   ]
+  },
+  "run_0": {
+   "base": "run_0",
+   "mask": "res://assets/characters/alia/derived_v017/masks/run_0.png",
+   "head": [
+    182,
+    64
+   ],
+   "wing": [
+    140,
+    92
+   ],
+   "hip": [
+    150,
+    140
+   ]
+  },
+  "run_1": {
+   "base": "run_1",
+   "mask": "res://assets/characters/alia/derived_v017/masks/run_1.png",
+   "head": [
+    168,
+    70
+   ],
+   "wing": [
+    128,
+    98
+   ],
+   "hip": [
+    140,
+    145
+   ]
+  },
+  "run_2": {
+   "base": "run_2",
+   "mask": "res://assets/characters/alia/derived_v017/masks/run_2.png",
+   "head": [
+    186,
+    72
+   ],
+   "wing": [
+    140,
+    98
+   ],
+   "hip": [
+    150,
+    145
+   ]
+  },
+  "run_3": {
+   "base": "run_3",
+   "mask": "res://assets/characters/alia/derived_v017/masks/run_3.png",
+   "head": [
+    190,
+    78
+   ],
+   "wing": [
+    145,
+    104
+   ],
+   "hip": [
+    155,
+    150
+   ]
+  },
+  "jump": {
+   "base": "jump",
+   "mask": "res://assets/characters/alia/derived_v017/masks/jump.png",
+   "head": [
+    156,
+    58
+   ],
+   "wing": [
+    118,
+    90
+   ],
+   "hip": [
+    125,
+    135
+   ]
+  },
+  "double_jump": {
+   "base": "double_jump",
+   "mask": "res://assets/characters/alia/derived_v017/masks/double_jump.png",
+   "head": [
+    180,
+    40
+   ],
+   "wing": [
+    140,
+    72
+   ],
+   "hip": [
+    148,
+    112
+   ]
+  },
+  "fall": {
+   "base": "fall",
+   "mask": "res://assets/characters/alia/derived_v017/masks/fall.png",
+   "head": [
+    188,
+    54
+   ],
+   "wing": [
+    148,
+    84
+   ],
+   "hip": [
+    152,
+    125
+   ]
+  },
+  "land": {
+   "base": "land",
+   "mask": "res://assets/characters/alia/derived_v017/masks/land.png",
+   "head": [
+    186,
+    72
+   ],
+   "wing": [
+    145,
+    100
+   ],
+   "hip": [
+    150,
+    140
+   ]
+  },
+  "attack_1": {
+   "base": "attack_1",
+   "mask": "res://assets/characters/alia/derived_v017/masks/attack_1.png",
+   "head": [
+    148,
+    92
+   ],
+   "wing": [
+    108,
+    118
+   ],
+   "hip": [
+    130,
+    180
+   ]
+  },
+  "attack_2": {
+   "base": "attack_2",
+   "mask": "res://assets/characters/alia/derived_v017/masks/attack_2.png",
+   "head": [
+    152,
+    80
+   ],
+   "wing": [
+    118,
+    108
+   ],
+   "hip": [
+    135,
+    150
+   ]
+  },
+  "attack_heavy": {
+   "base": "attack_heavy",
+   "mask": "res://assets/characters/alia/derived_v017/masks/attack_heavy.png",
+   "head": [
+    176,
+    94
+   ],
+   "wing": [
+    138,
+    120
+   ],
+   "hip": [
+    140,
+    160
+   ]
+  },
+  "attack_3": {
+   "base": "attack_3",
+   "mask": "res://assets/characters/alia/derived_v017/masks/attack_3.png",
+   "head": [
+    146,
+    70
+   ],
+   "wing": [
+    108,
+    102
+   ],
+   "hip": [
+    122,
+    150
+   ]
+  },
+  "attack_2_clean": {
+   "base": "attack_2",
+   "mask": "res://assets/characters/alia/derived_v017/masks/attack_2_clean.png",
+   "head": [
+    152,
+    80
+   ],
+   "wing": [
+    118,
+    108
+   ],
+   "hip": [
+    135,
+    150
+   ]
+  },
+  "attack_heavy_clean": {
+   "base": "attack_heavy",
+   "mask": "res://assets/characters/alia/derived_v017/masks/attack_heavy_clean.png",
+   "head": [
+    176,
+    94
+   ],
+   "wing": [
+    138,
+    120
+   ],
+   "hip": [
+    140,
+    160
+   ]
+  },
+  "attack_diag_low": {
+   "base": "attack_2",
+   "mask": "res://assets/characters/alia/derived_v017/masks/attack_diag_low.png",
+   "head": [
+    152,
+    80
+   ],
+   "wing": [
+    118,
+    108
+   ],
+   "hip": [
+    135,
+    150
+   ],
+   "texture": "res://assets/characters/alia/derived_v017/poses/attack_diag_low.png"
+  },
+  "attack_diag_mid": {
+   "base": "attack_2",
+   "mask": "res://assets/characters/alia/derived_v017/masks/attack_diag_mid.png",
+   "head": [
+    152,
+    80
+   ],
+   "wing": [
+    118,
+    108
+   ],
+   "hip": [
+    135,
+    150
+   ],
+   "texture": "res://assets/characters/alia/derived_v017/poses/attack_diag_mid.png"
+  },
+  "attack_diag_high": {
+   "base": "attack_2",
+   "mask": "res://assets/characters/alia/derived_v017/masks/attack_diag_high.png",
+   "head": [
+    152,
+    80
+   ],
+   "wing": [
+    118,
+    108
+   ],
+   "hip": [
+    135,
+    150
+   ],
+   "texture": "res://assets/characters/alia/derived_v017/poses/attack_diag_high.png"
+  },
+  "attack_slam": {
+   "base": "attack_heavy",
+   "mask": "res://assets/characters/alia/derived_v017/masks/attack_slam.png",
+   "head": [
+    176,
+    94
+   ],
+   "wing": [
+    138,
+    120
+   ],
+   "hip": [
+    140,
+    160
+   ],
+   "texture": "res://assets/characters/alia/derived_v017/poses/attack_slam.png"
+  }
+ }
+}
