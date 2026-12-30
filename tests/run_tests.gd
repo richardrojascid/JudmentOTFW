@@ -1147,6 +1147,12 @@ func _test_physics_flush_death_and_arena_reset() -> void:
 				if alia_body.z_as_relative and alia_parent != null:
 					alia_z += alia_parent.z_index
 				_assert(foreground_z < alia_z, "el sprite de primer plano queda detrás de ALIA")
+		var gate := scene.get_node_or_null("World/Props/FortressGate") as CanvasItem
+		var sea := scene.get_node_or_null("World/DepthStage/SeaLayer") as CanvasItem
+		_assert(gate != null and gate.visible, "la puerta de la fortaleza sigue en la Costa")
+		if gate != null and sea != null and arena.herald != null:
+			_assert(_canvas_z(gate) < _canvas_z(sea), "la puerta queda detrás del mar para no tapar al Heraldo")
+			_assert(_canvas_z(gate) < arena.herald.z_index, "la puerta queda detrás del Heraldo")
 	_assert(log.hits.is_empty(), "matar y reiniciar la arena no emite errores de flush ni de señal in/out")
 	OS.remove_logger(log)
 	scene.queue_free()
@@ -1168,6 +1174,19 @@ func _count_spawn_key(spawn_key: String) -> int:
 		if enemy != null and is_instance_valid(enemy) and enemy.spawn_key == spawn_key:
 			n += 1
 	return n
+
+
+func _canvas_z(item: CanvasItem) -> int:
+	var z := item.z_index
+	if not item.z_as_relative:
+		return z
+	var parent := item.get_parent() as CanvasItem
+	while parent != null:
+		z += parent.z_index
+		if not parent.z_as_relative:
+			break
+		parent = parent.get_parent() as CanvasItem
+	return z
 
 
 func _assert(condition: bool, message: String) -> void:

@@ -84,7 +84,11 @@ El log de `83cb668` en la RTX 3050 registró `Can't change this state while flus
 - Al morir un enemigo, `enemy_rewards.gd` añadía el alma dentro de `area_entered`.
 - Al morir ALIA, `herald_arena.gd` reiniciaba la arena y `enemy_factory.gd` daba de alta al Heraldo dentro de esa misma señal. Hurtbox y hitbox cambiaban `monitorable` en `_ready`.
 
-El alma y el reinicio de arena quedan diferidos. Hurtbox, hitbox y el alma aplazan el estado de física. La barra del Heraldo se oculta fuera de la arena. El bloque oscuro que tapaba la parte baja del Heraldo era `World/DepthStage/Foreground/ForegroundSprite`, dentro del `Parallax2D` `Foreground` con `repeat_size`. No era un resto del cuadrado ni un nodo de debug. Ocultar solo ese sprite deja ver garras, piernas y capa hasta el suelo. Bajar el `z_index` relativo del sprite a 1 no bastó: con repetición, Godot 4.8 sigue dibujando ese plano delante del Heraldo aunque el Heraldo tenga `z_index` 6 o 40. El plano `Foreground` pasa a `z_index` -1 y el sprite a 0. Con eso la figura queda entera y el primer plano sigue en el borde inferior, detrás de los actores.
+El alma y el reinicio de arena quedan diferidos. Hurtbox, hitbox y el alma aplazan el estado de física. La barra del Heraldo se oculta fuera de la arena.
+
+El bloque oscuro que tapaba la parte baja del Heraldo es el interior opaco de `World/Props/FortressGate` (`fortress_gate_provisional.png`, 160×180, centro RGB ≈ 18, 10, 14). No es un resto del cuadrado ni un nodo de debug. Ocultar solo esa puerta deja ver garras, piernas y capa hasta el suelo. Subir el `z_index` del Heraldo o de su sprite a 40 no lo destapa. Bajar la puerta a `z_index` -1 la deja a medias. La figura queda entera con la puerta en `z_index` absoluto -21, detrás de `SeaLayer` (`z_index` -20). El arco de la fortaleza sigue en el fondo. En `83cb668` el sprite de primer plano tenía `z_index` 20 y tapaba a ALIA en la Costa; `Foreground` pasa a `z_index` -1 y el sprite a 0, detrás de los actores.
+
+La prueba mata al soldado y reinicia la arena al morir ALIA, y un logger falla si aparece `flushing queries` o `blocked during in/out`. Tras este cambio, `./tools/run_headless_tests.sh` dio `passed=402 failed=0`.
 
 ## Pendiente
 

@@ -98,6 +98,8 @@ position = Vector2(1180, 312)
 texture = ExtResource("22")
 
 [node name="FortressGate" type="Sprite2D" parent="World/Props"]
+z_index = -21
+z_as_relative = false
 texture_filter = 1
 position = Vector2(1960, 248)
 texture = ExtResource("23")
