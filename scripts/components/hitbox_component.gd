@@ -19,8 +19,9 @@ var activation_id: int = 0
 
 
 func _ready() -> void:
-	monitoring = active
-	monitorable = false
+	# El alta puede ocurrir dentro de una señal de impacto; el estado de física se aplaza.
+	set_deferred("monitoring", active)
+	set_deferred("monitorable", false)
 	area_entered.connect(_on_area_entered)
 
 

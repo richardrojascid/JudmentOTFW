@@ -90,7 +90,7 @@ func _configure_nodes() -> void:
 		attack_hitbox.team = &"enemy"
 		attack_hitbox.damage = stats.damage
 		attack_hitbox.active = false
-		attack_hitbox.monitoring = false
+		attack_hitbox.set_deferred("monitoring", false)
 		var attack_shape := attack_hitbox.get_node_or_null("CollisionShape2D") as CollisionShape2D
 		if attack_shape != null and attack_shape.shape != null:
 			attack_shape.shape = attack_shape.shape.duplicate()

@@ -42,6 +42,7 @@ func _physics_process(_delta: float) -> void:
 		return
 	if inside and not active:
 		activate()
+	_sync_bar_visibility(inside)
 	_refresh_bar()
 
 
@@ -54,7 +55,7 @@ func activate() -> void:
 	_set_walls(true)
 	_spawn_herald()
 	if _layer != null:
-		_layer.visible = true
+		_layer.visible = _player_inside_arena()
 	arena_activated.emit()
 	EventBus.herald_arena_changed.emit(true)
 
@@ -167,10 +168,28 @@ func _on_herald_defeated(_pos: Vector2) -> void:
 
 
 func _on_player_died() -> void:
+	# La muerte llega desde la señal de impacto; reiniciar aquí cambia shapes en el flush.
+	call_deferred("_reset_after_player_death")
+
+
+func _reset_after_player_death() -> void:
 	if _herald_already_defeated():
 		deactivate()
 		return
 	reset_arena()
+
+
+func _player_inside_arena() -> bool:
+	var player := get_tree().get_first_node_in_group("alia_marker") as Node2D
+	if player == null:
+		return false
+	return player.global_position.x >= arena_left and player.global_position.x <= arena_right
+
+
+func _sync_bar_visibility(inside: bool) -> void:
+	if _layer == null:
+		return
+	_layer.visible = active and inside and not _herald_already_defeated()
 
 
 func _on_save_written(_slot: int, _version: int) -> void:

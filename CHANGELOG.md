@@ -12,6 +12,9 @@ Hotfix de combate. **Pendiente de confirmación del propietario.** No se declara
 - Una escritura posterior del guardado ya no borra `defeated_spawn_keys`; la suite headless usa un guardado aislado
 - El Heraldo derrotado no revive por recarga ni por reactivar la arena
 - El ataque fuerte K completa un tajo ascendente y sale del estado
+- Matar enemigos y reiniciar la arena del Heraldo ya no cambia shapes durante el flush de física
+- La barra del Heraldo solo se muestra dentro de la arena
+- El sprite de primer plano de la Costa deja de tapar la parte baja del Heraldo y de ALIA
 
 ### Cambiado
 

@@ -45,7 +45,17 @@ func _ready() -> void:
 	_test_visual_recovery_v014()
 	await _test_visual_recovery_runtime()
 	await _test_hotfix_v0141()
+	await _test_physics_flush_death_and_arena_reset()
 	_finish()
+
+
+class PhysicsFlushLog extends Logger:
+	var hits: PackedStringArray = PackedStringArray()
+
+	func _log_error(_function: String, _file: String, _line: int, code: String, rationale: String, _editor_notify: bool, _error_type: int, _script_backtraces: Array) -> void:
+		var text := "%s %s" % [code, rationale]
+		if text.contains("flushing queries") or text.contains("blocked during in/out"):
+			hits.append(text)
 
 
 func _test_required_files() -> void:
@@ -1052,6 +1062,93 @@ func _assert_enemy_damages(alia: AliaMarker, enemy_id: String, pos: Vector2, mov
 			damaged = true
 			break
 	_assert(damaged, "%s: %s causa daño real" % [label, enemy_id])
+
+
+func _test_physics_flush_death_and_arena_reset() -> void:
+	var log := PhysicsFlushLog.new()
+	OS.add_logger(log)
+	var packed: PackedScene = load("res://scenes/world/costa_apocalipsis_sala01.tscn")
+	var scene: Node = packed.instantiate()
+	add_child(scene)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var alia := scene.get_node_or_null("World/AliaMarker") as AliaMarker
+	var soldier := _find_enemy_by_id("condemned_soldier")
+	_assert(alia != null and soldier != null, "hay ALIA y soldado para matar dentro de la señal de impacto")
+	if alia != null and soldier != null and alia.combat != null:
+		alia.hurtbox.set_invulnerable(true)
+		alia.global_position = soldier.global_position + Vector2(-16, 0)
+		alia.set("_facing", 1.0)
+		for _i in 180:
+			if not is_instance_valid(soldier):
+				break
+			alia.global_position = soldier.global_position + Vector2(-16, 0)
+			alia.combat.try_light_attack()
+			await get_tree().physics_frame
+		await get_tree().process_frame
+		await get_tree().process_frame
+		_assert(not is_instance_valid(soldier), "el soldado muere por el golpe de ALIA")
+		var souls := 0
+		var world := scene.get_node_or_null("World")
+		if world != null:
+			for child in world.get_children():
+				if child is SoulPickup or child.get("soul_amount") != null:
+					souls += 1
+		_assert(souls >= 1, "la muerte por golpe suelta el alma fuera del flush")
+	var save := SaveManager.read_save(0)
+	save.herald_defeated = false
+	SaveManager.write_save(save)
+	var arena := scene.get_node_or_null("World/HeraldArena") as HeraldArena
+	_assert(arena != null, "arena presente para reinicio sin error de física")
+	if arena != null and alia != null:
+		alia.global_position = Vector2(1848, 304)
+		arena.activate()
+		await get_tree().process_frame
+		await get_tree().process_frame
+		_assert(arena.herald != null and is_instance_valid(arena.herald), "el Heraldo aparece antes del reinicio")
+		_assert(arena._layer != null and arena._layer.visible, "la barra del Heraldo se ve dentro de la arena")
+		alia.health.current_health = 6
+		alia.hurtbox.set_invulnerable(false)
+		alia.set("_hurt_iframes", 0.0)
+		var died := false
+		for _d in 300:
+			alia.hurtbox.set_invulnerable(false)
+			alia.set("_hurt_iframes", 0.0)
+			if arena.herald != null and is_instance_valid(arena.herald):
+				alia.global_position = arena.herald.global_position + Vector2(-28, 0)
+			alia.velocity = Vector2.ZERO
+			await get_tree().physics_frame
+			if alia.health.current_health <= 0:
+				died = true
+				break
+		_assert(died, "el Heraldo mata a ALIA dentro de la señal de impacto")
+		await get_tree().process_frame
+		await get_tree().process_frame
+		await get_tree().physics_frame
+		_assert(arena.herald != null and is_instance_valid(arena.herald), "la arena reinicia al Heraldo tras la muerte")
+		alia.global_position = Vector2(80, 304)
+		await get_tree().physics_frame
+		await get_tree().physics_frame
+		_assert(arena._layer != null and not arena._layer.visible, "la barra del Heraldo no se ve lejos de la arena")
+		var foreground_sprite := scene.get_node_or_null("World/DepthStage/Foreground/ForegroundSprite") as CanvasItem
+		_assert(foreground_sprite != null, "sigue existiendo el sprite de primer plano de la Costa")
+		if foreground_sprite != null and arena.herald != null:
+			var foreground_z := foreground_sprite.z_index
+			var foreground_parent := foreground_sprite.get_parent() as CanvasItem
+			if foreground_sprite.z_as_relative and foreground_parent != null:
+				foreground_z += foreground_parent.z_index
+			_assert(foreground_z < arena.herald.z_index, "el sprite de primer plano queda detrás del Heraldo")
+			var alia_body := alia.get_node_or_null("AliaPresentation/BodySprite") as CanvasItem
+			if alia_body != null:
+				var alia_z := alia_body.z_index
+				var alia_parent := alia_body.get_parent() as CanvasItem
+				if alia_body.z_as_relative and alia_parent != null:
+					alia_z += alia_parent.z_index
+				_assert(foreground_z < alia_z, "el sprite de primer plano queda detrás de ALIA")
+	_assert(log.hits.is_empty(), "matar y reiniciar la arena no emite errores de flush ni de señal in/out")
+	OS.remove_logger(log)
+	scene.queue_free()
+	await get_tree().process_frame
 
 
 func _find_enemy_by_id(enemy_id: String) -> EnemyBase:

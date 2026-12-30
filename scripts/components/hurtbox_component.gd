@@ -10,8 +10,9 @@ signal hit_received(hitbox: HitboxComponent)
 
 
 func _ready() -> void:
-	monitorable = true
-	monitoring = false
+	# El alta puede ocurrir dentro de una señal de impacto; el estado de física se aplaza.
+	set_deferred("monitorable", true)
+	set_deferred("monitoring", false)
 
 
 func receive_hit(hitbox: HitboxComponent) -> void:

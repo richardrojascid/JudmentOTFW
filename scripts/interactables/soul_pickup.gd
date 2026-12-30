@@ -8,9 +8,11 @@ extends Area2D
 
 
 func _ready() -> void:
-	collision_layer = 0
-	collision_mask = 2
+	set_deferred("collision_layer", 0)
+	set_deferred("collision_mask", 2)
 	body_entered.connect(_on_body_entered)
+	if has_meta("spawn_pos"):
+		global_position = get_meta("spawn_pos")
 	if sprite != null:
 		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 

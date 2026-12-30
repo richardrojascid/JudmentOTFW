@@ -77,6 +77,15 @@ Tras ese cambio, tres corridas seguidas de `./tools/run_headless_tests.sh` diero
 
 Una verificación posterior en `e774bf1` todavía vio el assert intermitente. En el árbol con el guardado aislado y la fusión de `defeated_spawn_keys`, tres corridas seguidas volvieron a dar `passed=385 failed=0`, incluido `start_all no duplica ni revive al soldado derrotado`.
 
+## Errores de física en la partida del propietario
+
+El log de `83cb668` en la RTX 3050 registró `Can't change this state while flushing queries` y `Function blocked during in/out signal`.
+
+- Al morir un enemigo, `enemy_rewards.gd` añadía el alma dentro de `area_entered`.
+- Al morir ALIA, `herald_arena.gd` reiniciaba la arena y `enemy_factory.gd` daba de alta al Heraldo dentro de esa misma señal. Hurtbox y hitbox cambiaban `monitorable` en `_ready`.
+
+El alma y el reinicio de arena quedan diferidos. Hurtbox, hitbox y el alma aplazan el estado de física. La barra del Heraldo se oculta fuera de la arena. El bloque oscuro que tapaba la parte baja del Heraldo era `World/DepthStage/Foreground/ForegroundSprite`: el sprite del primer plano, con `z_index` 20, se dibujaba delante de los actores. Ocultar solo ese sprite deja ver la figura entera. El sprite pasa a `z_index` 1, por delante del suelo y detrás de ALIA y del Heraldo. No era un resto del cuadrado ni un nodo de debug.
+
 ## Pendiente
 
 - Confirmación del propietario. Este documento no declara aprobación.

@@ -24,8 +24,10 @@ func grant(world_pos: Vector2, parent: Node) -> void:
 	if scene == null or parent == null:
 		return
 	var pickup := scene.instantiate() as Node2D
-	pickup.global_position = world_pos
 	pickup.set("soul_amount", stats.soul_drop)
-	parent.add_child(pickup)
+	pickup.set_meta("spawn_pos", world_pos)
+	# add_child dentro de area_entered cambia shapes durante el flush de física.
+	# El padre sobrevive a la muerte del enemigo; el propio nodo de recompensas no.
+	parent.call_deferred("add_child", pickup)
 	if stats.is_miniboss:
 		EventBus.herald_defeated.emit(world_pos)
