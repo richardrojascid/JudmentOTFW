@@ -49,7 +49,7 @@ La hitbox pesada estaba fija en `(16, -12)`, abajo. La pose era `attack_heavy`. 
 - Bloqueo del soldado con pausa entre intentos.
 - Daño único por activación de hitbox, sin depender de la vida actual.
 - Derrota persistida por `spawn_key`. Guardado versión 5. `start_all` no revive ni duplica. Reaparición del jugador restaura enemigos normales. Jefe derrotado no revive al reactivar la arena ni al recargar. El contacto con el checkpoint guarda el punto y no reinicia encuentros.
-- K: anticipación 0.18 s, arco activo 0.24 s, recuperación 0.28 s. La hitbox barre de abajo a arriba. Estela provisional ascendente. Sin pose ascendente propia: secuencia provisional `heavy` → `light_1` → `light_3`. Hitstop medido en tiempo real.
+- K: anticipación 0.18 s, arco activo 0.24 s, recuperación 0.28 s. La hitbox barre de abajo a arriba. Estela provisional ascendente, dibujada como arco cian de abajo hacia arriba en cada cuadro del tajo. Sin pose ascendente propia: secuencia provisional `heavy` → `light_1` → `light_3`. Hitstop medido en tiempo real.
 - Versión e indicador `V0.1.4.1`.
 
 ## Pruebas después del cambio

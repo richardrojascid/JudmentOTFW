@@ -324,21 +324,31 @@ func _update_trail() -> void:
 	var facing := 1.0
 	if _owner != null and _owner.has_method("get_facing_sign"):
 		facing = float(_owner.call("get_facing_sign"))
-	var tip := Vector2((22.0 if _recovery else 14.0) * facing, -28.0 if _recovery else -16.0)
-	if combat.has_method("get_attack_kind") and combat.call("get_attack_kind") == &"heavy":
+	var heavy: bool = combat.has_method("get_attack_kind") and combat.call("get_attack_kind") == &"heavy"
+	weapon_trail.clear_points()
+	if heavy:
+		# Estela provisional del tajo: el arco completo, de abajo hacia arriba, queda visible en cada cuadro.
 		var progress := 0.0
 		if combat.has_method("heavy_arc_progress"):
 			progress = float(combat.call("heavy_arc_progress"))
-		var reach := 28.0 if _recovery else 16.0
-		tip = Vector2(reach * facing, lerpf(-4.0, -58.0, progress))
+		var reach := 34.0 if _recovery else 22.0
+		var samples := 10
+		for i in samples:
+			var t := progress * float(i) / float(samples - 1)
+			var arc := Vector2(lerpf(10.0, reach, t) * facing, lerpf(-2.0, -62.0, t))
+			weapon_trail.add_point(arc)
+		weapon_trail.width = 12.0
+		weapon_trail.default_color = Color(0.55, 0.95, 1.0, 1.0)
+		weapon_trail.z_index = 8
+		_trail_points.clear()
+		return
+	var tip := Vector2((22.0 if _recovery else 14.0) * facing, -28.0 if _recovery else -16.0)
 	_trail_points.append(tip)
-	var heavy: bool = combat.has_method("get_attack_kind") and combat.call("get_attack_kind") == &"heavy"
-	var limit := 14 if heavy else 6
-	while _trail_points.size() > limit:
+	while _trail_points.size() > 6:
 		_trail_points.remove_at(0)
-	weapon_trail.width = 6.0 if heavy else 2.0
-	weapon_trail.default_color = Color(0.75, 0.95, 1.0, 1.0) if heavy else Color(0.95, 0.86, 0.55, 0.7)
-	weapon_trail.clear_points()
+	weapon_trail.width = 2.0
+	weapon_trail.default_color = Color(0.95, 0.86, 0.55, 0.7)
+	weapon_trail.z_index = 4
 	for point in _trail_points:
 		weapon_trail.add_point(point)
 
