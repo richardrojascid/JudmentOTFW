@@ -14,12 +14,22 @@ var _ring_pos: Vector2 = Vector2.ZERO
 var _ring_life: float = 0.0
 var _ghosts: Array[Sprite2D] = []
 var _ghost_life: Array[float] = []
+var _feathers: Array[Dictionary] = []
+var _feather_layer: Node2D
 
 
 func _ready() -> void:
 	top_level = true
 	global_position = Vector2.ZERO
 	z_index = 1
+	_feather_layer = Node2D.new()
+	_feather_layer.name = "FeatherLayer"
+	_feather_layer.z_index = 3
+	var glow: CanvasItemMaterial = CanvasItemMaterial.new()
+	glow.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	_feather_layer.material = glow
+	add_child(_feather_layer)
+	_feather_layer.draw.connect(_draw_feathers)
 
 
 func active_count() -> int:
@@ -28,11 +38,66 @@ func active_count() -> int:
 
 func clear() -> void:
 	_particles.clear()
+	clear_feathers()
 	_ring_life = 0.0
 	for i in _ghosts.size():
 		_ghost_life[i] = 0.0
 		_ghosts[i].visible = false
 	queue_redraw()
+
+
+## Plumas luminosas que se desprenden de las alas y caen meciéndose.
+func release_feathers(origin: Vector2, facing: float, count: int) -> void:
+	if not _allowed():
+		return
+	for i in count:
+		var u: float = float(i) / float(maxi(count - 1, 1))
+		var at: Vector2 = origin + Vector2(-facing * (8.0 + 12.0 * u), -56.0 + 20.0 * fmod(u * 2.3, 1.0))
+		var life: float = 1.8 + 0.25 * float(i % 3)
+		_feathers.append({"p": at, "v": Vector2(-facing * (6.0 + 26.0 * u), -18.0 + 14.0 * fmod(u * 1.7, 1.0)), "life": life, "max": life, "ph": float(i) * 1.7})
+
+
+func feather_count() -> int:
+	return _feathers.size()
+
+
+func clear_feathers() -> void:
+	_feathers.clear()
+	if _feather_layer != null:
+		_feather_layer.queue_redraw()
+
+
+func _step_feathers(delta: float) -> void:
+	if _feathers.is_empty():
+		return
+	for i in range(_feathers.size() - 1, -1, -1):
+		var f: Dictionary = _feathers[i]
+		var life: float = float(f["life"]) - delta
+		if life <= 0.0:
+			_feathers.remove_at(i)
+			continue
+		var vel: Vector2 = f["v"]
+		vel.x *= exp(-delta * 1.8)
+		vel.y = move_toward(vel.y, 13.0, 30.0 * delta)
+		var pos: Vector2 = f["p"]
+		f["life"] = life
+		f["v"] = vel
+		f["p"] = pos + (vel + Vector2(sin(life * 3.5 + float(f["ph"])) * 9.0, 0.0)) * delta
+	_feather_layer.queue_redraw()
+
+
+func _draw_feathers() -> void:
+	for f: Dictionary in _feathers:
+		var life: float = f["life"]
+		var age: float = float(f["max"]) - life
+		var a: float = minf(age * 5.0, 1.0) * minf(life / 0.7, 1.0)
+		var p: Vector2 = f["p"]
+		var dir: Vector2 = Vector2.from_angle(0.9 + sin(life * 3.5 + float(f["ph"])) * 0.7)
+		var side: Vector2 = dir.orthogonal()
+		_feather_layer.draw_circle(p, 2.4, Color(0.4, 0.8, 1.0, 0.14 * a))
+		var shape: PackedVector2Array = PackedVector2Array([p + dir * 2.4, p + side * 0.7, p - dir * 2.0, p - side * 0.7])
+		_feather_layer.draw_colored_polygon(shape, Color(0.75, 0.93, 1.0, 0.9 * a))
+		_feather_layer.draw_line(p - dir * 2.6, p + dir * 2.0, Color(1, 1, 1, a), 0.4)
 
 
 func dust(origin: Vector2, direction: float, count: int, power: float = 1.0) -> void:
@@ -77,6 +142,7 @@ func streak(origin: Vector2, direction: float, source: Sprite2D) -> void:
 		slot = _ghosts.size() - 1
 	var target: Sprite2D = _ghosts[slot]
 	target.texture = source.texture
+	target.texture_filter = source.texture_filter
 	target.flip_h = source.flip_h
 	target.offset = source.offset
 	target.scale = source.scale
@@ -96,6 +162,7 @@ func _spawn(pos: Vector2, vel: Vector2, life: float, color: Color, size: float) 
 
 
 func _process(delta: float) -> void:
+	_step_feathers(delta)
 	if _particles.is_empty() and _ring_life <= 0.0 and _ghosts.is_empty():
 		return
 	_ring_life = maxf(_ring_life - delta, 0.0)

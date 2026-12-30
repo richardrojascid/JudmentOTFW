@@ -45,9 +45,9 @@ const CLIPS: Dictionary = {
 	"death": ["Muerte", ["land"], 8.0, false, Source.PROCEDURAL, "death"],
 	"execute": ["Ejecución", ["attack_heavy"], 10.0, false, Source.PROCEDURAL, "execute"],
 	"transform": ["Transformación", ["idle_2"], 8.0, false, Source.PROCEDURAL, "transform"],
-	"idle_variation_1": ["Inactividad 1", ["idle_0"], 8.0, false, Source.PREPARED, "idle"],
-	"idle_variation_2": ["Inactividad 2", ["idle_0"], 8.0, false, Source.PREPARED, "idle"],
-	"idle_variation_3": ["Inactividad 3", ["idle_0"], 8.0, false, Source.PREPARED, "idle"],
+	"idle_variation_1": ["Inactividad A: relajarse", ["idle_0", "idle_0", "idle_0", "idle_0"], 1.0, false, Source.PROCEDURAL, "idle"],
+	"idle_variation_2": ["Inactividad B: cabello y entorno", ["idle_0", "idle_0", "idle_0", "idle_0"], 1.0, false, Source.PROCEDURAL, "idle"],
+	"idle_variation_3": ["Inactividad C: estirar alas", ["idle_0", "idle_0", "idle_0", "idle_0"], 1.1111, false, Source.PROCEDURAL, "idle"],
 	"wing_flap": ["Aleteo", ["idle_0"], 12.0, true, Source.PREPARED, "wings"],
 	"air_power": ["Poder aéreo", ["double_jump"], 12.0, false, Source.PREPARED, "double_jump"],
 }

@@ -862,7 +862,7 @@ func _test_visual_recovery_runtime() -> void:
 		var body := presentation.get_node_or_null("BodySprite") as Sprite2D
 		_assert(body != null and body.texture is AtlasTexture, "ALIA muestra una región AtlasTexture")
 		if body != null:
-			_assert(body.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST, "ALIA usa filtro nearest")
+			_assert(body.texture_filter == CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS, "ALIA usa filtro lineal con mipmaps en alta resolución")
 			var region := (body.texture as AtlasTexture).region if body.texture is AtlasTexture else Rect2()
 			_assert(region.size.x > 32.0 and region.size.y > 32.0, "la región de ALIA no es el marcador 16x32")
 	var alia := scene.get_node_or_null("World/AliaMarker") as AliaMarker

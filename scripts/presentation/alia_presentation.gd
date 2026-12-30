@@ -63,6 +63,23 @@ var _manual_clip: String = ""
 var _manual_facing: float = 1.0
 var _streak_timer: float = 0.0
 var _weather: WeatherController
+var idle_controller: AliaIdleController = AliaIdleController.new()
+var body_renderer: AliaBodyRenderer
+var combat_effects: Node2D
+var motion_node: AliaMotionNode
+var animation_node: AliaMotionNode
+## Modo "antes" del laboratorio: render clásico y sin movimiento secundario.
+var legacy_mode: bool = false
+## El laboratorio puede ignorar la escala del perfil.
+var ignore_quality: bool = false
+var _input_seen: bool = false
+var _heavy_struck: bool = false
+var _feather_clock: float = 0.0
+var _threat_timer: float = 0.0
+var _threat_near: bool = false
+var _facing_known: bool = false
+var _look_back: bool = false
+const IDLE_BREAKERS: PackedStringArray = ["move_left", "move_right", "move_down", "jump", "attack_light", "attack_heavy", "dash", "block", "execute", "interact", "judgment_ability"]
 
 
 func _ready() -> void:
@@ -116,19 +133,32 @@ func _ready() -> void:
 
 func _setup_organic_animation() -> void:
 	rig.build(self)
+	motion_node = AliaMotionNode.new()
+	motion_node.name = "SecondaryMotionController"
+	motion_node.controller = secondary
+	add_child(motion_node)
+	animation_node = AliaMotionNode.new()
+	animation_node.name = "AnimationController"
+	animation_node.controller = animator
+	animation_node.idle = idle_controller
+	add_child(animation_node)
+	idle_controller.finished.connect(_on_idle_finished)
 	motion_vfx = AliaMotionVfx.new()
 	motion_vfx.name = "MotionVfx"
 	add_child(motion_vfx)
+	combat_effects = Node2D.new()
+	combat_effects.name = "CombatEffects"
+	add_child(combat_effects)
 	heavy_slash = AliaHeavySlashVfx.new()
 	heavy_slash.name = "HeavySlashVfx"
 	heavy_slash.art_scale = 1.0 if _recovery else 0.55
-	add_child(heavy_slash)
+	combat_effects.add_child(heavy_slash)
 	if _recovery:
 		AliaHeavySlashVfx.warm_up(_recovery_atlas, AliaAnimationLibrary.poses("heavy"))
 	light_slash = AliaLightSlashVfx.new()
 	light_slash.name = "LightSlashVfx"
 	light_slash.art_scale = heavy_slash.art_scale
-	add_child(light_slash)
+	combat_effects.add_child(light_slash)
 	AliaLightSlashVfx.warm_up_light(_recovery_atlas if _recovery else null)
 	_heavy_combat = _combat() as AliaCombat
 	if _heavy_combat != null:
@@ -144,9 +174,22 @@ func _setup_organic_animation() -> void:
 		if light_box != null:
 			light_box.hit_hurtbox.connect(_on_light_hit)
 	animator.phase_changed.connect(_on_phase_changed)
+	if _recovery and body_sprite != null and AliaBodyRenderer.available():
+		body_renderer = AliaBodyRenderer.new()
+		body_renderer.name = "BodyRenderer"
+		body_sprite.add_child(body_renderer)
+		body_renderer.setup(body_sprite)
+		if DisplayServer.get_name() != "headless":
+			AliaBodyRenderer.warm_up()
+	EventBus.graphics_profile_changed.connect(func(_id: String) -> void: refresh_quality())
+	EventBus.secondary_motion_changed.connect(func(_id: String) -> void: refresh_quality())
+	refresh_quality()
 	_alia = _owner as AliaMarker
 	if _alia == null:
 		return
+	var damageable: Damageable = _alia.get_node_or_null("Damageable") as Damageable
+	if damageable != null:
+		damageable.damaged.connect(_on_owner_damaged)
 	var cfg: PlayerMovementConfig = _alia.movement_config
 	if cfg != null:
 		animator.apex_threshold = cfg.apex_threshold
@@ -158,7 +201,75 @@ func _setup_organic_animation() -> void:
 	_alia.locomotion_reset.connect(reset_locomotion)
 
 
+func refresh_quality() -> void:
+	secondary.quality_scale = 1.0 if ignore_quality else SettingsManager.secondary_motion_scale()
+	if legacy_mode:
+		secondary.quality_scale = 0.0
+	if body_renderer != null:
+		body_renderer.set_active(not legacy_mode)
+		if body_renderer.active and body_sprite.texture != null:
+			body_renderer.show_pose(_current_pose, _shown_facing())
+			body_renderer.apply_motion(secondary)
+	if body_sprite != null and _recovery:
+		_apply_filter()
+
+
+func set_legacy_mode(value: bool) -> void:
+	legacy_mode = value
+	refresh_quality()
+
+
+func _apply_filter() -> void:
+	var hd: bool = body_renderer != null and body_renderer.active and SettingsManager.is_high_res_render()
+	body_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS if hd else CanvasItem.TEXTURE_FILTER_NEAREST
+
+
+func _on_owner_damaged(amount: int, _team: StringName) -> void:
+	if amount > 0:
+		idle_controller.interrupt("damage")
+		secondary.notify("hurt")
+
+
+func _on_idle_finished(_id: String, interrupted: bool) -> void:
+	_clear_idle_pose()
+	if interrupted and motion_vfx != null:
+		motion_vfx.clear_feathers()
+
+
+func _clear_idle_pose() -> void:
+	secondary.wing_override = 0.0
+	for ch: String in ["hair", "hair_mid", "hair_tip"]:
+		secondary.spring(ch).bias = Vector2.ZERO
+	if body_renderer != null:
+		body_renderer.posture = Vector2.ZERO
+		body_renderer.head_offset = Vector2.ZERO
+		body_renderer.extra_spread = 0.0
+
+
+## Cualquier tecla, botón o movimiento claro del stick corta la inactividad.
+func _input(event: InputEvent) -> void:
+	if _manual_clip != "":
+		return
+	var hit: bool = false
+	if event is InputEventKey or event is InputEventJoypadButton or event is InputEventMouseButton:
+		hit = event.is_pressed() and not event.is_echo()
+	elif event is InputEventJoypadMotion:
+		hit = absf((event as InputEventJoypadMotion).axis_value) > 0.4
+	if hit:
+		_input_seen = true
+		idle_controller.interrupt("input")
+
+
+## Reproduce una inactividad sin esperar el temporizador.
+func play_idle_variation(id: String = "") -> String:
+	_input_seen = false
+	_feather_clock = 0.0
+	return idle_controller.play(id)
+
+
 func reset_locomotion() -> void:
+	idle_controller.interrupt("reset")
+	_facing_known = false
 	animator.reset()
 	secondary.reset()
 	if motion_vfx != null:
@@ -191,6 +302,22 @@ func play_manual(clip: String, facing: float = 1.0) -> void:
 	_manual_facing = -1.0 if facing < 0.0 else 1.0
 	_clip = _manual_clip
 	_clip_time = 0.0
+	idle_controller.interrupt("manual")
+	_clear_idle_pose()
+	_feather_clock = 0.0
+	_facing_known = false
+	if motion_vfx != null:
+		motion_vfx.clear_feathers()
+	if _manual_clip == "wing_flap":
+		secondary.flap(1.0)
+	elif _manual_clip == "air_power":
+		secondary.air_power(1.0)
+	elif _manual_clip in ["land", "brake", "turn", "double_jump", "jump_impulse", "hurt", "dash"]:
+		secondary.facing = _manual_facing
+		secondary.notify(_manual_clip)
+	elif _manual_clip == "heavy" or _manual_clip.begins_with("light_"):
+		secondary.facing = _manual_facing
+		secondary.notify("attack_heavy" if _manual_clip in ["heavy", "light_3"] else "attack")
 	if heavy_slash != null:
 		heavy_slash.clear()
 	if light_slash != null:
@@ -200,6 +327,8 @@ func play_manual(clip: String, facing: float = 1.0) -> void:
 
 func stop_manual() -> void:
 	_manual_clip = ""
+	_clear_idle_pose()
+	_facing_known = false
 	_clip_time = 0.0
 	if heavy_slash != null:
 		heavy_slash.clear()
@@ -232,6 +361,7 @@ func step_frame(direction: int = 1) -> void:
 
 func _on_dash_started(_direction: float) -> void:
 	_streak_timer = 0.0
+	secondary.notify("dash")
 
 
 func _on_phase_changed(_previous: String, current: String) -> void:
@@ -243,18 +373,23 @@ func _on_phase_changed(_previous: String, current: String) -> void:
 	match current:
 		"start":
 			motion_vfx.dust(origin, -facing, 3, 0.7)
+			secondary.notify("start")
 		"brake", "turn":
 			motion_vfx.dust(origin, signf(_owner.velocity.x), 5, 1.0)
+			if current == "brake":
+				secondary.notify("brake")
 		"jump_impulse":
 			motion_vfx.dust(origin, 0.0, 4, 0.8)
-			secondary.impulse(Vector2(0, 60))
+			secondary.notify("jump_impulse")
 		"double_jump":
 			motion_vfx.ring(origin)
-			secondary.impulse(Vector2(0, 80))
+			secondary.notify("double_jump")
 			_burst_feathers(5)
 		"land":
 			motion_vfx.dust(origin, 0.0, 4 + int(animator.land_strength * 6.0), 0.6 + animator.land_strength)
-			secondary.impulse(Vector2(0, 90.0 * animator.land_strength))
+			secondary.notify("land", 0.5 + 0.5 * animator.land_strength)
+		"hurt":
+			secondary.breathing.notify_combat()
 
 
 func _facing_sign() -> float:
@@ -337,6 +472,11 @@ func _update_organic(delta: float) -> void:
 		next = "dash"
 	if _is_heavy_active():
 		next = "heavy"
+	_update_idle(delta, next, axis)
+	if idle_controller.is_playing():
+		next = idle_controller.current
+	if _alia != null and _alia.health != null and _alia.health.max_health > 0:
+		secondary.breathing.health_ratio = float(_alia.health.current_health) / float(_alia.health.max_health)
 	if next != _clip:
 		# Caminar y correr comparten ciclo: se conserva el paso en curso.
 		var keep: bool = _clip in ["walk", "run"] and next in ["walk", "run"]
@@ -350,6 +490,78 @@ func _update_organic(delta: float) -> void:
 		if _streak_timer <= 0.0:
 			_streak_timer = 0.05
 			motion_vfx.streak(_owner.global_position, _facing_sign(), body_sprite if _recovery else null)
+
+
+func _update_idle(delta: float, next: String, axis: float) -> void:
+	var blocker: String = ""
+	_threat_timer -= delta
+	if _threat_timer <= 0.0:
+		_threat_timer = 0.1
+		_threat_near = _scan_threats()
+	for action: String in IDLE_BREAKERS:
+		if Input.is_action_pressed(action):
+			_input_seen = true
+			break
+	if _input_seen or absf(axis) > 0.05:
+		blocker = "input"
+	elif next == "hurt":
+		blocker = "damage"
+	elif not next in ["idle", "idle_alt"] or not _owner.is_on_floor():
+		blocker = "state"
+	elif _heavy_combat != null and (_heavy_combat.is_attacking() or _heavy_combat.is_blocking() or _heavy_combat.is_dodging()):
+		blocker = "state"
+	elif _threat_near:
+		blocker = "threat"
+	elif legacy_mode or not secondary.is_active():
+		# Sin movimiento secundario estas variaciones no tienen representación.
+		blocker = "disabled"
+	_input_seen = false
+	var was: bool = idle_controller.is_playing()
+	idle_controller.update(delta * playback_speed if was else delta, blocker)
+	if not was and idle_controller.is_playing():
+		_feather_clock = 0.0
+
+
+func _scan_threats() -> bool:
+	for node: Node in get_tree().get_nodes_in_group("enemies"):
+		var enemy: EnemyBase = node as EnemyBase
+		if enemy == null or not enemy.is_inside_tree() or enemy.is_queued_for_deletion():
+			continue
+		if enemy.stats != null and enemy.stats.is_dummy:
+			continue
+		if enemy.health != null and enemy.health.current_health <= 0:
+			continue
+		if enemy.global_position.distance_to(_owner.global_position) <= idle_controller.threat_radius:
+			return true
+	return false
+
+
+func _shown_facing() -> float:
+	return -_facing_sign() if _look_back else _facing_sign()
+
+
+func _apply_idle_pose(facing: float) -> void:
+	_look_back = false
+	if not AliaIdleController.DURATIONS.has(_clip):
+		return
+	var t: float = fmod(_clip_time, AliaAnimationLibrary.duration(_clip)) if _manual_clip != "" else idle_controller.elapsed
+	var s: Dictionary = AliaIdleController.sample(_clip, t)
+	_look_back = bool(s["look_back"]) and secondary.is_active()
+	var shown: float = -facing if _look_back else facing
+	var hair: Vector2 = s["hair"]
+	hair.x *= shown
+	secondary.spring("hair").bias = hair * 0.7
+	secondary.spring("hair_mid").bias = hair
+	secondary.spring("hair_tip").bias = hair * 1.2
+	secondary.wing_override = s["wings"]
+	if body_renderer != null:
+		body_renderer.posture = s["posture"]
+		body_renderer.head_offset = s["head"]
+		body_renderer.extra_spread = s["spread"]
+	if _clip == "idle_variation_3" and _feather_clock < AliaIdleController.FEATHER_AT and t >= AliaIdleController.FEATHER_AT:
+		if motion_vfx != null and secondary.is_active():
+			motion_vfx.release_feathers(global_position, facing, 7)
+	_feather_clock = t
 
 
 func _sample_wind() -> Vector2:
@@ -385,8 +597,15 @@ func _render_clip(delta: float) -> void:
 		elif _is_light_active():
 			offset = AliaLightSlashVfx.light_offset(_heavy_combat.get_combo_index(), _heavy_combat.get_phase_name(), _heavy_combat.phase_progress())
 			offset.x *= facing
+	_apply_idle_pose(facing)
+	var shown: float = _shown_facing()
+	if _facing_known:
+		secondary.set_facing(shown)
+	else:
+		secondary.facing = shown
+		_facing_known = true
 	secondary.update(delta, velocity, _clip)
-	rig.update(facing, offset, secondary)
+	rig.update(shown, offset, secondary)
 	if body_sprite == null or not _recovery or _recovery_atlas == null:
 		return
 	if manual and _clip == "heavy":
@@ -407,8 +626,29 @@ func _render_clip(delta: float) -> void:
 	elif not (manual and (_clip == "heavy" or AliaLightSlashVfx.hit_for(_clip) > 0)):
 		_frame_index = AliaAnimationLibrary.frame_at(_clip, _clip_time, manual)
 		_current_pose = AliaAnimationLibrary.pose_at(_clip, _frame_index)
-	AliaAnimationLibrary.apply_pose(body_sprite, _recovery_atlas, _current_pose, facing)
+		# Con respiración procedural se sostiene una pose: los cuatro dibujos de reposo tiemblan.
+		if _clip in ["idle", "idle_alt"] and body_renderer != null and body_renderer.active and secondary.is_active():
+			_current_pose = "idle_0"
+	AliaAnimationLibrary.apply_pose(body_sprite, _recovery_atlas, _current_pose, shown)
+	_apply_filter()
+	if legacy_mode and body_renderer != null:
+		var classic: Texture2D = AliaBodyRenderer.classic_texture(_current_pose)
+		if classic != null:
+			var ratio: Vector2 = body_sprite.texture.get_size() / classic.get_size()
+			body_sprite.texture = classic
+			body_sprite.scale *= ratio
+			body_sprite.offset /= ratio
 	body_sprite.position = offset
+	if _look_back:
+		# El pivote del atlas no está en los pies: al mirar atrás se mantienen en su sitio.
+		var info: Dictionary = AliaAnimationLibrary.pose_data(_current_pose)
+		var pivot: Array = info.get("pivot", [0.0])
+		var feet: float = (float(info.get("feet_x", pivot[0])) - float(pivot[0])) * VisualRecoveryCatalog.alia_scale()
+		body_sprite.position.x += roundf(feet * 2.0) * facing
+	if body_renderer != null and body_renderer.active:
+		body_renderer.show_pose(_current_pose, shown)
+		var fighting: bool = _clip == "heavy" or _clip.begins_with("light_")
+		body_renderer.apply_motion(secondary, 0.5 if fighting else 1.0)
 
 
 func _preview_velocity(clip: String, facing: float) -> Vector2:
@@ -500,7 +740,7 @@ func _update_light_slash(delta: float) -> void:
 			light_slash.set_hit(_heavy_combat.get_combo_index())
 		if ph == "ACTIVE" and not _light_struck:
 			_light_struck = true
-			secondary.impulse(Vector2(-side * (90.0 if light_slash.hit == 3 else 50.0), 30.0))
+			secondary.notify("attack_heavy" if light_slash.hit == 3 else "attack")
 			if light_slash.hit == 3 and motion_vfx != null and _owner.is_on_floor():
 				motion_vfx.dust(_owner.global_position, -side, 4, 0.8)
 		if _recovery and body_sprite != null:
@@ -557,6 +797,9 @@ func _update_heavy_slash(delta: float) -> void:
 		return
 	heavy_slash.advance(delta)
 	if _is_heavy_active():
+		if _heavy_combat.get_phase_name() == "ACTIVE" and not _heavy_struck:
+			_heavy_struck = true
+			secondary.notify("attack_heavy")
 		_sync_heavy_mask(_facing_sign())
 		heavy_slash.sync(_heavy_combat.get_phase_name(), _heavy_combat.phase_progress(), _facing_sign())
 	elif heavy_slash.phase != "":
@@ -751,6 +994,9 @@ func _update_trail() -> void:
 
 
 func _on_attack_started(kind: StringName) -> void:
+	idle_controller.interrupt("state")
+	secondary.breathing.notify_combat()
+	_heavy_struck = false
 	if kind == &"heavy" and heavy_slash != null:
 		# Sin estallido genérico al pulsar: las chispas llegan solo con el impacto.
 		heavy_slash.begin(_facing_sign())
@@ -759,6 +1005,7 @@ func _on_attack_started(kind: StringName) -> void:
 		light_slash.begin_hit(_heavy_combat.get_combo_index(), _facing_sign())
 		_light_struck = false
 		return
+	secondary.notify("attack")
 	_burst_feathers(3)
 	if CombatVfx != null:
 		var tint := Color(0.95, 0.85, 0.55, 0.8)

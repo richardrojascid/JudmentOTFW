@@ -23,3 +23,5 @@ shadow_scale = 0.7
 vfx_scale = 0.8
 ambient_complexity = 1
 max_point_lights = 3
+secondary_motion_scale = 1.0
+high_res_render = true

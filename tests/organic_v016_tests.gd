@@ -110,7 +110,7 @@ func _test_library() -> void:
 	_ok(valid, "todos los clips usan poses existentes del atlas")
 	_ok(AliaAnimationLibrary.source("run") == AliaAnimationLibrary.Source.FRAMES, "correr usa fotogramas propios")
 	_ok(AliaAnimationLibrary.source("dash") == AliaAnimationLibrary.Source.PROCEDURAL, "dash se marca como procedural")
-	_ok(AliaAnimationLibrary.source("idle_variation_1") == AliaAnimationLibrary.Source.PREPARED, "las inactividades futuras quedan preparadas")
+	_ok(AliaAnimationLibrary.source("idle_variation_1") == AliaAnimationLibrary.Source.PROCEDURAL and AliaAnimationLibrary.source("air_power") == AliaAnimationLibrary.Source.PREPARED, "las inactividades son provisionales y los poderes aéreos quedan preparados")
 
 
 func _test_animator_unit() -> void:

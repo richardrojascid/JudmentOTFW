@@ -4,6 +4,7 @@ extends Node
 
 signal scene_change_requested(scene_path: String)
 signal graphics_profile_changed(profile_id: String)
+signal secondary_motion_changed(level: String)
 signal locale_changed(locale: String)
 signal save_written(slot: int, version: int)
 signal save_loaded(slot: int, version: int)

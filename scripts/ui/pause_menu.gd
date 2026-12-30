@@ -5,6 +5,8 @@ extends Control
 @onready var locale_option: OptionButton = $Panel/VBox/LocaleOption
 @onready var flash_toggle: CheckButton = $Panel/VBox/FlashToggle
 @onready var shake_toggle: CheckButton = $Panel/VBox/ShakeToggle
+var secondary_option: OptionButton
+const SECONDARY_IDS: Array[String] = ["full", "reduced", "off"]
 
 
 func _ready() -> void:
@@ -39,6 +41,14 @@ func _populate_options() -> void:
 		shake_toggle.text = LocalizationService.t("settings.reduce_shake")
 		shake_toggle.button_pressed = SettingsManager.reduce_camera_shake
 		shake_toggle.toggled.connect(_on_shake_toggled)
+		secondary_option = OptionButton.new()
+		secondary_option.name = "SecondaryOption"
+		for id: String in SECONDARY_IDS:
+			secondary_option.add_item(LocalizationService.t("settings.secondary_%s" % id))
+		secondary_option.select(maxi(SECONDARY_IDS.find(SettingsManager.secondary_motion_level), 0))
+		secondary_option.item_selected.connect(func(index: int) -> void: SettingsManager.set_secondary_motion_level(SECONDARY_IDS[index]))
+		shake_toggle.get_parent().add_child(secondary_option)
+		shake_toggle.get_parent().move_child(secondary_option, shake_toggle.get_index() + 1)
 
 
 func _on_resume() -> void:

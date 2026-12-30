@@ -13,8 +13,19 @@ var current_profile_id: String = "medium"
 var reduce_flashes: bool = false
 var reduce_camera_shake: bool = false
 
+## Preferencia del jugador para la física secundaria de ALIA.
+const SECONDARY_LEVELS: Dictionary = {"full": 1.0, "reduced": 0.5, "off": 0.0}
+var secondary_motion_level: String = "full"
+## -1 sigue el perfil, 0 fuerza el modo clásico, 1 fuerza alta resolución.
+var render_override: int = -1
+
 
 func _ready() -> void:
+	for arg: String in OS.get_cmdline_user_args():
+		if arg == "--classic-render":
+			render_override = 0
+		elif arg == "--hd-render":
+			render_override = 1
 	apply_profile("medium")
 
 
@@ -28,7 +39,41 @@ func apply_profile(profile_id: String) -> void:
 		current_profile.profile_id = "medium"
 	current_profile_id = current_profile.profile_id
 	Engine.max_fps = current_profile.max_fps
+	apply_render_mode()
 	EventBus.graphics_profile_changed.emit(current_profile_id)
+
+
+func is_high_res_render() -> bool:
+	if render_override >= 0:
+		return render_override == 1
+	return current_profile == null or current_profile.high_res_render
+
+
+## Mantiene el espacio lógico 640x360. En alta resolución se rasteriza a la resolución
+## de la ventana y se aprovecha todo el alto disponible en tamaños no enteros.
+func apply_render_mode() -> void:
+	if not is_inside_tree():
+		return
+	var window: Window = get_tree().root
+	var hd: bool = is_high_res_render()
+	window.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS if hd else Window.CONTENT_SCALE_MODE_VIEWPORT
+	window.content_scale_stretch = Window.CONTENT_SCALE_STRETCH_FRACTIONAL if hd else Window.CONTENT_SCALE_STRETCH_INTEGER
+
+
+func set_render_override(value: int) -> void:
+	render_override = clampi(value, -1, 1)
+	apply_render_mode()
+	EventBus.graphics_profile_changed.emit(current_profile_id)
+
+
+func set_secondary_motion_level(level: String) -> void:
+	secondary_motion_level = level if SECONDARY_LEVELS.has(level) else "full"
+	EventBus.secondary_motion_changed.emit(secondary_motion_level)
+
+
+func secondary_motion_scale() -> float:
+	var profile_scale: float = current_profile.secondary_motion_scale if current_profile != null else 1.0
+	return minf(profile_scale, float(SECONDARY_LEVELS[secondary_motion_level]))
 
 
 func set_reduce_flashes(value: bool) -> void:

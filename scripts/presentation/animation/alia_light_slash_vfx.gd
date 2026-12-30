@@ -13,7 +13,7 @@ const CURVES: Dictionary = {
 	# de attack_diag_high, (30.5, -50.3) en la pose más el avance corporal de (5, 0).
 	2: [Vector2(14, -8), Vector2(34, -12), Vector2(46, -32), Vector2(36, -51), -1.0, 8.0, 0.95, 10.5],
 	# Golpe final: arco amplio y pesado que cae desde arriba contra el suelo.
-	3: [Vector2(-4, -74), Vector2(62, -78), Vector2(62, -16), Vector2(40, -3), 1.0, 12.0, 1.0, 15.0],
+	3: [Vector2(-4, -73), Vector2(56, -76), Vector2(56, -16), Vector2(40, -3), 1.0, 12.0, 1.0, 15.0],
 }
 ## golpe: [retroceso en anticipación, avance al golpear, desplazamiento vertical al golpear]
 const BODY: Dictionary = {
@@ -174,11 +174,11 @@ func sync(next_phase: String, progress: float, side: float) -> void:
 
 ## El golpe diagonal llega a la punta de la hoja dentro de la fase activa.
 func _active_share() -> float:
-	return 0.95 if hit == 2 else 0.8
+	return 1.0 if hit == 2 else 0.8
 
 
 func _sweep(t: float) -> void:
-	var eased: float = 1.0 - pow(1.0 - t, 1.5)
+	var eased: float = 1.0 - pow(1.0 - t, 3.0 if hit == 2 else 1.5)
 	head = lerpf(LIGHT_LEAD, 1.0, eased)
 	tail = maxf(head - _tail_length, 0.0)
 	opacity = 1.0

@@ -23,3 +23,7 @@ extends Resource
 @export var vfx_scale: float = 1.0
 @export var ambient_complexity: int = 1
 @export var max_point_lights: int = 3
+## V0.1.7: escala del movimiento secundario de ALIA (0 = apagado).
+@export_range(0.0, 1.0, 0.05) var secondary_motion_scale: float = 1.0
+## Dibuja a la resolución de la ventana con escalado fraccionario.
+@export var high_res_render: bool = true
