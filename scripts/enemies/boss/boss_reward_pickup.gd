@@ -16,6 +16,12 @@ func _ready() -> void:
 	monitoring = true
 	monitorable = false
 	add_to_group("boss_reward")
+	var shape := CollisionShape2D.new()
+	var rect := RectangleShape2D.new()
+	rect.size = Vector2(24, 28)
+	shape.shape = rect
+	shape.position = Vector2(0, -12)
+	add_child(shape)
 	body_entered.connect(_on_body_entered)
 	_label = Label.new()
 	_label.position = Vector2(-36, -28)

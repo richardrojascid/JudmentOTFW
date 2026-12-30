@@ -129,6 +129,11 @@ func _spawn_encounter(encounter: Dictionary, wave: int) -> void:
 			continue
 		var enemy := EnemyFactory.spawn(enemy_id, world_root, pos, key)
 		if enemy != null:
+			# Límites opcionales para mantener seguro un punto de aparición cercano.
+			if member.has("patrol_min_x"):
+				enemy.movement.patrol_min_x = float(member["patrol_min_x"])
+			if member.has("zone_min_x"):
+				enemy.sensors.zone_min_x = float(member["zone_min_x"])
 			spawned.append(enemy)
 	_alive[encounter_id] = spawned
 	_wave_index[encounter_id] = clamped

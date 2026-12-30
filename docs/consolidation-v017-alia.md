@@ -59,6 +59,15 @@ El soldado que aparecía de espaldas a ALIA antes de la arena del Heraldo, en la
 
 El cambio afecta a soldados, guardián y Heraldo, que ahora recorren las distancias y velocidades que ya tenían configuradas.
 
+### Verificación en la Costa real
+
+`tests/enemy_patrol_v017_tests.gd` cubre estos cuatro casos en la Costa real.
+
+- **Aparición segura.** El primer soldado (x=260) llegaba hasta ALIA en unos 5 s. Ahora patrulla solo hacia la derecha (`patrol_min_x` = 256) y abandona la persecución si ALIA vuelve antes de x=150 (`zone_min_x`). Ambos límites son opcionales en `costa_encounters.json` y conservan la posición y la clave de guardado del soldado. El punto de aparición y el único punto de control quedan a más de 150 px, así que las inactividades vuelven a aparecer.
+- **Recorrido.** Ningún enemigo terrestre cae del mapa ni cruza puertas. Si ALIA esperaba en ciertas plataformas o justo en el borde de la zona, un soldado alternaba sin fin entre perseguir y regresar. Ahora, cuando pierde de vista a ALIA o rebasa su límite, vuelve a patrullar y solo reanuda la persecución si ella se mueve más de 24 px. Con ALIA encima, fuera de alcance, el enemigo espera debajo.
+- **Heraldo.** Los muros de la arena ya lo contenían. Un golpe que lo aturdía durante la presentación la cancelaba; ahora la retoma. La recompensa y el alma del Juicio no tenían forma de colisión desde V0.1.4.2 y V0.1.5, por lo que no se podían activar jugando. Ambas la tienen, y la recompensa cae hacia el interior si el Heraldo muere junto a la puerta derecha.
+- **Combo.** Sin cambios. Acercándose a un soldado que persigue y pulsando J a unos 26–36 px conectan los tres golpes. Si ALIA espera quieta, el soldado se detiene a unos 36 px, fuera del alcance de J, igual que en V0.1.6.2.
+
 ## Física secundaria
 
 `AliaSecondaryMotion` agrupa resortes `SecondarySpring`. Cada uno tiene masa, elasticidad, amortiguación, gravedad, inercia, arrastre por velocidad, ganancia de viento, balanceo propio y límites de desplazamiento y giro.

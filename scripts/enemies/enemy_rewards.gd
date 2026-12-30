@@ -45,5 +45,10 @@ func _grant_boss_reward(world_pos: Vector2, parent: Node) -> void:
 	pickup.name = "BossRewardPickup"
 	pickup.reward_id = profile.special_reward_id
 	pickup.name_key = profile.reward_name_key
-	pickup.set_meta("spawn_pos", world_pos + Vector2(18, 0))
+	var at := world_pos + Vector2(18, 0)
+	var arena := get_tree().get_first_node_in_group("herald_arena") as HeraldArena if is_inside_tree() else null
+	if arena != null and at.x > arena.arena_right - 32.0:
+		# Junto a la puerta de la derecha cae hacia el interior de la arena.
+		at.x = world_pos.x - 18.0
+	pickup.set_meta("spawn_pos", at)
 	parent.call_deferred("add_child", pickup)

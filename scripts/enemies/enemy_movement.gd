@@ -21,6 +21,7 @@ var facing: float:
 			_facing = signf(value)
 var _facing: float = 1.0
 var patrol_origin: float = 0.0
+var patrol_min_x: float = -INF
 var knockback: Vector2 = Vector2.ZERO
 var _knockback_fresh: bool = false
 
@@ -41,7 +42,7 @@ func apply_gravity(delta: float) -> void:
 
 func patrol(speed: float, sensors: EnemySensors) -> void:
 	var distance := stats.patrol_distance if stats != null else 72.0
-	var left := patrol_origin - distance
+	var left := maxf(patrol_origin - distance, patrol_min_x)
 	var right := patrol_origin + distance
 	if host.global_position.x <= left:
 		facing = 1.0

@@ -15,9 +15,14 @@ var intro_done: bool = false
 var announced_pattern: String = ""
 var boss_profile: BossFightProfile
 var _block_gap: float = 0.0
+var _intro_left: float = -1.0
+## Posición de ALIA cuando un enemigo terrestre abandonó la persecución.
+var _gave_up_at: Vector2 = Vector2.INF
 var _dive_direction: Vector2 = Vector2.ZERO
 ## Distancia a la que un enemigo que vuelve a su zona sigue vigilando a ALIA.
 const WATCH_DISTANCE: float = 96.0
+## Distancia que ALIA debe moverse para que se reanude una persecución abandonada.
+const REENGAGE_SHIFT: float = 24.0
 
 
 func setup(owner_enemy: EnemyBase, owner_stats: EnemyStats) -> void:
@@ -53,6 +58,9 @@ func tick(delta: float) -> void:
 	timer = maxf(timer - delta, 0.0)
 	_block_gap = maxf(_block_gap - delta, 0.0)
 	host.movement.apply_gravity(delta)
+	if _gave_up_at != Vector2.INF and host.sensors.target != null:
+		if host.sensors.target.global_position.distance_to(_gave_up_at) > REENGAGE_SHIFT:
+			_gave_up_at = Vector2.INF
 	_update_facing()
 	match state:
 		BrainState.INTRO:
@@ -73,7 +81,7 @@ func tick(delta: float) -> void:
 			else:
 				host.movement.patrol(stats.move_speed, host.sensors)
 			host.movement.hover(delta)
-			if host.sensors.in_detect_range() and not host.sensors.outside_zone:
+			if _can_engage():
 				_change_state(BrainState.ALERT, 0.22)
 		BrainState.ALERT:
 			host.movement.stop_horizontal()
@@ -109,7 +117,12 @@ func tick(delta: float) -> void:
 			host.velocity.x = move_toward(host.velocity.x, 0.0, 400.0 * delta)
 			host.combat.interrupt()
 			if host.stun_timer <= 0.0:
-				_change_state(BrainState.RECOVERY, 0.2)
+				if _intro_left >= 0.0:
+					# Un golpe durante la presentación no la da por terminada.
+					_change_state(BrainState.INTRO, _intro_left)
+					_intro_left = -1.0
+				else:
+					_change_state(BrainState.RECOVERY, 0.2)
 		BrainState.RETREAT:
 			host.movement.retreat(host.sensors.target, stats.chase_speed)
 			if timer <= 0.0:
@@ -120,13 +133,25 @@ func tick(delta: float) -> void:
 			var to_home: float = host.global_position.distance_to(host.home_position) if stats.flying else absf(host.global_position.x - host.home_position.x)
 			if to_home < 6.0:
 				_change_state(BrainState.PATROL)
-			elif host.sensors.in_detect_range() and not host.sensors.outside_zone:
+			elif _can_engage():
 				_change_state(BrainState.CHASE)
 		_:
 			pass
 	if host.sensors.outside_zone and state in [BrainState.CHASE, BrainState.ALERT, BrainState.TELEGRAPH]:
 		host.combat.interrupt()
+		if absf(host.global_position.x - host.home_position.x) > stats.chase_limit:
+			_give_up()
 		_change_state(BrainState.RETURN)
+
+
+func _can_engage() -> bool:
+	return _gave_up_at == Vector2.INF and host.sensors.in_detect_range() and not host.sensors.outside_zone
+
+
+## Evita alternar entre perseguir y regresar si ALIA sigue en el mismo sitio.
+func _give_up() -> void:
+	if not stats.flying and not stats.is_miniboss and host.sensors.target != null:
+		_gave_up_at = host.sensors.target.global_position
 
 
 ## Mantiene la mirada en ALIA fuera de los ataques comprometidos.
@@ -207,6 +232,8 @@ func on_stagger() -> void:
 		return
 	if host.facing_controller != null:
 		host.facing_controller.unlock()
+	if state == BrainState.INTRO:
+		_intro_left = timer
 	_change_state(BrainState.STAGGER)
 
 
@@ -217,6 +244,8 @@ func on_death() -> void:
 
 func reset_brain() -> void:
 	intro_done = false
+	_intro_left = -1.0
+	_gave_up_at = Vector2.INF
 	pattern_index = 0
 	phase = 1
 	_block_gap = 0.0
@@ -247,6 +276,8 @@ func _tick_chase(_delta: float) -> void:
 	else:
 		host.movement.chase(host.sensors.target, stats.chase_speed, host.sensors)
 	if host.sensors.distance_to_target > stats.detect_radius * 1.35 or not host.sensors.can_see_target:
+		if not host.sensors.can_see_target:
+			_give_up()
 		_change_state(BrainState.RETURN)
 		return
 	if stats.block_chance > 0.0 and _block_gap <= 0.0 and host.block_timer <= 0.0 and host.combat.wants_block() and host.sensors.in_attack_range():

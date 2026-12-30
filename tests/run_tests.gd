@@ -58,6 +58,8 @@ func _ready() -> void:
 	_clear_hotfix_save_flags()
 	await ConsolidationV017Tests.new().run(self, _assert)
 	_clear_hotfix_save_flags()
+	await EnemyPatrolV017Tests.new().run(self, _assert)
+	_clear_hotfix_save_flags()
 	_finish()
 
 

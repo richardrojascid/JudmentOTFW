@@ -5,7 +5,7 @@
       "id": "learn_ground",
       "kind": "single",
       "persist_clear": true,
-      "waves": [[{"id": "training_dummy", "x": 200, "y": 304}, {"id": "condemned_soldier", "x": 260, "y": 304}]]
+      "waves": [[{"id": "training_dummy", "x": 200, "y": 304}, {"id": "condemned_soldier", "x": 260, "y": 304, "patrol_min_x": 256, "zone_min_x": 150}]]
     },
     {
       "id": "ground_patrol",

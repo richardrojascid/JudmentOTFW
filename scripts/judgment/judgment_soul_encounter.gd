@@ -20,6 +20,11 @@ func _ready() -> void:
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)
 	add_to_group("judgment_soul")
+	var shape := CollisionShape2D.new()
+	var rect := RectangleShape2D.new()
+	rect.size = Vector2(48, 64)
+	shape.shape = rect
+	add_child(shape)
 	_orb = Sprite2D.new()
 	_orb.name = "SoulOrb"
 	_orb.texture = load(ORB_PATH) as Texture2D
