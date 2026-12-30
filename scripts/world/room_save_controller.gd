@@ -13,7 +13,11 @@ var _timer: float = 0.0
 
 
 func _ready() -> void:
-	_scene_path = get_tree().current_scene.scene_file_path if get_tree().current_scene != null else ""
+	var room := get_parent()
+	if room != null and room.scene_file_path != "":
+		_scene_path = room.scene_file_path
+	elif get_tree().current_scene != null:
+		_scene_path = get_tree().current_scene.scene_file_path
 	if player_path != NodePath():
 		_player = get_node_or_null(player_path) as Node2D
 	if _player == null:
@@ -42,8 +46,15 @@ func save_position() -> void:
 		return
 	var save := SaveManager.read_save(save_slot)
 	save.last_scene_path = _scene_path
-	save.player_position_x = _player.global_position.x
-	save.player_position_y = _player.global_position.y
+	var pos := _player.global_position
+	if not SaveGameData.is_playable_position(pos, _scene_path):
+		var previous := Vector2(save.player_position_x, save.player_position_y)
+		if SaveGameData.is_playable_position(previous, _scene_path):
+			pos = previous
+		else:
+			pos = SaveGameData.fallback_position(save, _scene_path)
+	save.player_position_x = pos.x
+	save.player_position_y = pos.y
 	save.locale = LocalizationService.current_locale
 	if SettingsManager.current_profile_id != "":
 		save.graphics_profile_id = SettingsManager.current_profile_id
@@ -60,4 +71,12 @@ func _load_position_if_matching() -> void:
 		return
 	if save.player_position_x == 0.0 and save.player_position_y == 0.0:
 		return
-	_player.global_position = Vector2(save.player_position_x, save.player_position_y)
+	var loaded := Vector2(save.player_position_x, save.player_position_y)
+	if SaveGameData.is_playable_position(loaded, _scene_path):
+		_player.global_position = loaded
+		return
+	var fallback := SaveGameData.fallback_position(save, _scene_path)
+	_player.global_position = fallback
+	save.player_position_x = fallback.x
+	save.player_position_y = fallback.y
+	SaveManager.write_save(save)

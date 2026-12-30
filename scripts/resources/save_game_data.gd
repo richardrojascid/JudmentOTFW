@@ -78,3 +78,25 @@ static func from_dictionary(data: Dictionary) -> SaveGameData:
 	save.herald_defeated = bool(data.get("herald_defeated", false))
 	save.defeated_spawn_keys = PackedStringArray(data.get("defeated_spawn_keys", []))
 	return save
+
+
+const COSTA_SCENE: String = "res://scenes/world/costa_apocalipsis_sala01.tscn"
+const COSTA_SPAWN: Vector2 = Vector2(80, 304)
+const COSTA_RESPAWN: Vector2 = Vector2(96, 312)
+
+
+static func is_playable_position(pos: Vector2, scene_path: String) -> bool:
+	if not is_finite(pos.x) or not is_finite(pos.y):
+		return false
+	if scene_path == COSTA_SCENE or scene_path.ends_with("costa_apocalipsis_sala01.tscn"):
+		return pos.x >= -16.0 and pos.x <= 2064.0 and pos.y >= -160.0 and pos.y <= 400.0
+	return absf(pos.x) <= 100000.0 and pos.y >= -2000.0 and pos.y <= 2000.0
+
+
+static func fallback_position(save: SaveGameData, scene_path: String) -> Vector2:
+	var respawn := Vector2(save.last_respawn_x, save.last_respawn_y)
+	if is_playable_position(respawn, scene_path) and not (respawn.x == 0.0 and respawn.y == 0.0):
+		return respawn
+	if scene_path == COSTA_SCENE or scene_path.ends_with("costa_apocalipsis_sala01.tscn"):
+		return COSTA_RESPAWN
+	return COSTA_SPAWN

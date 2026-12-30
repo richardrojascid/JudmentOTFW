@@ -46,6 +46,7 @@ func _ready() -> void:
 	await _test_visual_recovery_runtime()
 	await _test_hotfix_v0141()
 	await _test_physics_flush_death_and_arena_reset()
+	await _test_invalid_save_position_respawns()
 	_finish()
 
 
@@ -1133,20 +1134,9 @@ func _test_physics_flush_death_and_arena_reset() -> void:
 		var foreground_layer := scene.get_node_or_null("World/DepthStage/Foreground") as CanvasItem
 		var foreground_sprite := scene.get_node_or_null("World/DepthStage/Foreground/ForegroundSprite") as CanvasItem
 		_assert(foreground_sprite != null, "sigue existiendo el sprite de primer plano de la Costa")
-		_assert(foreground_layer != null and foreground_layer.z_index < 0, "el plano Parallax2D de primer plano queda detrás de los actores")
-		if foreground_sprite != null and arena.herald != null:
-			var foreground_z := foreground_sprite.z_index
-			var foreground_parent := foreground_sprite.get_parent() as CanvasItem
-			if foreground_sprite.z_as_relative and foreground_parent != null:
-				foreground_z += foreground_parent.z_index
-			_assert(foreground_z < arena.herald.z_index, "el sprite de primer plano queda detrás del Heraldo")
-			var alia_body := alia.get_node_or_null("AliaPresentation/BodySprite") as CanvasItem
-			if alia_body != null:
-				var alia_z := alia_body.z_index
-				var alia_parent := alia_body.get_parent() as CanvasItem
-				if alia_body.z_as_relative and alia_parent != null:
-					alia_z += alia_parent.z_index
-				_assert(foreground_z < alia_z, "el sprite de primer plano queda detrás de ALIA")
+		_assert(foreground_layer != null and not foreground_layer.visible, "el primer plano mal ordenado no se dibuja en el gameplay")
+		if foreground_layer != null:
+			_assert(not foreground_layer.is_visible_in_tree(), "el rectángulo del primer plano no tapa a ALIA ni al Heraldo")
 		var gate := scene.get_node_or_null("World/Props/FortressGate") as CanvasItem
 		var sea := scene.get_node_or_null("World/DepthStage/SeaLayer") as CanvasItem
 		_assert(gate != null and gate.visible, "la puerta de la fortaleza sigue en la Costa")
@@ -1157,6 +1147,46 @@ func _test_physics_flush_death_and_arena_reset() -> void:
 	OS.remove_logger(log)
 	scene.queue_free()
 	await get_tree().process_frame
+
+
+func _test_invalid_save_position_respawns() -> void:
+	var save := SaveManager.read_save(0)
+	save.last_scene_path = "res://scenes/world/costa_apocalipsis_sala01.tscn"
+	save.player_position_x = 2495.0
+	save.player_position_y = 6434.0
+	save.last_respawn_x = 96.0
+	save.last_respawn_y = 312.0
+	save.herald_defeated = true
+	save.collected_souls = 7
+	save.defeated_spawn_keys = PackedStringArray(["learn_ground_condemned_soldier_260"])
+	SaveManager.write_save(save, true)
+	_assert(not SaveGameData.is_playable_position(Vector2(2495, 6434), save.last_scene_path), "2495,6434 queda fuera del mapa de la Costa")
+	var packed: PackedScene = load("res://scenes/world/costa_apocalipsis_sala01.tscn")
+	var scene: Node = packed.instantiate()
+	add_child(scene)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	var alia := scene.get_node_or_null("World/AliaMarker") as AliaMarker
+	_assert(alia != null, "ALIA presente al cargar una posición inválida")
+	if alia != null:
+		_assert(SaveGameData.is_playable_position(alia.global_position, save.last_scene_path), "ALIA no carga una posición fuera del mapa")
+		_assert(alia.global_position.x < 2000.0 and alia.global_position.y < 400.0, "ALIA reaparece dentro del mapa")
+		_assert(alia.global_position.distance_to(Vector2(2495, 6434)) > 1000.0, "ALIA no permanece en la posición inválida")
+		_assert(alia.global_position.distance_to(Vector2(96, 312)) < 28.0, "ALIA reaparece en el último punto válido")
+		alia.global_position = Vector2(2495, 6434)
+		await get_tree().physics_frame
+		await get_tree().physics_frame
+		_assert(SaveGameData.is_playable_position(alia.global_position, save.last_scene_path), "ALIA reaparece si cae fuera del mapa")
+	var kept := SaveManager.read_save(0)
+	_assert(kept.herald_defeated, "una posición inválida no borra la derrota del Heraldo")
+	_assert(kept.collected_souls == 7, "una posición inválida no borra las almas guardadas")
+	_assert(kept.defeated_spawn_keys.has("learn_ground_condemned_soldier_260"), "una posición inválida no borra las derrotas de encuentro")
+	_assert(SaveGameData.is_playable_position(Vector2(kept.player_position_x, kept.player_position_y), kept.last_scene_path), "el guardado no conserva una posición fuera del mapa")
+	scene.queue_free()
+	await get_tree().process_frame
+	_clear_hotfix_save_flags()
 
 
 func _find_enemy_by_id(enemy_id: String) -> EnemyBase:

@@ -46,7 +46,9 @@ func _apply_profile() -> void:
 	if mid_layer != null:
 		mid_layer.visible = complexity >= 1
 	if foreground_layer != null:
-		foreground_layer.visible = complexity >= 0
+		# El Parallax2D de primer plano se dibuja delante de ALIA aunque su z sea negativo.
+		# En el punto de aparición tapa las piernas con un rectángulo oscuro. Queda fuera del gameplay.
+		foreground_layer.visible = false
 	if extra_lights != null:
 		extra_lights.visible = SettingsManager.is_lights_enabled() and complexity >= 1
 		var max_lights := 1

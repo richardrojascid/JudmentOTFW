@@ -123,6 +123,7 @@ func _physics_process(delta: float) -> void:
 		_knockback_velocity = _knockback_velocity.lerp(Vector2.ZERO, clampf(delta * 8.0, 0.0, 1.0))
 	move_and_slide()
 	_resolve_one_way_platforms()
+	_recover_if_outside_map()
 	_update_facing_sprite()
 	_update_move_state(was_on_floor)
 	_update_idle_timer(delta)
@@ -468,7 +469,12 @@ func _apply_save_spawn() -> void:
 func _sync_health_from_save() -> void:
 	var save := SaveManager.read_save(0)
 	if save.last_respawn_x != 0.0 or save.last_respawn_y != 0.0:
-		_respawn_pos = Vector2(save.last_respawn_x, save.last_respawn_y)
+		var saved_respawn := Vector2(save.last_respawn_x, save.last_respawn_y)
+		var scene_path := _room_scene_path()
+		if SaveGameData.is_playable_position(saved_respawn, scene_path):
+			_respawn_pos = saved_respawn
+		else:
+			_respawn_pos = SaveGameData.fallback_position(save, scene_path)
 	if health == null:
 		return
 	if save.player_max_health > 0:
@@ -488,6 +494,34 @@ func _persist_health() -> void:
 	save.player_max_health = health.max_health
 	save.last_respawn_x = _respawn_pos.x
 	save.last_respawn_y = _respawn_pos.y
+	SaveManager.write_save(save)
+
+
+func _room_scene_path() -> String:
+	var node: Node = self
+	while node != null:
+		if node.scene_file_path != "":
+			return node.scene_file_path
+		node = node.get_parent()
+	if get_tree() != null and get_tree().current_scene != null:
+		return get_tree().current_scene.scene_file_path
+	return ""
+
+
+func _recover_if_outside_map() -> void:
+	var scene_path := _room_scene_path()
+	if SaveGameData.is_playable_position(global_position, scene_path):
+		return
+	var safe := _respawn_pos
+	if not SaveGameData.is_playable_position(safe, scene_path):
+		safe = SaveGameData.COSTA_RESPAWN
+	global_position = safe
+	velocity = Vector2.ZERO
+	_move_state = MoveState.GROUND
+	# Reaparecer fuera del mapa no borra derrotas ni el resto del progreso.
+	var save := SaveManager.read_save(0)
+	save.player_position_x = safe.x
+	save.player_position_y = safe.y
 	SaveManager.write_save(save)
 
 
