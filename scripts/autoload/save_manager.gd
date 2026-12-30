@@ -6,8 +6,29 @@ const SAVE_DIR: String = "user://saves"
 const CURRENT_VERSION: int = SaveGameData.CURRENT_VERSION
 
 
+const BENCHMARK_SCENE: String = "benchmark_v017.tscn"
+
+## Con el guardado aislado todo queda en memoria: no se lee ni se escribe el disco.
+var isolated: bool = false
+var _memory: Dictionary = {}
+
+
 func _ready() -> void:
-	DirAccess.make_dir_recursive_absolute(SAVE_DIR)
+	for arg: String in OS.get_cmdline_args() + OS.get_cmdline_user_args():
+		if arg == "--isolated-save" or arg.ends_with(BENCHMARK_SCENE):
+			isolate()
+	if not isolated:
+		DirAccess.make_dir_recursive_absolute(SAVE_DIR)
+
+
+func isolate() -> void:
+	isolated = true
+	_memory.clear()
+
+
+func end_isolation() -> void:
+	isolated = false
+	_memory.clear()
 
 
 func slot_path(slot: int) -> String:
@@ -16,6 +37,10 @@ func slot_path(slot: int) -> String:
 
 func write_save(data: SaveGameData, replace_defeated_spawn_keys: bool = false) -> Error:
 	data.version = CURRENT_VERSION
+	if isolated:
+		_memory[data.slot] = data.to_dictionary()
+		EventBus.save_written.emit(data.slot, data.version)
+		return OK
 	if not replace_defeated_spawn_keys:
 		_merge_defeated_spawn_keys(data)
 		_merge_judgment(data)
@@ -68,6 +93,12 @@ func _merge_judgment(data: SaveGameData) -> void:
 
 
 func read_save(slot: int) -> SaveGameData:
+	if isolated:
+		if _memory.has(slot):
+			return migrate(SaveGameData.from_dictionary(_memory[slot]))
+		var fresh: SaveGameData = SaveGameData.new()
+		fresh.slot = slot
+		return fresh
 	var path := slot_path(slot)
 	if not FileAccess.file_exists(path):
 		var empty := SaveGameData.new()
@@ -117,6 +148,9 @@ func migrate(data: SaveGameData) -> SaveGameData:
 
 
 func delete_save(slot: int) -> void:
+	if isolated:
+		_memory.erase(slot)
+		return
 	var path := slot_path(slot)
 	if FileAccess.file_exists(path):
 		DirAccess.remove_absolute(path)
