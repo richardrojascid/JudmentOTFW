@@ -235,7 +235,9 @@ func _install_draw_canvases() -> void:
 	_reparent_keep(get_node_or_null("SeaLayer"), sea)
 	var props := world.get_node_or_null("Props")
 	if props != null:
-		_reparent_keep(props.get_node_or_null("FortressGate"), sea)
+		var gate := props.get_node_or_null("FortressGate") as Sprite2D
+		_reparent_keep(gate, sea)
+		_clear_fortress_opening(gate)
 	for node_name in ["FloorLayer", "PlatformLayer", "DecorLayer"]:
 		var ground_item := world.get_node_or_null(node_name) as CanvasItem
 		if ground_item == null:
@@ -250,6 +252,47 @@ func _install_draw_canvases() -> void:
 		for copy in _foreground_copies:
 			copy.z_as_relative = true
 			copy.z_index = 0
+
+
+func _clear_fortress_opening(gate: Sprite2D) -> void:
+	# La masa opaca de fortress_gate_provisional.png se ve como un rectángulo negro
+	# junto al alma de la Costa. Se deja solo el contorno y el dintel, sin el bloque sólido.
+	if gate == null or gate.texture == null:
+		return
+	var image := gate.texture.get_image()
+	if image == null:
+		return
+	if image.is_compressed():
+		image.decompress()
+	var width := image.get_width()
+	var height := image.get_height()
+	var source := Image.create(width, height, false, image.get_format())
+	source.copy_from(image)
+	for y in height:
+		for x in width:
+			var pixel := source.get_pixel(x, y)
+			if pixel.a <= 0.0:
+				continue
+			var trim := pixel.r > 0.25 and pixel.g > 0.12 and pixel.b < 0.2
+			if trim or _fortress_edge(source, x, y):
+				continue
+			pixel.a = 0.0
+			image.set_pixel(x, y, pixel)
+	gate.texture = ImageTexture.create_from_image(image)
+
+
+func _fortress_edge(image: Image, x: int, y: int) -> bool:
+	for oy in range(-1, 2):
+		for ox in range(-1, 2):
+			if ox == 0 and oy == 0:
+				continue
+			var nx := x + ox
+			var ny := y + oy
+			if nx < 0 or ny < 0 or nx >= image.get_width() or ny >= image.get_height():
+				return true
+			if image.get_pixel(nx, ny).a <= 0.0:
+				return true
+	return false
 
 
 func _make_follow_canvas(world: Node, node_name: String, layer: int) -> CanvasLayer:

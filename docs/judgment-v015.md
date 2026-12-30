@@ -33,7 +33,7 @@ Antes de este bloque se volvió a ejecutar `./tools/run_headless_tests.sh` sobre
 
 ## Visual
 
-Los sprites existentes de ALIA se conservan. Alas, espada, partículas y aura son efectos provisionales dibujados encima. El detalle está en `docs/judgment-pending-assets-v015.md`.
+Los sprites existentes de ALIA se conservan. Alas, espada, partículas y aura son efectos provisionales dibujados encima. El alma especial usa `assets/provisional/sprites/soul_orb_provisional.png` con un brillo provisional. El rectángulo negro junto a esa alma era el interior opaco de `FortressGate`; ese relleno ya no se dibuja. El detalle está en `docs/judgment-pending-assets-v015.md`.
 
 ## Consecuencias futuras
 

@@ -20,6 +20,7 @@
 - Decisión moral después del Heraldo: liberar, condenar, absorber o seguir
 - HUD de Juicio, persistencia y JudgmentLab
 - Sprites de ALIA conservados; efectos visuales provisionales
+- El alma especial usa el orbe provisional. El rectángulo negro junto a ella era la masa opaca de la puerta de la fortaleza y ya no se dibuja.
 - Indicador `V0.1.5 | rama | commit`
 - Informe en `docs/judgment-v015.md`
 

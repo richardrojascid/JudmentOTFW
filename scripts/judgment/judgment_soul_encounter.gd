@@ -5,8 +5,12 @@ extends Area2D
 
 @export var soul_id: String = "costa_herald_soul"
 
+const ORB_PATH := "res://assets/provisional/sprites/soul_orb_provisional.png"
+
 var _player_near: bool = false
 var _label: Label
+var _orb: Sprite2D
+var _pulse: float = 0.0
 
 
 func _ready() -> void:
@@ -16,6 +20,13 @@ func _ready() -> void:
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)
 	add_to_group("judgment_soul")
+	_orb = Sprite2D.new()
+	_orb.name = "SoulOrb"
+	_orb.texture = load(ORB_PATH) as Texture2D
+	_orb.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_orb.position = Vector2(0, -10)
+	_orb.scale = Vector2(2.0, 2.0)
+	add_child(_orb)
 	_label = Label.new()
 	_label.position = Vector2(-40, -28)
 	_label.add_theme_font_size_override("font_size", 8)
@@ -26,15 +37,19 @@ func _ready() -> void:
 		queue_free()
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
+	_pulse += delta
+	if _orb != null:
+		var glow := 0.85 + sin(_pulse * 3.0) * 0.15
+		_orb.modulate = Color(glow, glow, 1.0, 1.0)
+		_orb.scale = Vector2.ONE * (2.0 + sin(_pulse * 3.0) * 0.12)
 	queue_redraw()
 	if _player_near and Input.is_action_just_pressed("interact"):
 		_open_decision()
 
 
 func _draw() -> void:
-	draw_circle(Vector2(0, -10), 6.0, Color(0.75, 0.9, 1.0, 0.9))
-	draw_arc(Vector2(0, -10), 10.0, 0.0, TAU, 16, Color(0.95, 0.85, 0.55, 0.8), 1.5)
+	draw_arc(Vector2(0, -10), 11.0, 0.0, TAU, 16, Color(0.95, 0.85, 0.55, 0.75), 1.5)
 
 
 func _on_body_entered(body: Node2D) -> void:

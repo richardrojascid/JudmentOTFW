@@ -16,6 +16,7 @@ Se conservan las imágenes originales y los sprites actuales de ALIA. No se sust
 - Trazos de alas y de espada dibujados encima del sprite actual.
 - Partículas provisionales: claras en Expiación, oscuras en Condena.
 - Indicador de HUD con valor y nombre del estado.
+- Alma especial de la Costa con `soul_orb_provisional.png` y un pulso provisional. No es arte definitivo.
 
 ## Recursos definitivos que siguen faltando
 
@@ -25,7 +26,7 @@ Se conservan las imágenes originales y los sprites actuales de ALIA. No se sust
 - Aura definitiva.
 - Iconos del medidor y de cada decisión.
 - Animación de la transición entre estados.
-- Presentación del alma especial de la Costa.
+- Presentación definitiva del alma especial de la Costa.
 
 ## Fuera de esta versión
 

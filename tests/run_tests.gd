@@ -1197,6 +1197,15 @@ func _test_physics_flush_death_and_arena_reset() -> void:
 		if gate != null and sea != null and arena.herald != null:
 			_assert(_canvas_z(gate) < _canvas_z(sea), "la puerta queda detrás del mar para no tapar al Heraldo")
 			_assert(_canvas_layer(gate) < _canvas_layer(arena.herald), "la puerta queda detrás del Heraldo")
+		if gate is Sprite2D and (gate as Sprite2D).texture != null:
+			var gate_image := (gate as Sprite2D).texture.get_image()
+			_assert(gate_image != null, "la puerta conserva una imagen legible")
+			if gate_image != null:
+				if gate_image.is_compressed():
+					gate_image.decompress()
+				_assert(gate_image.get_pixel(80, 120).a < 0.05, "el interior negro de la puerta ya no se dibuja como un bloque")
+				_assert(gate_image.get_pixel(80, 50).a < 0.05, "el muro opaco de la puerta ya no forma un rectángulo sólido")
+				_assert(gate_image.get_pixel(28, 60).a > 0.5, "el dintel de la puerta sigue dibujado")
 	_assert(log.hits.is_empty(), "matar y reiniciar la arena no emite errores de flush ni de señal in/out")
 	OS.remove_logger(log)
 	scene.queue_free()
@@ -1422,6 +1431,11 @@ func _test_judgment_v015() -> void:
 	scene.call("_spawn_judgment_soul_if_ready")
 	await get_tree().process_frame
 	_assert(scene.get_node_or_null("World/JudgmentSoulEncounter") != null, "después del Heraldo aparece el alma de la decisión")
+	var soul := scene.get_node_or_null("World/JudgmentSoulEncounter")
+	var orb := soul.get_node_or_null("SoulOrb") as Sprite2D if soul != null else null
+	_assert(orb != null and orb.texture != null, "el alma especial usa el orbe provisional")
+	if orb != null and orb.texture != null:
+		_assert(String(orb.texture.resource_path).ends_with("soul_orb_provisional.png"), "el alma especial no se sustituye por un cuadrado")
 	scene.queue_free()
 	await get_tree().process_frame
 	var lab_packed: PackedScene = load("res://scenes/technical/judgment_lab.tscn")

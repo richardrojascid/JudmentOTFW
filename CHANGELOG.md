@@ -11,6 +11,7 @@ Sistema de Juicio. **Pendiente de que el propietario lo juegue.** No se declara 
 - Efectos provisionales de ruta y HUD de Juicio
 - Persistencia de decisiones y almas usadas
 - JudgmentLab
+- Alma especial con el orbe provisional; el interior negro de la puerta de la fortaleza ya no tapa ese punto
 
 ### Conservado
 
