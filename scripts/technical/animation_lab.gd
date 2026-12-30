@@ -45,6 +45,12 @@ var _demo_steps: Array[Dictionary] = []
 var _demo_time: float = 0.0
 var _fps_timer: float = 0.0
 var _held_actions: Array[String] = []
+var panel: AnimationLabPanel
+var before_after: bool = false
+var zoomed: bool = false
+var _custom_speed: float = -1.0
+var _captions: Array[Label] = []
+const ZOOM: float = 2.4
 
 
 func _ready() -> void:
@@ -78,7 +84,22 @@ func _ready() -> void:
 	overlay = AnimationLabOverlay.new()
 	overlay.name = "Overlay"
 	world.add_child(overlay)
+	panel = AnimationLabPanel.new()
+	panel.setup(self)
+	panel.visible = false
+	$UI.add_child(panel)
+	for text_value: String in ["ANTES (V0.1.6)", "DESPUÉS (V0.1.7)"]:
+		var caption: Label = Label.new()
+		caption.text = text_value
+		caption.add_theme_font_size_override("font_size", 10)
+		caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		caption.size = Vector2(120, 14)
+		caption.visible = false
+		$UI.add_child(caption)
+		_captions.append(caption)
 	set_mode(Mode.PREVIEW)
+	if OS.get_cmdline_user_args().has("--panel"):
+		set_panel_open(true)
 	print("[AnimationLab] , . clip  P pausa  N/M fotograma  -/+ velocidad  O pivotes  H hitboxes  C comparar  Tab modo")
 
 
@@ -108,6 +129,10 @@ func _add_block(block_name: String, rect: Rect2) -> void:
 
 func _draw() -> void:
 	draw_rect(Rect2(0, 0, 640, 360), Color(0.13, 0.11, 0.17))
+	if zoomed:
+		draw_rect(Rect2(0, 268, 640, 92), Color(0.22, 0.18, 0.22))
+		draw_line(Vector2(0, 268), Vector2(640, 268), Color(0.75, 0.6, 0.5), 1.0)
+		return
 	for x in range(0, 640, 32):
 		draw_line(Vector2(x, 96), Vector2(x, FLOOR_Y), Color(1, 1, 1, 0.05))
 	for y in range(int(FLOOR_Y), 96, -32):
@@ -165,6 +190,14 @@ func handle_key(code: Key) -> void:
 			run_demo("run")
 		KEY_6:
 			run_demo("dash")
+		KEY_Y:
+			set_panel_open(not panel.visible)
+		KEY_Z:
+			set_before_after(not before_after)
+		KEY_7, KEY_8, KEY_9:
+			play_idle(AliaIdleController.VARIATIONS[code - KEY_7])
+		KEY_0:
+			play_idle("")
 		KEY_G:
 			cycle_wind()
 		KEY_I:
@@ -181,7 +214,60 @@ func current_clip() -> String:
 
 
 func speed() -> float:
-	return SPEEDS[speed_index]
+	return _custom_speed if _custom_speed > 0.0 else SPEEDS[speed_index]
+
+
+func set_custom_speed(value: float) -> void:
+	_custom_speed = clampf(value, 0.1, 2.0)
+	_apply_playback()
+
+
+func set_panel_open(open: bool) -> void:
+	panel.visible = open
+	if open:
+		overlay.show_pivots = false
+		if mode == Mode.PREVIEW and not before_after:
+			select_clip_id("idle")
+			set_before_after(true)
+			set_zoomed(true)
+	else:
+		set_zoomed(false)
+		if before_after:
+			set_before_after(false)
+	_layout()
+	panel.sync()
+
+
+## Izquierda: render clásico sin física secundaria. Derecha: V0.1.7 con los ajustes del panel.
+func set_before_after(value: bool) -> void:
+	if value:
+		compare_index = clip_index
+		compare_presentation.set_legacy_mode(true)
+		before_after = true
+		set_comparing(true)
+	else:
+		before_after = false
+		compare_presentation.set_legacy_mode(false)
+		set_comparing(false)
+	if panel != null:
+		panel.sync()
+
+
+func set_zoomed(value: bool) -> void:
+	zoomed = value and mode == Mode.PREVIEW
+	_layout()
+	queue_redraw()
+	if panel != null:
+		panel.sync()
+
+
+## En vista previa repite la variación; en vivo la lanza una vez y se puede interrumpir.
+func play_idle(id: String) -> void:
+	if mode == Mode.LIVE:
+		presentation.play_idle_variation(id)
+		return
+	select_clip_id(id if id != "" else presentation.idle_controller.pick())
+	presentation.idle_controller.last = clips[clip_index]
 
 
 func set_mode(next: Mode) -> void:
@@ -194,6 +280,7 @@ func set_mode(next: Mode) -> void:
 		alia.set_physics_process(false)
 		presentation.play_manual(clips[clip_index], facing)
 	else:
+		zoomed = false
 		set_comparing(false)
 		presentation.stop_manual()
 		# Asienta el cuerpo en el suelo antes de que la presentación lea el estado.
@@ -211,6 +298,9 @@ func select_clip(index: int) -> void:
 	if mode != Mode.PREVIEW:
 		set_mode(Mode.PREVIEW)
 	presentation.play_manual(clips[clip_index], facing)
+	if before_after:
+		compare_index = clip_index
+		compare_presentation.play_manual(clips[compare_index], facing)
 
 
 func select_clip_id(id: String) -> void:
@@ -230,6 +320,9 @@ func set_comparing(value: bool) -> void:
 	if value and mode != Mode.PREVIEW:
 		set_mode(Mode.PREVIEW)
 	comparing = value
+	if not value and before_after:
+		before_after = false
+		compare_presentation.set_legacy_mode(false)
 	compare_alia.visible = value
 	if value:
 		compare_presentation.play_manual(clips[compare_index], facing)
@@ -239,9 +332,25 @@ func set_comparing(value: bool) -> void:
 
 
 func _layout() -> void:
+	var center: Vector2 = HOME
+	var gap: float = 80.0 if comparing else 0.0
+	world.scale = Vector2.ONE
+	world.position = Vector2.ZERO
+	if panel != null and panel.visible and mode == Mode.PREVIEW:
+		center = Vector2(222, FLOOR_Y)
+		if zoomed:
+			gap = 44.0 if comparing else 0.0
+			world.scale = Vector2(ZOOM, ZOOM)
+			world.position = Vector2(222, 268) - center * ZOOM
+	var side: float = -1.0 if before_after else 1.0
 	if mode == Mode.PREVIEW:
-		alia.global_position = HOME + Vector2(-80 if comparing else 0, 0)
-	compare_alia.global_position = HOME + Vector2(80, 0)
+		alia.position = center - Vector2(gap * side, 0)
+	compare_alia.position = center + Vector2((gap if comparing else 80.0) * side, 0)
+	queue_redraw()
+	for i in _captions.size():
+		var who: Node2D = compare_alia if i == 0 else alia
+		_captions[i].visible = before_after
+		_captions[i].position = world.transform * who.position + Vector2(-60, 2)
 
 
 func set_paused(value: bool) -> void:
@@ -251,6 +360,7 @@ func set_paused(value: bool) -> void:
 
 func set_speed_index(index: int) -> void:
 	speed_index = clampi(index, 0, SPEEDS.size() - 1)
+	_custom_speed = -1.0
 	_apply_playback()
 
 
@@ -266,6 +376,8 @@ func _apply_playback() -> void:
 		alia.set_physics_process(not paused)
 	compare_presentation.playback_speed = speed()
 	compare_presentation.paused = paused or not comparing
+	if panel != null:
+		panel.sync()
 
 
 func _set_time_scale(value: float) -> void:
@@ -302,10 +414,13 @@ func cycle_wind() -> void:
 	wind_index = (wind_index + 1) % WINDS.size()
 	presentation.secondary.wind = Vector2(WINDS[wind_index], 0.0)
 	compare_presentation.secondary.wind = presentation.secondary.wind
+	panel.sync()
 
 
 func reset_lab() -> void:
+	panel.reset_values()
 	speed_index = 3
+	_custom_speed = -1.0
 	facing = 1.0
 	wind_index = WINDS.size() - 1
 	cycle_wind()
@@ -476,10 +591,17 @@ func _refresh() -> void:
 		lines.append("fases: " + " > ".join(phase_log))
 	var hair: Vector2 = presentation.secondary.offset("hair")
 	var cloth: Vector2 = presentation.secondary.offset("cloth")
-	lines.append("secundario (preparado): resp %.1f  cabello (%.1f, %.1f)  ropa (%.1f, %.1f)  viento %.1f" % [
-		presentation.secondary.offset("breath").y, hair.x, hair.y, cloth.x, cloth.y, WINDS[wind_index]])
+	var m: AliaSecondaryMotion = presentation.secondary
+	lines.append("secundario (provisional): resp %.2f (%s)  cabello (%.1f, %.1f)  ropa (%.1f, %.1f)  alas %.2f  viento %.1f" % [
+		m.offset("breath").y, m.breathing.label(), hair.x, hair.y, cloth.x, cloth.y, m.wing_open, m.wind.x])
+	if mode == Mode.LIVE and not presentation.idle_controller.is_playing():
+		lines.append("próxima inactividad en %.1f s" % presentation.idle_controller.remaining())
 	detail_label.text = "\n".join(lines)
-	help_label.text = ", . clip   P pausa   N/M fotograma   -/+ velocidad   T girar   O pivotes   H hitboxes   C comparar   X/V clip B\nTab vista/en vivo   1 salto  2 doble  3 aterrizaje  4 giro  5 carrera  6 dash   G viento   I FPS   R reinicio   F6 Costa"
+	detail_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if panel.visible else TextServer.AUTOWRAP_OFF
+	detail_label.size.x = 430.0 if panel.visible else 624.0
+	help_label.text = ", . clip   P pausa   N/M fotograma   -/+ velocidad   T girar   O pivotes   H hitboxes   C comparar   X/V clip B\nTab vista/en vivo   1 salto  2 doble  3 aterrizaje  4 giro  5 carrera  6 dash   G viento   I FPS   R reinicio   F6 Costa\nY panel de física secundaria   Z antes/después   7/8/9 inactividad A/B/C   0 inactividad al azar"
+	if panel.visible:
+		help_label.text = "Y cerrar panel   Z antes/después   , . clip   P pausa   T girar   G viento\n7/8/9 inactividad A/B/C   0 al azar   Tab en vivo   1-6 pruebas   R reinicio"
 	_refresh_overlay()
 
 
