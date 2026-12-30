@@ -14,7 +14,7 @@ Hotfix de combate. **Pendiente de confirmación del propietario.** No se declara
 - El ataque fuerte K completa un tajo ascendente y sale del estado
 - Matar enemigos y reiniciar la arena del Heraldo ya no cambia shapes durante el flush de física
 - La barra del Heraldo solo se muestra dentro de la arena
-- El sprite de primer plano de la Costa deja de tapar la parte baja del Heraldo y de ALIA
+- El plano de primer plano de la Costa deja de tapar la figura del Heraldo
 
 ### Cambiado
 

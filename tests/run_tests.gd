@@ -1130,8 +1130,10 @@ func _test_physics_flush_death_and_arena_reset() -> void:
 		await get_tree().physics_frame
 		await get_tree().physics_frame
 		_assert(arena._layer != null and not arena._layer.visible, "la barra del Heraldo no se ve lejos de la arena")
+		var foreground_layer := scene.get_node_or_null("World/DepthStage/Foreground") as CanvasItem
 		var foreground_sprite := scene.get_node_or_null("World/DepthStage/Foreground/ForegroundSprite") as CanvasItem
 		_assert(foreground_sprite != null, "sigue existiendo el sprite de primer plano de la Costa")
+		_assert(foreground_layer != null and foreground_layer.z_index < 0, "el plano Parallax2D de primer plano queda detrás de los actores")
 		if foreground_sprite != null and arena.herald != null:
 			var foreground_z := foreground_sprite.z_index
 			var foreground_parent := foreground_sprite.get_parent() as CanvasItem
