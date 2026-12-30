@@ -71,4 +71,4 @@ La hitbox pesada estaba fija en `(16, -12)`, abajo. La pose era `attack_heavy`. 
 
 ## Commit
 
-El commit de este hotfix queda en `develop` al publicar. El indicador de la captura posterior muestra ese HEAD.
+Commit de implementación: `539fd3f` en `develop`. La documentación de este archivo se actualiza en el commit siguiente. Las capturas posteriores deben mostrar el HEAD publicado.
