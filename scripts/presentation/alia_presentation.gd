@@ -2,7 +2,7 @@ class_name AliaPresentation
 extends Node2D
 
 ## Presentación visual de ALIA, separada de la lógica de combate.
-## Lee estados del controlador. Recursos provisionales V0.1.2; no son arte final.
+## V0.1.4 usa el atlas provisional de recuperación visual. No es animación final.
 
 enum Appearance { BASE, EXPIACION, CONDENA }
 
@@ -36,6 +36,11 @@ var _was_on_floor: bool = true
 var _trail_points: PackedVector2Array = PackedVector2Array()
 var _sheet: Texture2D
 var _hair_phase: float = 0.0
+var _recovery: bool = false
+var _recovery_atlas: Texture2D
+var _frame_timer: float = 0.0
+var _frame_index: int = 0
+var _current_pose: String = "idle_0"
 
 
 func _ready() -> void:
@@ -43,6 +48,9 @@ func _ready() -> void:
 	_owner = get_node_or_null(owner_path) as CharacterBody2D
 	if _owner == null:
 		_owner = get_parent() as CharacterBody2D
+	_recovery = VisualRecoveryCatalog.is_ready()
+	if _recovery:
+		_recovery_atlas = VisualRecoveryCatalog.alia_atlas()
 	if ResourceLoader.exists(SHEET_PATH):
 		_sheet = load(SHEET_PATH)
 	elif ResourceLoader.exists(FALLBACK_SHEET):
@@ -50,6 +58,15 @@ func _ready() -> void:
 	_setup_sprite(body_sprite)
 	_setup_sprite(wing_sprite)
 	_setup_sprite(appearance_layer)
+	if _recovery:
+		if wing_sprite != null:
+			wing_sprite.visible = false
+		if appearance_layer != null:
+			appearance_layer.visible = false
+		var marker := get_parent().get_node_or_null("MarkerLabel") as Label if get_parent() != null else null
+		if marker != null:
+			marker.offset_top = -78.0
+			marker.offset_bottom = -62.0
 	if feathers != null:
 		feathers.emitting = false
 		if feathers.process_material == null:
@@ -86,6 +103,14 @@ func visual_state() -> String:
 	return _visual_state
 
 
+func current_pose() -> String:
+	return _current_pose
+
+
+func uses_visual_recovery() -> bool:
+	return _recovery
+
+
 func _process(delta: float) -> void:
 	if _owner == null:
 		return
@@ -95,7 +120,12 @@ func _process(delta: float) -> void:
 		_land_timer = 0.12
 		_burst_feathers(4)
 	_was_on_floor = on_floor
-	_visual_state = _resolve_state()
+	var next_state := _resolve_state()
+	if next_state != _visual_state:
+		_frame_index = 0
+		_frame_timer = 0.0
+	_visual_state = next_state
+	_advance_recovery_frame(delta)
 	_apply_frame(_visual_state)
 	_update_facing()
 	_update_trail()
@@ -168,8 +198,39 @@ func _combat_visual(combat: Node) -> String:
 			return "light_1"
 
 
+func _advance_recovery_frame(delta: float) -> void:
+	if not _recovery:
+		return
+	var names := VisualRecoveryCatalog.alia_pose_names(_visual_state)
+	if names.size() <= 1:
+		_frame_index = 0
+		return
+	var step := 0.18 if _visual_state in ["idle", "idle_alt"] else 0.09
+	_frame_timer += delta
+	if _frame_timer >= step:
+		_frame_timer = 0.0
+		_frame_index = (_frame_index + 1) % names.size()
+
+
 func _apply_frame(state: String) -> void:
-	if body_sprite == null or _sheet == null:
+	if body_sprite == null:
+		return
+	if _recovery and _recovery_atlas != null:
+		var names := VisualRecoveryCatalog.alia_pose_names(state)
+		_current_pose = names[_frame_index % names.size()]
+		var pose := VisualRecoveryCatalog.alia_pose(_current_pose)
+		VisualRecoveryCatalog.apply_pose_to_sprite(
+			body_sprite,
+			_recovery_atlas,
+			pose,
+			VisualRecoveryCatalog.alia_scale(),
+			false,
+			28.0
+		)
+		if wing_sprite != null:
+			wing_sprite.visible = false
+		return
+	if _sheet == null:
 		return
 	var idx: int = int(FRAME_INDEX.get(state, 0))
 	var atlas := body_sprite.texture as AtlasTexture
@@ -193,7 +254,7 @@ func _setup_sprite(sprite: Sprite2D) -> void:
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	sprite.centered = true
 	sprite.z_index = 2
-	sprite.modulate = Color(1.15, 1.12, 1.08, 1)
+	sprite.modulate = Color(1, 1, 1, 1) if _recovery else Color(1.15, 1.12, 1.08, 1)
 
 
 func _update_facing() -> void:
@@ -207,6 +268,9 @@ func _update_facing() -> void:
 
 func _update_wings(delta: float) -> void:
 	if wing_sprite == null:
+		return
+	if _recovery:
+		wing_sprite.visible = false
 		return
 	var flap := 0.0
 	if _visual_state in ["jump", "double_jump", "fall", "dash", "glide", "wings", "transform"]:
@@ -240,7 +304,7 @@ func _update_trail() -> void:
 	var facing := 1.0
 	if _owner != null and _owner.has_method("get_facing_sign"):
 		facing = float(_owner.call("get_facing_sign"))
-	var tip := Vector2(14.0 * facing, -16.0)
+	var tip := Vector2((22.0 if _recovery else 14.0) * facing, -28.0 if _recovery else -16.0)
 	_trail_points.append(tip)
 	while _trail_points.size() > 6:
 		_trail_points.remove_at(0)
@@ -257,7 +321,8 @@ func _on_attack_started(kind: StringName) -> void:
 			tint = Color(0.7, 0.2, 0.28, 0.85)
 		elif appearance == Appearance.EXPIACION:
 			tint = Color(1.0, 0.92, 0.7, 0.85)
-		CombatVfx.spawn_impact(global_position + Vector2(12, -16), tint)
+		var origin := global_position + Vector2(18 if _recovery else 12, -28 if _recovery else -16)
+		CombatVfx.spawn_impact(origin, tint)
 		if kind == &"down":
 			CombatVfx.spawn_down_wave(global_position)
 
@@ -283,6 +348,17 @@ func _burst_feathers(amount: int) -> void:
 
 func _apply_appearance() -> void:
 	if appearance_layer == null:
+		return
+	if _recovery:
+		appearance_layer.visible = false
+		if body_sprite != null:
+			match appearance:
+				Appearance.EXPIACION:
+					body_sprite.modulate = Color(1.05, 0.98, 0.82, 1)
+				Appearance.CONDENA:
+					body_sprite.modulate = Color(1.05, 0.78, 0.82, 1)
+				_:
+					body_sprite.modulate = Color(1, 1, 1, 1)
 		return
 	match appearance:
 		Appearance.EXPIACION:

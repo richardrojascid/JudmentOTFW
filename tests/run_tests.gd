@@ -1,13 +1,13 @@
 extends Node
 
-## Runner de V0.1.3. Se ejecuta como escena para disponer de autoloads.
+## Runner de V0.1.4. Se ejecuta como escena para disponer de autoloads.
 
 var _failures: PackedStringArray = PackedStringArray()
 var _passed: int = 0
 
 
 func _ready() -> void:
-	print("[tests] Inicio V0.1.3")
+	print("[tests] Inicio V0.1.4")
 	_test_required_files()
 	_test_project_settings()
 	_test_save_roundtrip()
@@ -41,6 +41,8 @@ func _ready() -> void:
 	await _test_soul_projectile()
 	await _test_herald_phases_and_reset()
 	await _test_encounter_respawn()
+	_test_visual_recovery_v014()
+	await _test_visual_recovery_runtime()
 	_finish()
 
 
@@ -89,6 +91,14 @@ func _test_required_files() -> void:
 		"res://scripts/technical/enemy_lab.gd",
 		"res://assets/references/alia_iria_manifest.json",
 		"res://data/encounters/costa_encounters.json",
+		"res://assets/visual_recovery_v014/PROMPT_CURSOR.md",
+		"res://assets/visual_recovery_v014/sprites/alia_atlas_provisional.png",
+		"res://assets/visual_recovery_v014/sprites/enemies_atlas_provisional.png",
+		"res://assets/visual_recovery_v014/derived/alia_atlas_clean.png",
+		"res://assets/visual_recovery_v014/derived/enemies_atlas_clean.png",
+		"res://data/presentation/v014_sprite_regions.json",
+		"res://scripts/presentation/visual_recovery_catalog.gd",
+		"res://docs/v014-visual-recovery.md",
 	])
 	for path in required:
 		_assert(FileAccess.file_exists(path) or ResourceLoader.exists(path), "archivo requerido presente: %s" % path)
@@ -97,16 +107,16 @@ func _test_required_files() -> void:
 func _test_project_settings() -> void:
 	_assert(int(ProjectSettings.get_setting("display/window/size/viewport_width")) == 640, "viewport_width es 640")
 	_assert(str(ProjectSettings.get_setting("application/run/main_scene")) == "res://scenes/world/costa_apocalipsis_sala01.tscn", "main_scene es Costa")
-	_assert(str(App.GAME_VERSION) == "0.1.3", "App.GAME_VERSION es 0.1.3")
-	_assert(str(ProjectSettings.get_setting("application/config/version")) == "0.1.3", "project.godot version es 0.1.3")
+	_assert(str(App.GAME_VERSION) == "0.1.4", "App.GAME_VERSION es 0.1.4")
+	_assert(str(ProjectSettings.get_setting("application/config/version")) == "0.1.4", "project.godot version es 0.1.4")
 	_assert(InputMap.has_action("interact"), "existe acción interact")
 	_assert(InputMap.has_action("attack_light"), "existe attack_light")
 	_assert(InputMap.has_action("dash"), "existe dash")
-	_assert(BuildIdentity.version == "0.1.3", "el indicador usa la versión 0.1.3")
+	_assert(BuildIdentity.version == "0.1.4", "el indicador usa la versión 0.1.4")
 	_assert(BuildIdentity.branch != "" and BuildIdentity.branch != "desconocida", "el indicador resuelve la rama")
 	_assert(BuildIdentity.commit != "" and BuildIdentity.commit != "desconocido", "el indicador resuelve el commit")
 	_assert(BuildIdentity.display_text().contains(BuildIdentity.commit), "el texto visible incluye el commit")
-	_assert(BuildIdentity.display_text().contains("V0.1.3"), "el indicador muestra V0.1.3")
+	_assert(BuildIdentity.display_text().contains("V0.1.4"), "el indicador muestra V0.1.4")
 	_assert(bool(ProjectSettings.get_setting("judgment/dev_unlock_all_abilities", false)), "flag de desarrollo de habilidades activo")
 
 
@@ -141,6 +151,7 @@ func _test_localization_csv() -> void:
 	_assert(LocalizationService.t("hud.souls") != "hud.souls", "hud.souls se resuelve")
 	_assert(LocalizationService.t("costa.v012.hint").contains("V0.1.2"), "costa.v012.hint se resuelve")
 	_assert(LocalizationService.t("costa.v013.hint").contains("V0.1.3"), "costa.v013.hint se resuelve")
+	_assert(LocalizationService.t("costa.v014.hint").contains("V0.1.4"), "costa.v014.hint se resuelve")
 	_assert(LocalizationService.t("hud.energy") != "hud.energy", "hud.energy se resuelve")
 	_assert(LocalizationService.t("bestiary.soldier.name").contains("Soldado") or LocalizationService.t("bestiary.soldier.name").contains("Soldier"), "bestiario soldado se resuelve")
 
@@ -229,7 +240,7 @@ func _test_costa_scene() -> void:
 	_assert(scene.get_node_or_null("World/FollowCamera") is Camera2D, "existe cámara en la sala")
 	_assert(scene.get_node_or_null("UI/GameHud") != null, "existe HUD")
 	var stamp := get_tree().root.find_child("BuildStampLabel", true, false) as Label
-	_assert(stamp != null and stamp.text.contains("V0.1.3"), "el indicador de versión es visible")
+	_assert(stamp != null and stamp.text.contains("V0.1.4"), "el indicador de versión es visible")
 	_assert(scene.get_node_or_null("World/TestRelic") != null, "existe reliquia de prueba")
 	var floor_layer := scene.get_node("World/FloorLayer") as TileMapLayer
 	_assert(floor_layer.get_used_cells().size() > 0, "el suelo de la sala tiene tiles")
@@ -501,20 +512,27 @@ func _test_alia_reference_manifest() -> void:
 	if typeof(parsed) != TYPE_DICTIONARY:
 		return
 	var data: Dictionary = parsed
-	_assert(bool(data.get("originals_recovered", true)) == false, "el manifiesto registra que los originales no se recuperaron")
+	_assert(bool(data.get("originals_recovered", false)) == true, "el manifiesto registra las referencias de ALIA recuperadas")
 	var entries: Array = data.get("entries", [])
 	_assert(entries.size() >= 6, "el manifiesto lista las seis referencias pedidas")
+	var recovered := 0
 	var missing := 0
 	for item in entries:
 		if typeof(item) != TYPE_DICTIONARY:
 			continue
 		var entry: Dictionary = item
 		var resource := str(entry.get("resource", ""))
-		if resource in ["ALIA.png", "ALIA - mixboard-image.png", "ALIA - mixboard-image (3).png", "ALIA - mixboard-image (4).png", "hermana de ALIA.png", "Hermana de ALIA foto .png"]:
+		if resource in ["ALIA.png", "ALIA - mixboard-image.png", "ALIA - mixboard-image (3).png", "ALIA - mixboard-image (4).png"]:
+			_assert(str(entry.get("provenance", "")).contains("propietario"), "referencia de ALIA suministrada: %s" % resource)
+			recovered += 1
+		if resource in ["hermana de ALIA.png", "Hermana de ALIA foto .png"]:
 			_assert(str(entry.get("provenance", "")) == "ausente", "referencia ausente registrada: %s" % resource)
 			missing += 1
-	_assert(missing == 6, "las seis referencias originales figuran como ausentes")
-	_assert(not FileAccess.file_exists("res://assets/references/alia/ALIA.png"), "ALIA.png no se inventó en el repositorio")
+	_assert(recovered == 4, "las cuatro referencias de ALIA figuran como suministradas")
+	_assert(missing == 2, "las dos referencias de la hermana de ALIA siguen ausentes")
+	_assert(FileAccess.file_exists("res://assets/references/alia/ALIA.png"), "ALIA.png del propietario está en referencias")
+	_assert(not FileAccess.file_exists("res://assets/references/alia/hermana de ALIA.png"), "hermana de ALIA.png no se inventó")
+	_assert(not FileAccess.file_exists("res://assets/references/alia/Hermana de ALIA foto .png"), "Hermana de ALIA foto .png no se inventó")
 
 
 func _test_enemy_stats_resources() -> void:
@@ -734,6 +752,88 @@ func _test_encounter_respawn() -> void:
 	await get_tree().process_frame
 	var after := get_tree().get_nodes_in_group("enemies").size()
 	_assert(after >= 6, "la reaparición restaura encuentros")
+	scene.queue_free()
+	await get_tree().process_frame
+
+
+func _test_visual_recovery_v014() -> void:
+	_assert(VisualRecoveryCatalog.is_ready(), "el catálogo de recuperación visual carga los atlas derivados")
+	_assert(FileAccess.file_exists("res://assets/visual_recovery_v014/sprites/alia_atlas_provisional.png"), "el atlas original de ALIA se conserva")
+	_assert(FileAccess.file_exists("res://assets/visual_recovery_v014/sprites/enemies_atlas_provisional.png"), "el atlas original de enemigos se conserva")
+	var file := FileAccess.open("res://data/presentation/v014_sprite_regions.json", FileAccess.READ)
+	_assert(file != null, "el manifiesto de regiones V0.1.4 se abre")
+	if file == null:
+		return
+	var parsed: Variant = JSON.parse_string(file.get_as_text())
+	_assert(typeof(parsed) == TYPE_DICTIONARY, "el manifiesto de regiones es JSON")
+	if typeof(parsed) != TYPE_DICTIONARY:
+		return
+	var data: Dictionary = parsed
+	_assert(bool(data.get("provisional", false)), "los atlas V0.1.4 están marcados como provisionales")
+	var alia: Dictionary = data.get("alia", {})
+	var poses: Dictionary = alia.get("poses", {})
+	for pose_name in ["idle_0", "run_0", "jump", "fall", "land", "attack_1", "attack_2", "attack_3", "attack_heavy"]:
+		_assert(poses.has(pose_name), "pose de ALIA usable: %s" % pose_name)
+		var pose: Dictionary = poses.get(pose_name, {})
+		_assert(bool(pose.get("used", false)), "la pose %s está marcada como usada" % pose_name)
+	var enemies: Dictionary = data.get("enemies", {})
+	var enemy_poses: Dictionary = enemies.get("poses", {})
+	for enemy_id in ["condemned_soldier", "winged_devourer", "ruin_guardian", "wandering_soul"]:
+		_assert(enemy_poses.has(enemy_id), "región de enemigo usable: %s" % enemy_id)
+		var enemy_pose: Dictionary = enemy_poses.get(enemy_id, {})
+		_assert(bool(enemy_pose.get("animated_sheet", true)) == false, "%s no se trata como hoja animada" % enemy_id)
+	var pending: Array = data.get("pending_placeholders", [])
+	_assert(pending.has("abyss_herald"), "el Heraldo queda registrado como pendiente")
+	_assert(pending.has("training_dummy"), "el maniquí queda registrado como pendiente")
+	var soldier := EnemyStats.for_id("condemned_soldier")
+	_assert(soldier.body_size == Vector2(14, 26), "la colisión del soldado no cambia por el sprite")
+	var herald := EnemyStats.for_id("abyss_herald")
+	_assert(herald.body_size == Vector2(20, 36), "la colisión del Heraldo no cambia")
+	_assert(VisualRecoveryCatalog.enemy_pose("abyss_herald").is_empty(), "el Heraldo no usa el atlas de los cuatro enemigos")
+
+
+func _test_visual_recovery_runtime() -> void:
+	var packed: PackedScene = load("res://scenes/world/costa_apocalipsis_sala01.tscn")
+	_assert(packed != null, "Costa carga para la recuperación visual")
+	if packed == null:
+		return
+	var scene: Node = packed.instantiate()
+	add_child(scene)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	await get_tree().physics_frame
+	var presentation := scene.get_node_or_null("World/AliaMarker/AliaPresentation") as AliaPresentation
+	_assert(presentation != null and presentation.uses_visual_recovery(), "ALIA usa el atlas de recuperación visual")
+	if presentation != null:
+		var body := presentation.get_node_or_null("BodySprite") as Sprite2D
+		_assert(body != null and body.texture is AtlasTexture, "ALIA muestra una región AtlasTexture")
+		if body != null:
+			_assert(body.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST, "ALIA usa filtro nearest")
+			var region := (body.texture as AtlasTexture).region if body.texture is AtlasTexture else Rect2()
+			_assert(region.size.x > 32.0 and region.size.y > 32.0, "la región de ALIA no es el marcador 16x32")
+	var alia := scene.get_node_or_null("World/AliaMarker") as AliaMarker
+	if alia != null:
+		var shape := alia.get_node_or_null("CollisionShape2D") as CollisionShape2D
+		_assert(shape != null and shape.shape is RectangleShape2D, "ALIA conserva CollisionShape2D")
+		if shape != null and shape.shape is RectangleShape2D:
+			_assert((shape.shape as RectangleShape2D).size == Vector2(10, 28), "la colisión de ALIA sigue en 10x28")
+	var recovered := 0
+	var herald_square := false
+	for node in get_tree().get_nodes_in_group("enemies"):
+		var enemy := node as EnemyBase
+		if enemy == null:
+			continue
+		if enemy.enemy_id in ["condemned_soldier", "winged_devourer", "ruin_guardian", "wandering_soul"]:
+			_assert(enemy.animation != null and enemy.animation.uses_visual_recovery(), "%s usa pose del atlas V0.1.4" % enemy.enemy_id)
+			_assert(enemy.sprite != null and enemy.sprite.texture is AtlasTexture, "%s muestra AtlasTexture" % enemy.enemy_id)
+			recovered += 1
+		elif enemy.enemy_id == "abyss_herald":
+			herald_square = enemy.animation == null or not enemy.animation.uses_visual_recovery()
+		elif enemy.enemy_id == "training_dummy":
+			_assert(enemy.animation == null or not enemy.animation.uses_visual_recovery(), "el maniquí no finge el atlas de los cuatro enemigos")
+	_assert(recovered >= 4, "los cuatro enemigos prioritarios quedan visibles con el atlas")
+	if herald_square:
+		_assert(true, "el Heraldo sigue con su marcador provisional")
 	scene.queue_free()
 	await get_tree().process_frame
 

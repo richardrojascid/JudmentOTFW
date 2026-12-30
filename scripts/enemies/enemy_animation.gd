@@ -5,6 +5,10 @@ extends Node
 
 var sprite: Sprite2D
 var host: CharacterBody2D
+var _recovery: bool = false
+var _flying: bool = false
+var _base_position: Vector2 = Vector2.ZERO
+var _bob_phase: float = 0.0
 
 
 func setup(owner_sprite: Sprite2D, owner_body: CharacterBody2D) -> void:
@@ -12,6 +16,7 @@ func setup(owner_sprite: Sprite2D, owner_body: CharacterBody2D) -> void:
 	host = owner_body
 	if sprite != null:
 		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		_base_position = sprite.position
 
 
 func apply_texture(path: String) -> void:
@@ -21,11 +26,47 @@ func apply_texture(path: String) -> void:
 		sprite.texture = load(path)
 
 
+func apply_visual_recovery(enemy_id: String, flying: bool, body_height: float) -> bool:
+	if sprite == null or not VisualRecoveryCatalog.is_ready():
+		return false
+	var pose := VisualRecoveryCatalog.enemy_pose(enemy_id)
+	var atlas := VisualRecoveryCatalog.enemy_atlas()
+	if pose.is_empty() or atlas == null:
+		return false
+	VisualRecoveryCatalog.apply_pose_to_sprite(
+		sprite,
+		atlas,
+		pose,
+		VisualRecoveryCatalog.enemy_scale(pose),
+		flying,
+		body_height
+	)
+	_recovery = true
+	_flying = flying
+	_base_position = sprite.position
+	return true
+
+
+func uses_visual_recovery() -> bool:
+	return _recovery
+
+
 func tick(facing: float, state_name: String, executable: bool, blocking: bool, vulnerable: bool) -> void:
 	if sprite == null:
 		return
 	if facing != 0.0:
 		sprite.flip_h = facing < 0.0
+	if _recovery:
+		_bob_phase += 0.08
+		var bob := sin(_bob_phase) * (2.0 if _flying else 0.6)
+		var lean := 0.0
+		if state_name == "TELEGRAPH":
+			lean = -2.0
+		elif state_name == "ATTACK":
+			lean = 3.0
+		elif state_name == "STAGGER":
+			lean = -3.0
+		sprite.position = _base_position + Vector2(lean * facing, bob)
 	match state_name:
 		"STAGGER":
 			sprite.modulate = Color(1.2, 1.1, 0.55, 1)

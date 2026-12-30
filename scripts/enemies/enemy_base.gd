@@ -157,6 +157,14 @@ func _build_components() -> void:
 	animation.name = "EnemyAnimation"
 	add_child(animation)
 	animation.setup(sprite, self)
+	if animation.apply_visual_recovery(enemy_id, stats.flying, stats.body_size.y):
+		var visual_h := float(VisualRecoveryCatalog.enemy_pose(enemy_id).get("target_height", stats.body_size.y))
+		if telegraph != null:
+			telegraph.offset_top = -visual_h - 12.0
+			telegraph.offset_bottom = -visual_h - 4.0
+		var label := get_node_or_null("NameLabel") as Label
+		if label != null:
+			label.position = Vector2(-28, -visual_h - 16.0)
 	rewards = EnemyRewards.new()
 	rewards.name = "EnemyRewards"
 	add_child(rewards)

@@ -1,0 +1,660 @@
+{
+  "version": "0.1.4",
+  "provisional": true,
+  "note": "Atlas generados provisionales. No son animación final. Originales intactos; el juego usa copias derivadas limpias.",
+  "filter": "nearest",
+  "logical_resolution": [
+    640,
+    360
+  ],
+  "alia": {
+    "source_atlas": "res://assets/visual_recovery_v014/sprites/alia_atlas_provisional.png",
+    "atlas": "res://assets/visual_recovery_v014/derived/alia_atlas_clean.png",
+    "target_idle_height": 64,
+    "scale": 0.23188,
+    "poses": {
+      "idle_0": {
+        "region": [
+          72,
+          7,
+          166,
+          282
+        ],
+        "content_bbox": [
+          75,
+          10,
+          160,
+          276
+        ],
+        "pivot": [
+          168.59,
+          285.0
+        ],
+        "feet_x": 196.96,
+        "opaque": 23244,
+        "used": true
+      },
+      "idle_1": {
+        "region": [
+          377,
+          8,
+          166,
+          280
+        ],
+        "content_bbox": [
+          380,
+          11,
+          160,
+          274
+        ],
+        "pivot": [
+          473.15,
+          284.0
+        ],
+        "feet_x": 504.02,
+        "opaque": 23603,
+        "used": true
+      },
+      "idle_2": {
+        "region": [
+          678,
+          8,
+          180,
+          280
+        ],
+        "content_bbox": [
+          681,
+          11,
+          174,
+          274
+        ],
+        "pivot": [
+          786.73,
+          284.0
+        ],
+        "feet_x": 816.63,
+        "opaque": 23945,
+        "used": true
+      },
+      "idle_3": {
+        "region": [
+          985,
+          9,
+          179,
+          279
+        ],
+        "content_bbox": [
+          988,
+          12,
+          173,
+          273
+        ],
+        "pivot": [
+          1090.95,
+          284.0
+        ],
+        "feet_x": 1124.41,
+        "opaque": 24354,
+        "used": true
+      },
+      "run_0": {
+        "region": [
+          49,
+          323,
+          216,
+          263
+        ],
+        "content_bbox": [
+          52,
+          326,
+          210,
+          257
+        ],
+        "pivot": [
+          167.84,
+          582.0
+        ],
+        "feet_x": 189.9,
+        "opaque": 23160,
+        "used": true
+      },
+      "run_1": {
+        "region": [
+          351,
+          322,
+          231,
+          264
+        ],
+        "content_bbox": [
+          354,
+          325,
+          225,
+          258
+        ],
+        "pivot": [
+          480.19,
+          582.0
+        ],
+        "feet_x": 422.74,
+        "opaque": 22512,
+        "used": true
+      },
+      "run_2": {
+        "region": [
+          666,
+          322,
+          239,
+          255
+        ],
+        "content_bbox": [
+          669,
+          325,
+          233,
+          249
+        ],
+        "pivot": [
+          798.76,
+          573.0
+        ],
+        "feet_x": 708.95,
+        "opaque": 22299,
+        "used": true
+      },
+      "run_3": {
+        "region": [
+          981,
+          320,
+          237,
+          266
+        ],
+        "content_bbox": [
+          984,
+          323,
+          231,
+          260
+        ],
+        "pivot": [
+          1112.11,
+          582.0
+        ],
+        "feet_x": 1194.81,
+        "opaque": 22502,
+        "used": true
+      },
+      "jump": {
+        "region": [
+          49,
+          649,
+          197,
+          260
+        ],
+        "content_bbox": [
+          52,
+          652,
+          191,
+          254
+        ],
+        "pivot": [
+          157.02,
+          905.0
+        ],
+        "feet_x": 136.71,
+        "opaque": 21931,
+        "used": true
+      },
+      "double_jump": {
+        "region": [
+          346,
+          606,
+          219,
+          236
+        ],
+        "content_bbox": [
+          349,
+          609,
+          213,
+          230
+        ],
+        "pivot": [
+          479.58,
+          838.0
+        ],
+        "feet_x": 479.05,
+        "opaque": 22352,
+        "used": true
+      },
+      "fall": {
+        "region": [
+          652,
+          627,
+          213,
+          247
+        ],
+        "content_bbox": [
+          655,
+          630,
+          207,
+          241
+        ],
+        "pivot": [
+          779.57,
+          870.0
+        ],
+        "feet_x": 828.0,
+        "opaque": 22725,
+        "used": true
+      },
+      "land": {
+        "region": [
+          980,
+          684,
+          212,
+          224
+        ],
+        "content_bbox": [
+          983,
+          687,
+          206,
+          218
+        ],
+        "pivot": [
+          1101.1,
+          904.0
+        ],
+        "feet_x": 1118.56,
+        "opaque": 24445,
+        "used": true
+      },
+      "attack_1": {
+        "region": [
+          36,
+          931,
+          229,
+          290
+        ],
+        "content_bbox": [
+          39,
+          934,
+          223,
+          284
+        ],
+        "pivot": [
+          138.3,
+          1217.0
+        ],
+        "feet_x": 176.19,
+        "opaque": 23877,
+        "used": true
+      },
+      "attack_2": {
+        "region": [
+          323,
+          947,
+          307,
+          273
+        ],
+        "content_bbox": [
+          326,
+          950,
+          301,
+          267
+        ],
+        "pivot": [
+          480.43,
+          1216.0
+        ],
+        "feet_x": 456.72,
+        "opaque": 30853,
+        "used": true
+      },
+      "attack_heavy": {
+        "region": [
+          647,
+          950,
+          298,
+          269
+        ],
+        "content_bbox": [
+          650,
+          953,
+          292,
+          263
+        ],
+        "pivot": [
+          767.24,
+          1215.0
+        ],
+        "feet_x": 782.4,
+        "opaque": 26629,
+        "used": true
+      },
+      "attack_3": {
+        "region": [
+          980,
+          953,
+          233,
+          266
+        ],
+        "content_bbox": [
+          983,
+          956,
+          227,
+          260
+        ],
+        "pivot": [
+          1074.95,
+          1215.0
+        ],
+        "feet_x": 1104.19,
+        "opaque": 23513,
+        "used": true
+      }
+    },
+    "states": {
+      "idle": [
+        "idle_0",
+        "idle_1",
+        "idle_2",
+        "idle_3"
+      ],
+      "idle_alt": [
+        "idle_1",
+        "idle_2",
+        "idle_3",
+        "idle_0"
+      ],
+      "walk": [
+        "run_0",
+        "run_1",
+        "run_2",
+        "run_3"
+      ],
+      "run": [
+        "run_0",
+        "run_1",
+        "run_2",
+        "run_3"
+      ],
+      "jump": [
+        "jump"
+      ],
+      "double_jump": [
+        "double_jump"
+      ],
+      "fall": [
+        "fall"
+      ],
+      "land": [
+        "land"
+      ],
+      "dash": [
+        "run_1",
+        "run_2"
+      ],
+      "glide": [
+        "fall"
+      ],
+      "light_1": [
+        "attack_1"
+      ],
+      "light_2": [
+        "attack_2"
+      ],
+      "light_3": [
+        "attack_3"
+      ],
+      "heavy": [
+        "attack_heavy"
+      ],
+      "air": [
+        "attack_2"
+      ],
+      "down": [
+        "attack_heavy"
+      ],
+      "block": [
+        "idle_0"
+      ],
+      "parry": [
+        "idle_1"
+      ],
+      "counter": [
+        "attack_3"
+      ],
+      "hurt": [
+        "idle_3"
+      ],
+      "death": [
+        "land"
+      ],
+      "execute": [
+        "attack_heavy"
+      ],
+      "transform": [
+        "idle_2"
+      ],
+      "wings": [
+        "idle_0"
+      ]
+    }
+  },
+  "enemies": {
+    "source_atlas": "res://assets/visual_recovery_v014/sprites/enemies_atlas_provisional.png",
+    "atlas": "res://assets/visual_recovery_v014/derived/enemies_atlas_clean.png",
+    "poses": {
+      "winged_devourer": {
+        "region": [
+          684,
+          12,
+          558,
+          543
+        ],
+        "content_bbox": [
+          687,
+          15,
+          552,
+          537
+        ],
+        "pivot": [
+          936.55,
+          551.0
+        ],
+        "target_height": 46,
+        "flying": true,
+        "opaque": 115945,
+        "used": true,
+        "animated_sheet": false
+      },
+      "condemned_soldier": {
+        "region": [
+          54,
+          56,
+          487,
+          491
+        ],
+        "content_bbox": [
+          57,
+          59,
+          481,
+          485
+        ],
+        "pivot": [
+          382.49,
+          543.0
+        ],
+        "target_height": 50,
+        "flying": false,
+        "opaque": 88179,
+        "used": true,
+        "animated_sheet": false
+      },
+      "wandering_soul": {
+        "region": [
+          781,
+          591,
+          399,
+          636
+        ],
+        "content_bbox": [
+          784,
+          594,
+          393,
+          630
+        ],
+        "pivot": [
+          933.7,
+          1223.0
+        ],
+        "target_height": 52,
+        "flying": true,
+        "opaque": 100412,
+        "used": true,
+        "animated_sheet": false
+      },
+      "ruin_guardian": {
+        "region": [
+          33,
+          596,
+          591,
+          625
+        ],
+        "content_bbox": [
+          36,
+          599,
+          585,
+          619
+        ],
+        "pivot": [
+          410.96,
+          1217.0
+        ],
+        "target_height": 62,
+        "flying": false,
+        "opaque": 211142,
+        "used": true,
+        "animated_sheet": false
+      }
+    }
+  },
+  "cleanup": {
+    "alia": {
+      "source": "assets/visual_recovery_v014/sprites/alia_atlas_provisional.png",
+      "derived": "assets/visual_recovery_v014/derived/alia_atlas_clean.png",
+      "alpha_cut": 72,
+      "core_threshold": 150,
+      "dilate": 2,
+      "opaque_boost": 220,
+      "before": {
+        "alpha0": 159884,
+        "alpha255": 27,
+        "partial": 1412556
+      },
+      "after": {
+        "alpha0": 1190517,
+        "alpha255": 312573,
+        "partial": 69377
+      },
+      "size": [
+        1261,
+        1247
+      ],
+      "notes": "Se anula el alfa de fondo y el halo de baja opacidad. El RGB original no se redibuja. El PNG de origen no se modifica."
+    },
+    "enemies": {
+      "source": "assets/visual_recovery_v014/sprites/enemies_atlas_provisional.png",
+      "derived": "assets/visual_recovery_v014/derived/enemies_atlas_clean.png",
+      "alpha_cut": 40,
+      "core_threshold": 120,
+      "dilate": 2,
+      "opaque_boost": 220,
+      "before": {
+        "alpha0": 857857,
+        "alpha255": 520,
+        "partial": 714139
+      },
+      "after": {
+        "alpha0": 1056838,
+        "alpha255": 474978,
+        "partial": 40700
+      },
+      "size": [
+        1254,
+        1254
+      ],
+      "notes": "Se anula el alfa de fondo y el halo de baja opacidad. El RGB original no se redibuja. El PNG de origen no se modifica."
+    }
+  },
+  "discarded": {
+    "alia_speckles": [
+      {
+        "area": 14,
+        "bbox": [
+          429,
+          146,
+          433,
+          150
+        ]
+      },
+      {
+        "area": 1,
+        "bbox": [
+          131,
+          147,
+          131,
+          147
+        ]
+      },
+      {
+        "area": 7,
+        "bbox": [
+          130,
+          255,
+          132,
+          257
+        ]
+      },
+      {
+        "area": 10,
+        "bbox": [
+          1044,
+          458,
+          1047,
+          460
+        ]
+      },
+      {
+        "area": 12,
+        "bbox": [
+          1028,
+          766,
+          1030,
+          771
+        ]
+      },
+      {
+        "area": 10,
+        "bbox": [
+          325,
+          1156,
+          326,
+          1161
+        ]
+      }
+    ],
+    "enemy_speckles": [],
+    "unused_poses": [],
+    "notes": [
+      "No se cortó en cuadrícula ciega: las regiones salen de componentes conexos con alfa >= 32.",
+      "Las motas pequeñas desconectadas no se usan.",
+      "Las referencias de ALIA no se usan como sprites de gameplay."
+    ]
+  },
+  "pending_placeholders": [
+    "abyss_herald",
+    "training_dummy",
+    "bestiary_portraits_v013",
+    "magic_bolt",
+    "soul_pickup",
+    "relic_pickup"
+  ]
+}
