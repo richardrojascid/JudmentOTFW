@@ -70,7 +70,7 @@ func announce_pattern(pattern: String, phase: int, facing_sign: float) -> void:
 func hide_telegraph() -> void:
 	if telegraph != null:
 		telegraph.visible = false
-	if telegraph_view != null and not vulnerable:
+	if telegraph_view != null:
 		telegraph_view.hide_marks()
 
 
@@ -156,6 +156,7 @@ func end_attack() -> void:
 	if hitbox != null:
 		hitbox.set_active(false)
 	hide_telegraph()
+	announced_pattern = ""
 	combo_index += 1
 	if stats != null and combo_index >= stats.combo_hits:
 		combo_index = 0
