@@ -225,7 +225,8 @@ func update(delta: float, velocity: Vector2, state: String) -> void:
 		"light_1", "light_2", "light_3", "heavy", "air", "down", "counter", "execute":
 			torso_bias = Vector2(0.5 * facing, 0.3)
 			open = 0.3
-	open = maxf(open, glide_amount)
+	if glide_amount > 0.0:
+		open = maxf(open, glide_amount)
 
 	_burst_open = move_toward(_burst_open, 0.0, frame * 2.5)
 	wing_open_target = clampf(open + _burst_open + wing_override, -1.0, 1.0)
