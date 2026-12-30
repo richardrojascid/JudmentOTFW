@@ -1,4 +1,4 @@
-# Plan de pruebas — V0.1.4.2
+# Plan de pruebas — V0.1.5
 
 ## Objetivo
 
@@ -22,6 +22,16 @@ Validar el hotfix de combate: Heraldo visible, enemigos que dañan, derrotas per
 9. `./tools/qa_all.sh`
 10. FPS con display: `godot --path . --scene res://tools/measure_fps_runner.tscn`
 11. Captura: `godot --path . --scene res://tools/capture_v014.tscn -- --out-dir=ruta --shot=idle`
+
+## Criterios de aceptación V0.1.5
+
+- El medidor va de -100 a +100 y distingue Neutral, Expiación y Condena
+- Liberar, condenar, absorber o seguir son decisiones de un alma especial
+- La misma alma no vuelve a acumular Juicio
+- El HUD muestra el medidor y el cambio de estado
+- JudgmentLab permite probar ambos estados
+- Indicador `V0.1.5 | rama | commit`
+- **No se declara aprobada** hasta que el propietario la juegue
 
 ## Criterios de aceptación V0.1.4.2
 

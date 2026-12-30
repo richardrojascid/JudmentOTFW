@@ -18,6 +18,7 @@ func write_save(data: SaveGameData, replace_defeated_spawn_keys: bool = false) -
 	data.version = CURRENT_VERSION
 	if not replace_defeated_spawn_keys:
 		_merge_defeated_spawn_keys(data)
+		_merge_judgment(data)
 	var file := FileAccess.open(slot_path(data.slot), FileAccess.WRITE)
 	if file == null:
 		return FileAccess.get_open_error()
@@ -41,6 +42,29 @@ func _merge_defeated_spawn_keys(data: SaveGameData) -> void:
 	for key in disk_keys:
 		if key != "" and not data.defeated_spawn_keys.has(key):
 			data.defeated_spawn_keys.append(key)
+
+
+func _merge_judgment(data: SaveGameData) -> void:
+	var path := slot_path(data.slot)
+	if not FileAccess.file_exists(path):
+		return
+	var file := FileAccess.open(path, FileAccess.READ)
+	if file == null:
+		return
+	var parsed: Variant = JSON.parse_string(file.get_as_text())
+	if typeof(parsed) != TYPE_DICTIONARY:
+		return
+	var disk: Dictionary = parsed
+	var disk_used := PackedStringArray(disk.get("judgment_used_souls", []))
+	if data.judgment_used_souls.is_empty() and not disk_used.is_empty() and data.judgment_decisions.is_empty():
+		data.judgment_value = int(disk.get("judgment_value", data.judgment_value))
+		data.judgment_state = str(disk.get("judgment_state", data.judgment_state))
+		data.judgment_used_souls = disk_used
+		data.judgment_decisions = PackedStringArray(disk.get("judgment_decisions", []))
+		data.judgment_released_souls = PackedStringArray(disk.get("judgment_released_souls", []))
+		data.judgment_condemned_souls = PackedStringArray(disk.get("judgment_condemned_souls", []))
+		data.judgment_absorbed_souls = PackedStringArray(disk.get("judgment_absorbed_souls", []))
+		data.judgment_abilities = PackedStringArray(disk.get("judgment_abilities", []))
 
 
 func read_save(slot: int) -> SaveGameData:
@@ -85,6 +109,8 @@ func migrate(data: SaveGameData) -> SaveGameData:
 		data.version = 4
 	if data.version < 5:
 		data.version = 5
+	if data.version < 6:
+		data.version = 6
 	if data.version < CURRENT_VERSION:
 		data.version = CURRENT_VERSION
 	return data

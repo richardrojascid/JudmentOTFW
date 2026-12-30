@@ -5,4 +5,4 @@
 [resource]
 script = ExtResource("1")
 starting_abilities = PackedStringArray("move", "jump", "light_attack", "heavy_attack", "block")
-unlockable_abilities = PackedStringArray("double_jump", "dash", "air_dash", "glide", "air_attack", "down_attack", "dash_attack", "parry", "counter", "execute", "celestial_energy")
+unlockable_abilities = PackedStringArray("double_jump", "dash", "air_dash", "glide", "air_attack", "down_attack", "dash_attack", "parry", "counter", "execute", "celestial_energy", "judgment_protection", "judgment_heal", "judgment_celestial", "judgment_liberate", "judgment_offense", "judgment_infernal", "judgment_absorb", "judgment_special")

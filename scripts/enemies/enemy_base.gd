@@ -251,6 +251,8 @@ func receive_execute(amount: int) -> void:
 
 func modify_incoming_damage(amount: int, hitbox: HitboxComponent) -> int:
 	var result := amount
+	if hitbox != null and hitbox.team == &"player" and JudgmentSystem != null:
+		result = JudgmentSystem.scale_outgoing(result)
 	if enemy_health != null:
 		result = enemy_health.apply_resisted(result)
 	if combat != null and combat.blocking and _is_frontal(hitbox):

@@ -2,7 +2,7 @@ extends Node
 
 ## Punto de arranque de servicios. V0.1.2 registra combate evolucionado y habilidades.
 
-const GAME_VERSION: String = "0.1.4.2"
+const GAME_VERSION: String = "0.1.5"
 const GAME_TITLE: String = "Judgment of the Fallen Wings"
 const STUDIO_NAME: String = "Nexora Games"
 
@@ -47,6 +47,7 @@ func _ensure_input_map() -> void:
 	_bind_keys("lab_enemy_prev", [KEY_COMMA])
 	_bind_keys("lab_enemy_next", [KEY_PERIOD])
 	_bind_keys("lab_spawn_encounter", [KEY_G])
+	_bind_keys("judgment_ability", [KEY_Q])
 	_bind_joypad_button("jump", JOY_BUTTON_A)
 	_bind_joypad_button("glide", JOY_BUTTON_A)
 	_bind_joypad_button("attack_light", JOY_BUTTON_X)

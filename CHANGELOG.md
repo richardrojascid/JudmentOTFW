@@ -1,5 +1,21 @@
 # Changelog
 
+## V0.1.5 — 2026-12-30
+
+Sistema de Juicio. **Pendiente de que el propietario lo juegue.** No se declara aprobado. V0.1.4.2 y V0.1.4.1 tampoco se declaran aprobadas.
+
+### Añadido
+
+- Medidor de Juicio de -100 a +100 y estados Neutral, Expiación y Condena
+- Decisión moral después del Heraldo
+- Efectos provisionales de ruta y HUD de Juicio
+- Persistencia de decisiones y almas usadas
+- JudgmentLab
+
+### Conservado
+
+- Combate de jefe, sprite del Heraldo, derrotas persistidas, tajo de K y daño enemigo
+
 ## V0.1.4.2 — 2026-12-30
 
 Combate de jefe. **Pendiente de que el propietario lo juegue.** No se declara aprobado. No incluye V0.1.5.

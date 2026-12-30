@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="JudgmentConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/judgment_config.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+meter_min = -100
+meter_max = 100
+expiacion_threshold = 25
+condena_threshold = -25
+liberate_delta = 30
+condemn_delta = -30
+absorb_delta = -20
+expiacion_damage_taken = 0.82
+expiacion_heal = 18
+expiacion_energy = 16.0
+condena_damage_dealt = 1.18
+condena_damage_taken = 1.08
+infernal_max = 100.0
+infernal_special_cost = 20.0
+special_damage = 22
+absorb_souls = 4
+liberate_souls = 2

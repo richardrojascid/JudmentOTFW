@@ -17,6 +17,17 @@ costa.v013.hint,V0.1.3 — infernal creatures on the coast,V0.1.3 — criaturas 
 costa.v014.hint,V0.1.4 — visual recovery on the coast,V0.1.4 — recuperación visual en la costa
 costa.v0141.hint,V0.1.4.1 — combat hotfix on the coast,V0.1.4.1 — hotfix de combate en la costa
 costa.v0142.hint,V0.1.4.2 — boss combat on the coast,V0.1.4.2 — combate de jefe en la costa
+costa.v015.hint,V0.1.5 — judgment on the coast,V0.1.5 — Juicio en la costa
+judgment.neutral,Neutral,Neutral
+judgment.expiacion,Atonement,Expiación
+judgment.condena,Condemnation,Condena
+judgment.prompt,1 liberate  2 condemn  3 absorb  4 leave,1 liberar  2 condenar  3 absorber  4 seguir
+judgment.soul_hint,E decide the soul,E decide el alma
+judgment.skip,You leave without deciding.,Sigues sin decidir.
+judgment.state_changed,Judgment changes to %s,El Juicio cambia a %s
+judgment.decision_kept,Judgment remains %s,El Juicio sigue en %s
+judgment.expiacion_ability,Atonement: heal and celestial energy,Expiación: sanación y energía celestial
+judgment.condena_ability,Condemnation: special attack,Condena: ataque especial
 boss.herald.entrance,The Herald of the Abyss,El Heraldo del Abismo
 boss.herald.phase2,Second phase,Segunda fase
 boss.herald.defeat,The Herald falls,El Heraldo cae

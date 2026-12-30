@@ -1,13 +1,13 @@
 extends Node
 
-## Runner de V0.1.4.2. Se ejecuta como escena para disponer de autoloads.
+## Runner de V0.1.5. Se ejecuta como escena para disponer de autoloads.
 
 var _failures: PackedStringArray = PackedStringArray()
 var _passed: int = 0
 
 
 func _ready() -> void:
-	print("[tests] Inicio V0.1.4.2")
+	print("[tests] Inicio V0.1.5")
 	_clear_hotfix_save_flags()
 	_test_required_files()
 	_test_project_settings()
@@ -48,6 +48,7 @@ func _ready() -> void:
 	await _test_physics_flush_death_and_arena_reset()
 	await _test_invalid_save_position_respawns()
 	await _test_boss_combat_v0142()
+	await _test_judgment_v015()
 	_finish()
 
 
@@ -120,6 +121,11 @@ func _test_required_files() -> void:
 		"res://docs/boss-pending-animations-v0142.md",
 		"res://scripts/enemies/boss/boss_fight_profile.gd",
 		"res://data/bosses/abyss_herald_fight.tres",
+		"res://docs/judgment-v015.md",
+		"res://docs/judgment-pending-assets-v015.md",
+		"res://scripts/systems/judgment_system.gd",
+		"res://data/judgment/judgment_default.tres",
+		"res://scenes/technical/judgment_lab.tscn",
 	])
 	for path in required:
 		_assert(FileAccess.file_exists(path) or ResourceLoader.exists(path), "archivo requerido presente: %s" % path)
@@ -128,16 +134,16 @@ func _test_required_files() -> void:
 func _test_project_settings() -> void:
 	_assert(int(ProjectSettings.get_setting("display/window/size/viewport_width")) == 640, "viewport_width es 640")
 	_assert(str(ProjectSettings.get_setting("application/run/main_scene")) == "res://scenes/world/costa_apocalipsis_sala01.tscn", "main_scene es Costa")
-	_assert(str(App.GAME_VERSION) == "0.1.4.2", "App.GAME_VERSION es 0.1.4.2")
-	_assert(str(ProjectSettings.get_setting("application/config/version")) == "0.1.4.2", "project.godot version es 0.1.4.2")
+	_assert(str(App.GAME_VERSION) == "0.1.5", "App.GAME_VERSION es 0.1.5")
+	_assert(str(ProjectSettings.get_setting("application/config/version")) == "0.1.5", "project.godot version es 0.1.5")
 	_assert(InputMap.has_action("interact"), "existe acción interact")
 	_assert(InputMap.has_action("attack_light"), "existe attack_light")
 	_assert(InputMap.has_action("dash"), "existe dash")
-	_assert(BuildIdentity.version == "0.1.4.2", "el indicador usa la versión 0.1.4.2")
+	_assert(BuildIdentity.version == "0.1.5", "el indicador usa la versión 0.1.5")
 	_assert(BuildIdentity.branch != "" and BuildIdentity.branch != "desconocida", "el indicador resuelve la rama")
 	_assert(BuildIdentity.commit != "" and BuildIdentity.commit != "desconocido", "el indicador resuelve el commit")
 	_assert(BuildIdentity.display_text().contains(BuildIdentity.commit), "el texto visible incluye el commit")
-	_assert(BuildIdentity.display_text().contains("V0.1.4.2"), "el indicador muestra V0.1.4.2")
+	_assert(BuildIdentity.display_text().contains("V0.1.5"), "el indicador muestra V0.1.5")
 	_assert(bool(ProjectSettings.get_setting("judgment/dev_unlock_all_abilities", false)), "flag de desarrollo de habilidades activo")
 
 
@@ -175,6 +181,7 @@ func _test_localization_csv() -> void:
 	_assert(LocalizationService.t("costa.v014.hint").contains("V0.1.4"), "costa.v014.hint se resuelve")
 	_assert(LocalizationService.t("costa.v0141.hint").contains("V0.1.4.1"), "costa.v0141.hint se resuelve")
 	_assert(LocalizationService.t("costa.v0142.hint").contains("V0.1.4.2"), "costa.v0142.hint se resuelve")
+	_assert(LocalizationService.t("costa.v015.hint").contains("V0.1.5"), "costa.v015.hint se resuelve")
 	_assert(LocalizationService.t("hud.energy") != "hud.energy", "hud.energy se resuelve")
 	_assert(LocalizationService.t("bestiary.soldier.name").contains("Soldado") or LocalizationService.t("bestiary.soldier.name").contains("Soldier"), "bestiario soldado se resuelve")
 
@@ -263,7 +270,7 @@ func _test_costa_scene() -> void:
 	_assert(scene.get_node_or_null("World/FollowCamera") is Camera2D, "existe cámara en la sala")
 	_assert(scene.get_node_or_null("UI/GameHud") != null, "existe HUD")
 	var stamp := get_tree().root.find_child("BuildStampLabel", true, false) as Label
-	_assert(stamp != null and stamp.text.contains("V0.1.4.2"), "el indicador de versión es visible")
+	_assert(stamp != null and stamp.text.contains("V0.1.5"), "el indicador de versión es visible")
 	_assert(scene.get_node_or_null("World/TestRelic") != null, "existe reliquia de prueba")
 	var floor_layer := scene.find_child("FloorLayer", true, false) as TileMapLayer
 	_assert(floor_layer.get_used_cells().size() > 0, "el suelo de la sala tiene tiles")
@@ -901,7 +908,17 @@ func _clear_hotfix_save_flags() -> void:
 		if str(relic_id) != "herald_abyss_seal":
 			kept_relics.append(str(relic_id))
 	save.collected_relics = kept_relics
+	save.judgment_value = 0
+	save.judgment_state = "neutral"
+	save.judgment_used_souls = PackedStringArray()
+	save.judgment_decisions = PackedStringArray()
+	save.judgment_released_souls = PackedStringArray()
+	save.judgment_condemned_souls = PackedStringArray()
+	save.judgment_absorbed_souls = PackedStringArray()
+	save.judgment_abilities = PackedStringArray()
 	SaveManager.write_save(save, true)
+	if JudgmentSystem != null:
+		JudgmentSystem.load_from_save()
 
 
 func _test_hotfix_v0141() -> void:
@@ -1357,6 +1374,62 @@ func _test_boss_combat_v0142() -> void:
 			break
 	_assert(reward_seen, "la derrota entrega la recompensa especial")
 	scene.queue_free()
+	await get_tree().process_frame
+	_clear_hotfix_save_flags()
+
+
+func _test_judgment_v015() -> void:
+	_clear_hotfix_save_flags()
+	_assert(JudgmentSystem != null, "el sistema de Juicio está disponible")
+	_assert(JudgmentSystem.config.meter_min == -100 and JudgmentSystem.config.meter_max == 100, "el medidor va de -100 a +100")
+	_assert(JudgmentSystem.state_for_value(0) == "neutral", "el centro es Neutral")
+	_assert(JudgmentSystem.state_for_value(25) == "expiacion", "el umbral positivo favorece Expiación")
+	_assert(JudgmentSystem.state_for_value(-25) == "condena", "el umbral negativo favorece Condena")
+	_assert(JudgmentSystem.resolve_decision("soul_skip", "skip"), "se puede seguir sin decidir")
+	_assert(JudgmentSystem.can_use_soul("soul_skip"), "seguir sin decidir no consume el alma")
+	_assert(JudgmentSystem.meter == 0, "seguir sin decidir no mueve el medidor")
+	_assert(JudgmentSystem.resolve_decision("soul_a", "liberate"), "liberar un alma es una decisión válida")
+	_assert(JudgmentSystem.meter == 30, "liberar mueve el Juicio hacia Expiación")
+	_assert(JudgmentSystem.state == "expiacion", "liberar puede cambiar el estado a Expiación")
+	_assert(not JudgmentSystem.resolve_decision("soul_a", "condemn"), "la misma alma no vuelve a acumular Juicio")
+	_assert(JudgmentSystem.released_souls.has("soul_a"), "el alma liberada queda registrada")
+	var saved := SaveManager.read_save(0)
+	_assert(saved.judgment_value == 30 and saved.judgment_state == "expiacion", "el guardado conserva valor y estado")
+	_assert(saved.judgment_used_souls.has("soul_a"), "el guardado conserva el alma usada")
+	_assert(saved.judgment_abilities.has("judgment_heal"), "Expiación desbloquea sanación")
+	JudgmentSystem.set_meter_for_lab(-40)
+	_assert(JudgmentSystem.state == "condena", "el laboratorio puede pasar a Condena")
+	_assert(JudgmentSystem.scale_outgoing(10) > 10, "Condena aumenta el daño ofensivo")
+	_assert(JudgmentSystem.scale_incoming(10) > 10, "Condena recibe más daño como contrapartida")
+	JudgmentSystem.set_meter_for_lab(40)
+	_assert(JudgmentSystem.scale_incoming(10) < 10, "Expiación reduce el daño recibido")
+	_assert(JudgmentSystem.expiacion_abilities().size() == 4, "Expiación prepara cuatro efectos")
+	_assert(JudgmentSystem.condena_abilities().size() == 4, "Condena prepara cuatro efectos")
+	var packed: PackedScene = load("res://scenes/world/costa_apocalipsis_sala01.tscn")
+	var scene: Node = packed.instantiate()
+	add_child(scene)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var hud := scene.get_node_or_null("UI/GameHud") as GameHud
+	_assert(hud != null and hud.judgment_bar != null, "el HUD integra el medidor de Juicio")
+	_assert(scene.get_node_or_null("JudgmentDecisionPanel") != null, "la Costa tiene el panel de decisión")
+	_assert(scene.get_node_or_null("World/JudgmentSoulEncounter") == null, "no hay decisión moral antes del Heraldo")
+	var alia := scene.get_node_or_null("World/AliaMarker") as AliaMarker
+	_assert(alia != null and alia.get_node_or_null("JudgmentVisual") != null, "ALIA muestra efectos de Juicio sin cambiar de sprite")
+	var save := SaveManager.read_save(0)
+	save.herald_defeated = true
+	SaveManager.write_save(save)
+	scene.call("_spawn_judgment_soul_if_ready")
+	await get_tree().process_frame
+	_assert(scene.get_node_or_null("World/JudgmentSoulEncounter") != null, "después del Heraldo aparece el alma de la decisión")
+	scene.queue_free()
+	await get_tree().process_frame
+	var lab_packed: PackedScene = load("res://scenes/technical/judgment_lab.tscn")
+	var lab: Node = lab_packed.instantiate()
+	add_child(lab)
+	await get_tree().process_frame
+	_assert(lab.get_node_or_null("World/AliaMarker") != null, "JudgmentLab incluye a ALIA")
+	lab.queue_free()
 	await get_tree().process_frame
 	_clear_hotfix_save_flags()
 

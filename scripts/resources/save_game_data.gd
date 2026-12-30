@@ -3,7 +3,7 @@ extends Resource
 
 ## Contenedor versionado del guardado local. V0.0.2 añade posición de sala/sandbox.
 
-const CURRENT_VERSION: int = 5
+const CURRENT_VERSION: int = 6
 
 @export var version: int = CURRENT_VERSION
 @export var slot: int = 0
@@ -26,6 +26,14 @@ const CURRENT_VERSION: int = 5
 @export var bestiary_defeats: PackedStringArray = PackedStringArray()
 @export var herald_defeated: bool = false
 @export var defeated_spawn_keys: PackedStringArray = PackedStringArray()
+@export var judgment_value: int = 0
+@export var judgment_state: String = "neutral"
+@export var judgment_used_souls: PackedStringArray = PackedStringArray()
+@export var judgment_decisions: PackedStringArray = PackedStringArray()
+@export var judgment_released_souls: PackedStringArray = PackedStringArray()
+@export var judgment_condemned_souls: PackedStringArray = PackedStringArray()
+@export var judgment_absorbed_souls: PackedStringArray = PackedStringArray()
+@export var judgment_abilities: PackedStringArray = PackedStringArray()
 
 
 func to_dictionary() -> Dictionary:
@@ -51,6 +59,14 @@ func to_dictionary() -> Dictionary:
 		"bestiary_defeats": Array(bestiary_defeats),
 		"herald_defeated": herald_defeated,
 		"defeated_spawn_keys": Array(defeated_spawn_keys),
+		"judgment_value": judgment_value,
+		"judgment_state": judgment_state,
+		"judgment_used_souls": Array(judgment_used_souls),
+		"judgment_decisions": Array(judgment_decisions),
+		"judgment_released_souls": Array(judgment_released_souls),
+		"judgment_condemned_souls": Array(judgment_condemned_souls),
+		"judgment_absorbed_souls": Array(judgment_absorbed_souls),
+		"judgment_abilities": Array(judgment_abilities),
 	}
 
 
@@ -77,6 +93,14 @@ static func from_dictionary(data: Dictionary) -> SaveGameData:
 	save.bestiary_defeats = PackedStringArray(data.get("bestiary_defeats", []))
 	save.herald_defeated = bool(data.get("herald_defeated", false))
 	save.defeated_spawn_keys = PackedStringArray(data.get("defeated_spawn_keys", []))
+	save.judgment_value = int(data.get("judgment_value", 0))
+	save.judgment_state = str(data.get("judgment_state", "neutral"))
+	save.judgment_used_souls = PackedStringArray(data.get("judgment_used_souls", []))
+	save.judgment_decisions = PackedStringArray(data.get("judgment_decisions", []))
+	save.judgment_released_souls = PackedStringArray(data.get("judgment_released_souls", []))
+	save.judgment_condemned_souls = PackedStringArray(data.get("judgment_condemned_souls", []))
+	save.judgment_absorbed_souls = PackedStringArray(data.get("judgment_absorbed_souls", []))
+	save.judgment_abilities = PackedStringArray(data.get("judgment_abilities", []))
 	return save
 
 

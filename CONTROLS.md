@@ -28,6 +28,7 @@ Todas las acciones pasan por `InputMap` y se registran en `App._ensure_input_map
 | Transformación de prueba | `lab_transform` | F7 | — | Solo CombatLab / desarrollo |
 | Bestiario | `bestiary_toggle` | B | — | Abre o cierra el bestiario en la Costa |
 | EnemyLab enemigo anterior / siguiente | `lab_enemy_prev` / `lab_enemy_next` | , / . | — | Solo EnemyLab |
+| Habilidad de Juicio | `judgment_ability` | Q | — | Sanación de Expiación o ataque especial de Condena |
 | EnemyLab encuentro | `lab_spawn_encounter` | G | — | Solo EnemyLab |
 | EnemyLab desde CombatLab | — | F8 | — | Cambia a EnemyLab |
 

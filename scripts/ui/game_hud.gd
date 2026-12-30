@@ -9,9 +9,14 @@ extends CanvasLayer
 @onready var energy_label: Label = $Root/Margin/VBox/EnergyRow/EnergyLabel
 @onready var pause_menu: Control = $PauseMenu
 
+var judgment_label: Label
+var judgment_bar: ProgressBar
+var judgment_message: Label
+
 
 func _ready() -> void:
 	layer = 10
+	_build_judgment_hud()
 	EventBus.player_damaged.connect(_on_player_damaged)
 	EventBus.souls_changed.connect(_on_souls_changed)
 	EventBus.relic_collected.connect(_on_relic_collected)
@@ -25,6 +30,12 @@ func _ready() -> void:
 		var energy: CelestialEnergy = player.get_node_or_null("CelestialEnergy")
 		if energy != null:
 			_on_energy_changed(energy.current_energy, energy.max_energy)
+	if JudgmentSystem != null:
+		if not JudgmentSystem.judgment_changed.is_connected(_on_judgment_changed):
+			JudgmentSystem.judgment_changed.connect(_on_judgment_changed)
+		if not JudgmentSystem.judgment_message.is_connected(_on_judgment_message):
+			JudgmentSystem.judgment_message.connect(_on_judgment_message)
+		_on_judgment_changed(JudgmentSystem.meter, JudgmentSystem.state)
 
 
 func _process(_delta: float) -> void:
@@ -87,6 +98,57 @@ func _update_health(current: int, maximum: int) -> void:
 		health_bar.value = current
 	if health_label != null:
 		health_label.text = "%d / %d" % [current, maximum]
+
+
+func _build_judgment_hud() -> void:
+	var box := get_node_or_null("Root/Margin/VBox") as VBoxContainer
+	var margin := get_node_or_null("Root/Margin") as MarginContainer
+	if margin != null:
+		margin.offset_bottom = 128.0
+	if box == null:
+		return
+	judgment_label = Label.new()
+	judgment_label.name = "JudgmentLabel"
+	judgment_label.add_theme_font_size_override("font_size", 8)
+	judgment_label.add_theme_color_override("font_color", Color(0.92, 0.86, 0.7, 1))
+	box.add_child(judgment_label)
+	judgment_bar = ProgressBar.new()
+	judgment_bar.name = "JudgmentBar"
+	judgment_bar.custom_minimum_size = Vector2(100, 8)
+	judgment_bar.min_value = 0
+	judgment_bar.max_value = 200
+	judgment_bar.show_percentage = false
+	box.add_child(judgment_bar)
+	judgment_message = Label.new()
+	judgment_message.name = "JudgmentMessage"
+	judgment_message.add_theme_font_size_override("font_size", 8)
+	judgment_message.add_theme_color_override("font_color", Color(1.0, 0.9, 0.65, 1))
+	judgment_message.visible = false
+	box.add_child(judgment_message)
+
+
+func _on_judgment_changed(value: int, state: String) -> void:
+	if judgment_label != null:
+		judgment_label.text = "%s %d" % [_judgment_state_text(state), value]
+	if judgment_bar != null and JudgmentSystem != null:
+		judgment_bar.value = value - JudgmentSystem.config.meter_min
+
+
+func _on_judgment_message(text: String) -> void:
+	if judgment_message == null:
+		return
+	judgment_message.text = text
+	judgment_message.visible = text != ""
+
+
+func _judgment_state_text(state: String) -> String:
+	match state:
+		"expiacion":
+			return LocalizationService.t("judgment.expiacion")
+		"condena":
+			return LocalizationService.t("judgment.condena")
+		_:
+			return LocalizationService.t("judgment.neutral")
 
 
 func _update_relics() -> void:

@@ -47,6 +47,10 @@ func _ready() -> void:
 		depth_stage.playable_width = float(ROOM_WIDTH_TILES * 16)
 	_ensure_bestiary_overlay()
 	_ensure_projectile_pool()
+	_ensure_judgment_decision()
+	if EventBus != null and not EventBus.herald_defeated.is_connected(_on_herald_defeated_for_judgment):
+		EventBus.herald_defeated.connect(_on_herald_defeated_for_judgment)
+	call_deferred("_spawn_judgment_soul_if_ready")
 
 
 func _ensure_tileset() -> void:
@@ -223,7 +227,7 @@ func _localize_ui() -> void:
 	if title != null:
 		title.text = LocalizationService.t("costa.room01.title")
 	if hint != null:
-		hint.text = LocalizationService.t("costa.v0142.hint")
+		hint.text = LocalizationService.t("costa.v015.hint")
 
 
 func _process(delta: float) -> void:
@@ -248,3 +252,31 @@ func _on_graphics_profile_changed(_profile_id: String) -> void:
 
 func _on_relic_collected(_relic_id: String) -> void:
 	pass
+
+
+func _ensure_judgment_decision() -> void:
+	if get_node_or_null("JudgmentDecisionPanel") != null:
+		return
+	var panel := JudgmentDecisionPanel.new()
+	panel.name = "JudgmentDecisionPanel"
+	add_child(panel)
+
+
+func _on_herald_defeated_for_judgment(_pos: Vector2) -> void:
+	call_deferred("_spawn_judgment_soul_if_ready")
+
+
+func _spawn_judgment_soul_if_ready() -> void:
+	if JudgmentSystem == null or not JudgmentSystem.can_use_soul("costa_herald_soul"):
+		return
+	var save := SaveManager.read_save(0)
+	if not save.herald_defeated:
+		return
+	if world_root != null and world_root.get_node_or_null("JudgmentSoulEncounter") != null:
+		return
+	var soul := JudgmentSoulEncounter.new()
+	soul.name = "JudgmentSoulEncounter"
+	soul.soul_id = "costa_herald_soul"
+	if world_root != null:
+		world_root.add_child(soul)
+	soul.global_position = Vector2(1888, 292)

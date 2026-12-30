@@ -67,6 +67,7 @@ func _ready() -> void:
 	if damageable != null:
 		damageable.damaged.connect(_on_damaged)
 	EventBus.player_respawn_requested.connect(_on_respawn_requested)
+	_ensure_judgment_visual()
 	call_deferred("_apply_save_spawn")
 
 
@@ -392,9 +393,25 @@ func _update_idle_timer(delta: float) -> void:
 
 
 func modify_incoming_damage(amount: int, _hitbox: HitboxComponent) -> int:
+	var mitigated := amount
 	if combat != null:
-		return combat.apply_block_mitigation(amount)
-	return amount
+		mitigated = combat.apply_block_mitigation(amount)
+	if JudgmentSystem != null:
+		mitigated = JudgmentSystem.scale_incoming(mitigated)
+	return mitigated
+
+
+func _ensure_judgment_visual() -> void:
+	if get_node_or_null("JudgmentVisual") != null:
+		return
+	var visual := JudgmentVisual.new()
+	visual.name = "JudgmentVisual"
+	add_child(visual)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("judgment_ability") and JudgmentSystem != null:
+		JudgmentSystem.try_route_ability(self)
 
 
 func on_perfect_defense(_hitbox: HitboxComponent) -> void:
