@@ -33,7 +33,7 @@ Estado: implementada, pendiente de que el propietario la juegue. No se declara a
 | Arte definitivo de alta definición | Pendiente de recursos artísticos | No existe una fuente de mayor resolución en el repositorio |
 | Arquitectura por capas | Preparada técnicamente | Ocho nodos visuales vacíos y tres controladores |
 | Panel de AnimationLab y preferencia completo/reducido/apagado | Implementada y probada | La preferencia dura solo la sesión, igual que el resto de ajustes |
-| Orientación de enemigos y jefe | Implementada y probada | Cubierta por las pruebas de V0.1.6 |
+| Orientación de enemigos y jefe | Implementada y probada | Cubierta por las pruebas de V0.1.6 y por la corrección de patrulla y persecución |
 | Modo de medición de rendimiento | Implementada y probada | Guardado en memoria y sin eventos de entrada |
 | Voz japonesa, poderes aéreos completos y deterioro visual | Pendiente de recursos artísticos | Etapas siguientes |
 
@@ -43,8 +43,21 @@ Estado: implementada, pendiente de que el propietario la juegue. No se declara a
 - Golpe 2: tajo diagonal ascendente. Tres poses derivadas (`attack_diag_low`, `attack_diag_mid`, `attack_diag_high`) giran el brazo y la espada de `attack_2_clean`. No comparte poses de ataque con los otros golpes.
 - Golpe 3: carga con la espada en alto y un salto visual de 7 px, cae con `attack_heavy_clean` y remata contra el suelo con `attack_slam`. La onda de suelo es más ancha y suelta esquirlas.
 - K usa las copias sin estela pintada. El regreso baja la espada en tres pasos intermedios y el cuerpo se asienta con una curva suave.
+- Corrección de K tras revisar `f25b1e1`: la culminación y el sostén usaban `attack_1`, con la espada detrás de la cabeza. Ahora todo el barrido y la bajada salen del mismo cuerpo (`attack_2_clean`). `attack_rise_top` sostiene la hoja arriba y al frente, y `attack_lower_high`, `attack_lower_mid` y `attack_lower_low` la bajan por delante hasta el reposo. El arco de la estela termina en la punta de la hoja, acompaña cada pose y se apaga antes de que la espada baje.
+- El trazo blanco vertical sobre la pierna en la bajada 3 está pintado en `attack_3`, una pose original del atlas. K ya no la usa; solo queda en el contraataque. Se rehicieron todas las poses derivadas: el brazo gira en el hombro, la espada gira dentro del puño y la hoja se redibuja suavizada. También se suavizaron destellos parecidos en la pierna de `attack_2_clean` y `attack_heavy_clean`.
+- `rig.json` guarda en `grip` la cadena hombro, puño, guarda y punta de cada pose de J y K. Una prueba comprueba que esa cadena es continua sobre píxeles opacos.
 - En Expiación y Condena, las líneas del aura pensadas para el marcador de 16 × 32 cruzaban el cuerpo. Ahora hay un aura suave detrás de ALIA.
 - Daño, tiempos, hitboxes, empuje de enemigos y empuje recibido por ALIA no cambian.
+
+## Patrulla y persecución de enemigos terrestres
+
+El soldado que aparecía de espaldas a ALIA antes de la arena del Heraldo, en la captura de `f25b1e1`, estaba a unos 210 px, fuera de su radio de detección de 140 px, y giraba hacia ella al detectarla. Al comprobarlo apareció un fallo presente desde V0.1.3:
+
+- El rayo que detecta bordes nacía dentro del suelo. Todo enemigo terrestre creía estar ante un precipicio, cambiaba de lado en cada fotograma y no avanzaba al patrullar ni al perseguir. Ahora el rayo nace por encima de los pies.
+- Al poder moverse, un enemigo terrestre que regresaba a su origen se quedaba en `RETURN`, porque ese origen está 16 px por encima del suelo. En tierra solo cuenta la distancia horizontal.
+- Si ALIA está fuera de la zona de persecución, el enemigo sigue patrullando.
+
+El cambio afecta a soldados, guardián y Heraldo, que ahora recorren las distancias y velocidades que ya tenían configuradas.
 
 ## Física secundaria
 
@@ -57,7 +70,7 @@ Estado: implementada, pendiente de que el propietario la juegue. No se declara a
 
 ### Representación provisional
 
-`tools/build_v017_alia_layers.py` genera una máscara de peso por cada una de las 22 poses (R cabello, G alas, B faldones). El peso es cero en la raíz y crece hacia la punta. `alia_body.gdshader` desplaza esas regiones de forma continua, sin recortar piezas, por lo que no aparecen huecos ni costuras. Rostro y piernas quedan fuera de las regiones móviles. Durante los ataques el recorrido se reduce a la mitad. Los PNG originales no se modifican.
+`tools/build_v017_alia_layers.py` genera una máscara de peso por cada una de las 27 poses (R cabello, G alas, B faldones). El peso es cero en la raíz y crece hacia la punta. `alia_body.gdshader` desplaza esas regiones de forma continua, sin recortar piezas, por lo que no aparecen huecos ni costuras. Rostro y piernas quedan fuera de las regiones móviles. Durante los ataques el recorrido se reduce a la mitad. Los PNG originales no se modifican.
 
 ## Respiración
 
@@ -117,6 +130,22 @@ godot --path . res://tools/benchmark_v017.tscn -- --isolated-save --seconds=8 --
 
 Recorre cinco casos en la Costa (unos 50 s con 8 s por caso) y se cierra solo. El guardado vive en memoria, la entrada del usuario se desvincula y ALIA se mueve por código. Opciones: `--uncapped` quita el límite de 60 FPS y la sincronía vertical; `--case=nitido_con_secundaria` mide un solo caso. Tras actualizar el repositorio hay que importar antes con `godot --headless --path . --import`.
 
+### Medición en el PC del propietario
+
+MSI con NVIDIA GeForce RTX 3050 6GB Laptop, ventana de 1920 × 1055, 8 s por caso, commit `f25b1e1`, 30-12-2026. Una pasada completa por modo.
+
+| Caso | FPS medio | Mediana | p95 | FPS sin límite | Mediana sin límite | p95 sin límite |
+| --- | --- | --- | --- | --- | --- | --- |
+| Clásico sin física secundaria | 60.0 | 16.67 ms | 18.30 ms | 729.5 | 1.29 ms | 1.83 ms |
+| Nítido sin física secundaria | 60.0 | 16.67 ms | 17.19 ms | 721.9 | 1.31 ms | 1.84 ms |
+| Nítido con física secundaria | 60.0 | 16.67 ms | 17.01 ms | 730.1 | 1.30 ms | 1.76 ms |
+| Perfil bajo | 59.5 | 16.67 ms | 17.07 ms | 772.3 | 1.22 ms | 1.71 ms |
+| Perfil alto | 60.0 | 16.67 ms | 17.01 ms | 713.5 | 1.33 ms | 1.84 ms |
+
+La física secundaria cuesta 23 µs de CPU por fotograma. Sin límite, la diferencia entre los casos nítidos con y sin ella es del orden del ruido. Los logs no mostraron errores ni advertencias y el guardado quedó intacto.
+
+### Medición en la VM de desarrollo
+
 Medición en la VM de desarrollo (render por software llvmpipe, 1280 × 720, 6 s por caso, commit `8bd23d6`):
 
 | Caso | FPS medio | Mediana |
@@ -127,7 +156,7 @@ Medición en la VM de desarrollo (render por software llvmpipe, 1280 × 720, 6 s
 | Perfil bajo | 25.4 | 37.6 ms |
 | Perfil alto | 9.7 | 97.1 ms |
 
-La simulación secundaria cuesta unos 0.08 ms de CPU por fotograma. El coste viene de rasterizar toda la escena a la resolución de la ventana, que en software pesa mucho. Los 60 FPS deben confirmarse en el PC del propietario. Si no se alcanzan, el perfil bajo o `--classic-render` recuperan el coste anterior.
+La simulación secundaria cuesta unos 0.08 ms de CPU por fotograma. El coste viene de rasterizar toda la escena a la resolución de la ventana, que en software pesa mucho. Si en otro equipo no se alcanzan 60 FPS, el perfil bajo o `--classic-render` recuperan el coste anterior.
 
 ## Límites
 

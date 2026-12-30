@@ -19,7 +19,7 @@
 | `assets/visual_recovery_v014/sprites/alia_atlas_provisional.png` | Propuesta generada del paquete V0.1.4 | Provisional generado | 16 poses candidatas. No es animación final |
 | `assets/visual_recovery_v014/sprites/enemies_atlas_provisional.png` | Propuesta generada del paquete V0.1.4 | Provisional generado | Cuatro poses individuales, no hojas animadas |
 | `assets/visual_recovery_v014/derived/**` | Copias derivadas con alfa limpiado | Provisional generado | El RGB no se redibuja, salvo en `alia_attack_*_noslash.png`, donde se retiró la estela pintada y se repuso la hoja. Originales intactos |
-| `assets/characters/alia/derived_v017/**` | Poses y máscaras derivadas del atlas V0.1.4 con `tools/build_v017_alia_layers.py` | Provisional generado | Brazo y espada girados en cuatro poses. Originales intactos |
+| `assets/characters/alia/derived_v017/**` | Poses y máscaras derivadas del atlas V0.1.4 con `tools/build_v017_alia_layers.py` | Provisional generado | Brazo y espada girados en nueve poses y destellos suavizados en las dos copias sin estela. Originales intactos |
 | `assets/characters/alia/shaders/alia_body.gdshader` | Creado para este proyecto | Original del proyecto | Movimiento secundario provisional |
 | `assets/combat_hotfix_v0141/herald_of_the_abyss_idle.png` | Suministrado por el propietario en `JudgmentOfTheFallenWings_Combat_Hotfix_V0.1.4.1.zip` | Recurso del propietario, provisional | PNG RGBA 1536×1024. Pose única del Heraldo. El original se conserva. Alfa máximo 254 |
 | `assets/references/iria/**` | Carpeta de IRIA | N/A | `hermana de ALIA.png` y `Hermana de ALIA foto .png` no estaban en el zip |

@@ -72,7 +72,7 @@ Limitaciones observadas: regiones y pivotes irregulares, escala fraccionaria que
 | `light_1` | Ligero 1 | Procedural provisional | run_1, attack_2_clean ×3, idle_0 | 11.0 en laboratorio; en juego sigue las fases del ataque |
 | `light_2` | Ligero 2 | Procedural provisional | attack_diag_low, attack_diag_mid, attack_diag_high ×2, idle_0 | 11.0 en laboratorio; en juego sigue las fases del ataque |
 | `light_3` | Ligero 3 | Procedural provisional | attack_1, attack_heavy_clean, attack_slam ×2, idle_0 | 9.0 en laboratorio; en juego sigue las fases del ataque |
-| `heavy` | Pesado | Procedural provisional | land, attack_heavy_clean, attack_2_clean, attack_1 ×2, attack_diag_high, attack_diag_low, attack_3, idle_0 | 10.0 en laboratorio; en juego sigue las fases del ataque |
+| `heavy` | Pesado | Procedural provisional | land, attack_rise_low, attack_2_clean, attack_rise_top ×2, attack_lower_high, attack_lower_mid, attack_lower_low, idle_0 | 10.0 en laboratorio; en juego sigue las fases del ataque |
 | `air` | Ataque aéreo | Procedural provisional | attack_2 | 12.0 |
 | `down` | Ataque descendente | Procedural provisional | attack_heavy | 12.0 |
 | `block` | Bloqueo | Procedural provisional | idle_0 | 8.0 |
@@ -213,24 +213,24 @@ La animación actual es **provisional**. Encadena poses prestadas y un desplazam
 | Fase | Duración | Pose usada hoy | Carencia |
 | --- | --- | --- | --- |
 | Anticipación | 0.18 s | `land` | Es una pose de aterrizaje; falta una carga propia con la espada baja y atrás |
-| Arranque | 0–30 % de 0.24 s | `attack_heavy_clean` | Pose prestada de un golpe descendente |
+| Arranque | 0–30 % de 0.24 s | `attack_rise_low` | Solo gira el brazo; el cuerpo es el de `attack_2` |
 | Recorrido medio | 30–60 % de 0.24 s | `attack_2_clean` | Pose prestada de un tajo horizontal |
-| Culminación | 60–100 % de 0.24 s | `attack_1` | La espada queda sobre el hombro contrario; falta la extensión final hacia arriba |
-| Sostén | 0–40 % de 0.28 s | `attack_1` | Pose fija |
-| Recuperación | 40–100 % de 0.28 s | `attack_diag_high`, `attack_diag_low`, `attack_3`, `idle_0` | La bajada combina poses de distinto origen |
+| Culminación | 60–100 % de 0.24 s | `attack_rise_top` | Hoja arriba y al frente; falta la extensión del torso |
+| Sostén | 0–45 % de 0.28 s | `attack_rise_top` | Pose fija |
+| Recuperación | 45–100 % de 0.28 s | `attack_lower_high`, `attack_lower_mid`, `attack_lower_low`, `idle_0` | Falta el paso del cuerpo desde la estocada a la guardia |
 
 Reparto de los 10 fotogramas pedidos para `heavy`:
 
 | Fotogramas | Fase | Contenido |
 | --- | --- | --- |
 | 1–3 | Anticipación | Flexión de rodillas, peso atrás, espada baja detrás de la cadera, alas recogidas |
-| 4 | Activo, arranque | Empuje de la pierna trasera; punta de la espada cerca de (28, -10) |
-| 5 | Activo, medio | Torso en giro; punta cerca de (37, -36) |
-| 6 | Activo, alto | Brazo extendido; punta cerca de (28, -60) |
-| 7 | Activo, culminación | Extensión completa y alas abiertas; punta cerca de (9, -67) |
+| 4 | Activo, arranque | Empuje de la pierna trasera; punta de la espada cerca de (24, -11) |
+| 5 | Activo, medio | Torso en giro; punta cerca de (35, -29) |
+| 6 | Activo, alto | Brazo extendido; punta cerca de (32, -52) |
+| 7 | Activo, culminación | Extensión completa y alas abiertas; punta cerca de (22, -63), arriba y delante de la cabeza |
 | 8–10 | Recuperación | Sostén breve, descenso controlado de la espada y vuelta a la guardia |
 
-Coordenadas en píxeles lógicos respecto al pivote, mirando a la derecha. Siguen el arco actual (centro (10, -36), radios 27 × 31, de 78° a -92°). Si el arte final cambia el arco, anotar la punta de la espada por fotograma en `clip.json` (`sword_tip`) para reajustar `AliaHeavySlashVfx`.
+Coordenadas en píxeles lógicos respecto al pivote, mirando a la derecha. Siguen el arco actual (centro (10, -36), radios 26 × 31, de 90° a -62.5°). Si el arte final cambia el arco, anotar la punta de la espada por fotograma en `clip.json` (`sword_tip`) para reajustar `AliaHeavySlashVfx`.
 
 Requisitos específicos:
 
@@ -325,7 +325,7 @@ Detalle técnico en [consolidation-v017-alia.md](consolidation-v017-alia.md).
 | Arte definitivo de alta definición | Pendiente de recursos artísticos | No existe una fuente de mayor resolución en el repositorio |
 | Arquitectura por capas | Preparada técnicamente | Ocho nodos visuales vacíos y tres controladores |
 | Panel de AnimationLab y preferencia completo/reducido/apagado | Implementada y probada | La preferencia dura solo la sesión, igual que el resto de ajustes |
-| Orientación de enemigos y jefe | Implementada y probada | Cubierta por las pruebas de V0.1.6 |
+| Orientación de enemigos y jefe | Implementada y probada | Cubierta por las pruebas de V0.1.6 y por la corrección de patrulla y persecución |
 | Modo de medición de rendimiento | Implementada y probada | Guardado en memoria y sin eventos de entrada |
 | Voz japonesa, poderes aéreos completos y deterioro visual | Pendiente de recursos artísticos | Etapas siguientes |
 
@@ -335,10 +335,12 @@ Generados con `tools/build_v017_alia_layers.py` en `assets/characters/alia/deriv
 
 | Recurso | Dimensiones | Origen |
 | --- | --- | --- |
+| `poses/attack_2_clean.png`, `attack_heavy_clean.png` | 307 × 273, 298 × 269 | Copias sin estela con destellos suavizados en la pierna |
 | `poses/attack_diag_low.png`, `attack_diag_mid.png`, `attack_diag_high.png` | 307 × 273 | `attack_2` sin estela, con brazo y espada girados |
+| `poses/attack_rise_low.png`, `attack_rise_top.png`, `attack_lower_high.png`, `attack_lower_mid.png`, `attack_lower_low.png` | 307 × 273 | `attack_2` sin estela, con el brazo girado en el hombro y la espada en el puño |
 | `poses/attack_slam.png` | 298 × 269 | `attack_heavy` sin estela, con la espada hacia el suelo |
-| `masks/<pose>.png` (22) | Región de la pose + 32 px por lado | Máscaras de peso: R cabello, G alas, B faldones |
-| `rig.json` | — | Anclajes de cabeza, raíz del ala y cadera por pose |
+| `masks/<pose>.png` (27) | Región de la pose + 32 px por lado | Máscaras de peso: R cabello, G alas, B faldones |
+| `rig.json` | — | Anclajes de cabeza, raíz del ala y cadera por pose. `grip` guarda hombro, puño, guarda y punta de la espada en las poses de J y K |
 
 ### Resolución para alta definición
 
