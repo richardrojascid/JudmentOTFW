@@ -47,10 +47,11 @@ func _ready() -> void:
 func _open_coast() -> void:
 	var packed := load(COAST) as PackedScene
 	_room = packed.instantiate()
-	get_tree().root.add_child(_room)
+	get_tree().root.add_child.call_deferred(_room)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	await get_tree().process_frame
 	get_tree().current_scene = _room
-	await get_tree().process_frame
-	await get_tree().process_frame
 	_alia = _room.get_node_or_null("World/AliaMarker") as AliaMarker
 	if _alia != null:
 		_alia.scripted_input_enabled = true
@@ -192,6 +193,14 @@ func _herald() -> void:
 		await get_tree().process_frame
 		waited += 1
 	await _seconds(1.2)
+	# Deja que el Heraldo ataque y que ALIA responda, para que se disparen sus efectos.
+	if _alia != null:
+		_alia.scripted_axis = 0.0
+	await _seconds(2.4)
+	await _tap_key(KEY_J)
+	await _seconds(0.45)
+	await _tap_key(KEY_J)
+	await _seconds(1.6)
 	if arena != null and arena.herald != null:
 		arena.herald.receive_execute(9999)
 	await _seconds(1.6)

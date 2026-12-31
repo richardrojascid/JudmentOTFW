@@ -71,6 +71,9 @@ func _begin_zone2_test(restart: bool) -> void:
 		if current != null and current.scene_file_path != "":
 			_zone2_return_scene = current.scene_file_path
 		SaveManager.isolate()
+	# La sala anterior guarda al salir del árbol. Si eso ocurre después de escribir
+	# la sesión de prueba, la posición de F8 se pierde y ALIA reaparece al inicio.
+	_suspend_room_save()
 	zone2_test_active = true
 	var save := SaveGameData.new()
 	save.slot = 0

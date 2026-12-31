@@ -60,7 +60,11 @@ func _play(track: String, path: String) -> void:
 	if stream == null:
 		return
 	if stream is AudioStreamWAV:
-		(stream as AudioStreamWAV).loop_mode = AudioStreamWAV.LOOP_FORWARD
+		var wav := stream as AudioStreamWAV
+		# Sin loop_end el bucle queda en la muestra 0 y la pieza no avanza ni se oye.
+		wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		wav.loop_begin = 0
+		wav.loop_end = maxi(int(round(wav.get_length() * float(wav.mix_rate))), 1)
 	_player.stream = stream
 	_player.play()
 	current_track = track

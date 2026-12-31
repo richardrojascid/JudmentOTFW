@@ -44,6 +44,9 @@ func _test_audio_assets() -> void:
 		var stream := CombatFeedback.sfx_stream(id)
 		_ok13(stream != null and stream.get_length() > 0.04, "el efecto %s carga" % id)
 	_ok13(ResourceLoader.exists(MusicDirector.COAST_PATH) and ResourceLoader.exists(MusicDirector.HERALD_PATH), "existen las dos piezas de música")
+	var coast := load(MusicDirector.COAST_PATH) as AudioStreamWAV
+	MusicDirector.play_coast()
+	_ok13(coast != null and coast.loop_mode == AudioStreamWAV.LOOP_FORWARD and coast.loop_end > coast.loop_begin, "la música de la Costa avanza en bucle")
 	_ok13(not FileAccess.file_exists("res://scenes/world/ash_sanctuary.tscn"), "no se finge una zona 2 terminada")
 
 
@@ -58,6 +61,7 @@ func _test_zone2_still_planned() -> void:
 	var app_src := FileAccess.get_file_as_string("res://scripts/autoload/app.gd")
 	_ok13(app_src.contains("dev_unlock_all_abilities()") and app_src.contains("KEY_F8"), "F8 sigue detrás del filtro de desarrollo")
 	_ok13(app_src.contains("combat_lab.tscn"), "CombatLab conserva su F8")
+	_ok13(app_src.contains("_suspend_room_save()"), "F8 suspende el guardado de la sala antes de cambiar de escena")
 
 
 func _test_weapon_switch_runtime() -> void:

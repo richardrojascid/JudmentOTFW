@@ -157,16 +157,22 @@ func _populate_options() -> void:
 			weapon_option.add_item(LocalizationService.t("weapon.%s" % id))
 		weapon_option.select(maxi(AliaLoadout.WEAPONS.find(AliaLoadout.weapon_id), 0))
 		weapon_option.item_selected.connect(func(index: int) -> void: AliaLoadout.set_weapon(AliaLoadout.WEAPONS[index]))
-		shake_toggle.get_parent().add_child(weapon_option)
 		var outfit := Label.new()
 		outfit.name = "OutfitNote"
 		outfit.text = LocalizationService.t("settings.outfit_default")
 		outfit.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		outfit.add_theme_font_size_override("font_size", 10)
-		shake_toggle.get_parent().add_child(outfit)
+		var box: Control = locale_option.get_parent() as Control if locale_option != null else shake_toggle.get_parent() as Control
+		box.add_child(weapon_option)
+		box.add_child(outfit)
+		if locale_option != null:
+			box.move_child(weapon_option, locale_option.get_index() + 1)
+			box.move_child(outfit, weapon_option.get_index() + 1)
 		var panel: Control = $Panel
-		panel.anchor_top = 0.03
-		panel.anchor_bottom = 0.97
+		panel.anchor_top = 0.02
+		panel.anchor_bottom = 0.98
+		panel.anchor_left = 0.22
+		panel.anchor_right = 0.78
 		($Panel/VBox as Control).add_theme_constant_override("separation", 2)
 		for child: Node in $Panel/VBox.get_children():
 			if child is Button:

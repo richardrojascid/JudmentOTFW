@@ -80,7 +80,7 @@ scripts/systems/             clima, combate, bestiario, stubs
 - `AliaLoadout` guarda el arma y escala daño, alcance del golpe ligero y recuperación. La espada celestial deja los valores en 1
 - `AbyssFlameBolt` carga `assets/v0113/vfx/abyss_flame.png` de 48×72 sin cambiar vida, velocidad ni hitbox
 - `CombatFeedback` reproduce los efectos de `assets/v0113/sfx` cuando falta el provisional, y registra cada disparo
-- `MusicDirector` pone la pieza de la Costa y cambia a la del Heraldo mientras la arena está activa
+- `MusicDirector` pone la pieza de la Costa y cambia a la del Heraldo mientras la arena está activa. El bucle fija `loop_end` al largo real; si queda en 0 la pieza no avanza
 - El aviso del cristal es una capa de pantalla y oculta `arena_world_labels` mientras dura
 - La zona 2 sigue sin escena. F8 no cambia de destino
 
