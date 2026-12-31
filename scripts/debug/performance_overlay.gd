@@ -33,3 +33,4 @@ func _refresh_extended() -> void:
 		_enemy_count,
 		_particle_count,
 	]
+	_append_arena_status()

@@ -10,7 +10,33 @@ var _visible_debug: bool = true
 
 func _ready() -> void:
 	layer = 100
+	_place_away_from_hud.call_deferred()
 	_refresh_label()
+
+
+## Abajo a la derecha, fuera del HUD y de la barra del jefe.
+func _place_away_from_hud() -> void:
+	if get_tree().get_first_node_in_group("game_hud") == null:
+		return
+	var margin: Control = $Margin
+	margin.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	margin.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	margin.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	margin.offset_left = -6.0
+	margin.offset_right = -6.0
+	margin.offset_top = -4.0
+	margin.offset_bottom = -4.0
+	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fps_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	fps_label.add_theme_font_size_override("font_size", 8)
+	fps_label.add_theme_constant_override("line_spacing", 0)
+	fps_label.add_theme_constant_override("outline_size", 3)
+
+
+func _append_arena_status() -> void:
+	var arena: HeraldArena = get_tree().get_first_node_in_group("herald_arena") as HeraldArena
+	if arena != null:
+		fps_label.text += "\n" + arena.debug_status()
 
 
 func _process(_delta: float) -> void:
@@ -43,6 +69,4 @@ func _refresh_label() -> void:
 		enemy_count,
 		particle_count,
 	]
-	var arena: HeraldArena = get_tree().get_first_node_in_group("herald_arena") as HeraldArena
-	if arena != null:
-		fps_label.text += "\n" + arena.debug_status()
+	_append_arena_status()

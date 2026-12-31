@@ -74,6 +74,8 @@ func can_attack() -> bool:
 
 
 func begin_telegraph() -> void:
+	if telegraph != null and not telegraph.visible and host != null and stats != null:
+		EventBus.enemy_telegraphed.emit(host.global_position, stats.is_miniboss)
 	if telegraph != null:
 		telegraph.visible = true
 		telegraph.modulate.a = 0.8

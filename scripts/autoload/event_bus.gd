@@ -39,3 +39,5 @@ signal bestiary_opened
 signal combat_impact(target: Node2D, hitbox: HitboxComponent, outcome: StringName, amount: int, at: Vector2)
 ## Enemigo eliminado por una acción de ALIA.
 signal enemy_killed_by_player(world_pos: Vector2, enemy_id: String)
+## Un enemigo empieza a anunciar un ataque.
+signal enemy_telegraphed(world_pos: Vector2, boss: bool)

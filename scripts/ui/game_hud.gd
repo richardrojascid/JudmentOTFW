@@ -12,11 +12,14 @@ extends CanvasLayer
 var judgment_label: Label
 var judgment_bar: ProgressBar
 var judgment_message: Label
+var portrait: AliaPortrait
+var backdrop: Panel
 
 
 func _ready() -> void:
 	layer = 10
 	_build_judgment_hud()
+	_build_portrait_layout()
 	EventBus.player_damaged.connect(_on_player_damaged)
 	EventBus.souls_changed.connect(_on_souls_changed)
 	EventBus.relic_collected.connect(_on_relic_collected)
@@ -36,6 +39,76 @@ func _ready() -> void:
 		if not JudgmentSystem.judgment_message.is_connected(_on_judgment_message):
 			JudgmentSystem.judgment_message.connect(_on_judgment_message)
 		_on_judgment_changed(JudgmentSystem.meter, JudgmentSystem.state)
+
+
+## Retrato a la izquierda y barras compactas a su derecha. Conserva las rutas de los nodos.
+func _build_portrait_layout() -> void:
+	var root: Control = $Root
+	var margin: MarginContainer = $Root/Margin
+	var box: VBoxContainer = $Root/Margin/VBox
+	add_to_group("game_hud")
+	backdrop = Panel.new()
+	backdrop.name = "Backdrop"
+	backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var style: StyleBoxFlat = StyleBoxFlat.new()
+	style.bg_color = Color(0.04, 0.03, 0.07, 0.55)
+	style.set_corner_radius_all(4)
+	backdrop.add_theme_stylebox_override("panel", style)
+	backdrop.position = Vector2(4, 4)
+	root.add_child(backdrop)
+	root.move_child(backdrop, 0)
+	portrait = AliaPortrait.new()
+	portrait.position = Vector2(8, 8)
+	root.add_child(portrait)
+	var player: AliaMarker = get_tree().get_first_node_in_group("alia_marker") as AliaMarker
+	if player != null:
+		portrait.bind(player)
+	margin.offset_left = 66.0
+	margin.offset_top = 7.0
+	margin.offset_right = 212.0
+	margin.offset_bottom = 7.0
+	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_theme_constant_override("separation", -1)
+	box.move_child(energy_bar.get_parent(), 1)
+	box.move_child(judgment_label, 2)
+	box.move_child(judgment_bar, 3)
+	_style_bar(health_bar, Color(0.82, 0.2, 0.28), 7.0)
+	_style_bar(energy_bar, Color(0.35, 0.62, 0.95), 5.0)
+	_style_bar(judgment_bar, Color(0.8, 0.68, 0.42), 3.0)
+	for label: Label in [health_label, energy_label]:
+		label.custom_minimum_size.x = 50.0
+	for node: Node in box.find_children("*", "Label", true, false):
+		var label: Label = node as Label
+		label.add_theme_constant_override("outline_size", 3)
+		label.add_theme_color_override("font_outline_color", Color(0.03, 0.02, 0.05, 0.95))
+	margin.resized.connect(_fit_backdrop)
+	_fit_backdrop.call_deferred()
+
+
+func _style_bar(bar: ProgressBar, color: Color, height: float) -> void:
+	var fill: StyleBoxFlat = StyleBoxFlat.new()
+	fill.bg_color = color
+	fill.set_corner_radius_all(1)
+	var back: StyleBoxFlat = StyleBoxFlat.new()
+	back.bg_color = Color(0.12, 0.1, 0.15, 0.9)
+	back.border_color = Color(0.55, 0.47, 0.38, 0.8)
+	back.set_border_width_all(1)
+	bar.add_theme_stylebox_override("fill", fill)
+	bar.add_theme_stylebox_override("background", back)
+	bar.add_theme_font_size_override("font_size", 1)
+	bar.custom_minimum_size = Vector2(90, height)
+	bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+
+
+func _fit_backdrop() -> void:
+	var margin: Control = $Root/Margin
+	margin.size.y = 0.0
+	backdrop.size = Vector2(margin.position.x + margin.size.x, maxf(margin.position.y + margin.size.y, 60.0)) - Vector2(0, 1)
+
+
+## Zona de pantalla ocupada por el HUD.
+func occupied_rect() -> Rect2:
+	return Rect2(backdrop.position, backdrop.size)
 
 
 func _process(_delta: float) -> void:

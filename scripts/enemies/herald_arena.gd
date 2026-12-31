@@ -225,7 +225,7 @@ func _build_hud() -> void:
 	_layer.visible = false
 	add_child(_layer)
 	_name_label = Label.new()
-	_name_label.position = Vector2(250, 36)
+	_name_label.position = Vector2(260, 36)
 	_name_label.size = Vector2(240, 12)
 	_name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_name_label.add_theme_constant_override("outline_size", 4)
@@ -236,7 +236,7 @@ func _build_hud() -> void:
 	_layer.add_child(_name_label)
 	_health_bar = ProgressBar.new()
 	_health_bar.add_theme_font_size_override("font_size", 1)
-	_health_bar.position = Vector2(250, 52)
+	_health_bar.position = Vector2(260, 52)
 	_health_bar.custom_minimum_size = Vector2(240, 8)
 	var fill: StyleBoxFlat = StyleBoxFlat.new()
 	fill.bg_color = Color(0.72, 0.14, 0.2)
@@ -370,7 +370,7 @@ func _show_defeated_notice() -> void:
 		add_child(layer)
 		_notice = Label.new()
 		_notice.name = "DefeatedNotice"
-		_notice.position = Vector2(170, 60)
+		_notice.position = Vector2(230, 60)
 		_notice.size = Vector2(300, 30)
 		_notice.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_notice.add_theme_font_size_override("font_size", 9)
