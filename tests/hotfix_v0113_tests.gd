@@ -53,6 +53,7 @@ func _test_audio_assets() -> void:
 func _test_crystal_notice_source() -> void:
 	var src := FileAccess.get_file_as_string("res://scripts/world/abyss_fire_crystal.gd")
 	_ok13(src.contains("CrystalUnlockLayer") and src.contains("arena_world_labels"), "el aviso del cristal usa una capa propia y aparta el rótulo de la arena")
+	_ok13(src.contains("CrystalPromptLayer") and src.contains("respawn_point"), "el aviso de recoger el cristal usa una capa propia y aparta el punto de respawn")
 	_ok13(src.contains("Vector2(70, 64)"), "el aviso queda bajo el HUD y fuera de la etiqueta de la arena")
 
 

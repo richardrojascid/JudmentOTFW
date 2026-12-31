@@ -13,7 +13,7 @@ Hotfix de armas, Llama, audio y acceso. **Pendiente de que el propietario la jue
 
 ### Corregido
 
-- El aviso al recoger el cristal ya no tapa el rótulo de la arena
+- El aviso al recoger el cristal ya no tapa el rótulo de la arena ni «Punto de respawn»
 - La música de la Costa y del Heraldo vuelve a avanzar: el bucle tenía el final en la muestra 0 y la pieza no se oía
 - F8 coloca a ALIA junto al sello. Antes, el guardado de la sala anterior pisaba esa posición
 - El menú de pausa muestra el arma y el aviso del traje sin tapar Salir

@@ -74,7 +74,7 @@ Esta máquina no tiene tarjeta de sonido (`/dev/snd` ausente). Godot puede escri
 
 ## Texto del cristal
 
-El aviso al recoger el cristal ya no es una etiqueta del mundo sobre la arena. Va en una capa de pantalla, bajo el HUD, y oculta los rótulos de la arena mientras dura.
+El aviso al recoger el cristal ya no es una etiqueta del mundo sobre la arena. Tanto «Recoge el cristal» como el desbloqueo van en una capa de pantalla, bajo el HUD, y ocultan los rótulos de la arena y «Punto de respawn» mientras duran.
 
 ## Suite
 

@@ -38,6 +38,8 @@ func _ready() -> void:
 			await _herald()
 		"f8":
 			await _f8()
+		"enemies":
+			await _enemies()
 		_:
 			push_error("modo desconocido: %s" % mode)
 	_dump_audio()
@@ -197,10 +199,12 @@ func _herald() -> void:
 	if _alia != null:
 		_alia.scripted_axis = 0.0
 	await _seconds(2.4)
-	await _tap_key(KEY_J)
-	await _seconds(0.45)
-	await _tap_key(KEY_J)
-	await _seconds(1.6)
+	if arena != null and arena.herald != null and _alia != null:
+		_alia.global_position = arena.herald.global_position + Vector2(-28.0, 0.0)
+	for _hit in 3:
+		await _tap_key(KEY_J)
+		await _seconds(0.35)
+	await _seconds(0.8)
 	if arena != null and arena.herald != null:
 		arena.herald.receive_execute(9999)
 	await _seconds(1.6)
@@ -211,6 +215,42 @@ func _herald() -> void:
 	await _seconds(0.8)
 	await _tap_key(KEY_E)
 	await _seconds(2.2)
+	var after := SaveManager.read_save(0)
+	print("[Capture] cristal=", after.crystal_collected, " llama=", after.ability_unlocked)
+
+
+func _enemies() -> void:
+	# No se limpian los enemigos: la Costa tiene que disparar sus sonidos de ataque y de daño.
+	if _alia == null:
+		return
+	_alia.global_position = Vector2(400.0, 318.0)
+	await _seconds(2.2)
+	await _tap_key(KEY_J)
+	await _seconds(0.35)
+	await _tap_key(KEY_J)
+	await _seconds(0.8)
+	_alia.global_position = Vector2(520.0, 318.0)
+	await _seconds(1.6)
+	# El devorador vuela alto. Se le baja al alcance del golpe para oír su daño; el efecto es el mismo de la partida.
+	for node: Node in get_tree().get_nodes_in_group("enemies"):
+		var flyer := node as Node2D
+		if flyer != null and str(flyer.get("enemy_id")) == "winged_devourer":
+			flyer.global_position = Vector2(_alia.global_position.x + 26.0, 304.0)
+	await _seconds(0.2)
+	await _tap_key(KEY_J)
+	await _seconds(0.4)
+	await _tap_key(KEY_J)
+	await _seconds(1.0)
+	_alia.global_position = Vector2(960.0, 318.0)
+	await _seconds(2.2)
+	await _tap_key(KEY_J)
+	await _seconds(0.8)
+	_alia.global_position = Vector2(1340.0, 318.0)
+	await _seconds(2.6)
+	for _i in 4:
+		await _tap_key(KEY_J)
+		await _seconds(0.4)
+	await _seconds(1.2)
 
 
 func _f8() -> void:
