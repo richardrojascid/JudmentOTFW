@@ -1,0 +1,40 @@
+{
+  "version": "0.1.10",
+  "commit": "74267b3",
+  "package": "V0.1.6.3",
+  "delivery": "0.1.11",
+  "renderer": "gl_compatibility",
+  "driver": "opengl3",
+  "viewport_logical": [640, 360],
+  "window": [1920, 1080],
+  "stretch": "canvas_items fractional",
+  "profile": "medium",
+  "hd_render": true,
+  "snap_2d": true,
+  "default_filter": "nearest",
+  "alia": {
+    "atlas": "res://assets/visual_recovery_v014/derived/alia_atlas_clean.png",
+    "sha256": "a9092582821c0bfd260b7d0733b08a1ccf00d9837b7b4fbcd8794d0c554a35b7",
+    "size": [1261, 1247],
+    "scale": 0.23188,
+    "filter": "linear_with_mipmaps",
+    "import_mipmaps": false
+  },
+  "herald": {
+    "idle": "res://assets/combat_hotfix_v0141/herald_of_the_abyss_idle.png",
+    "idle_sha256": "06682589ec85184d5b7d47d2563cf1fa7af8ea17275e84237e746eb3b02002cb",
+    "attacks": "res://assets/combat_expressive_v0155/sprites/herald_attacks_atlas.png",
+    "attacks_sha256": "9030839bdaf2620fefe2605332caaa4f8b90c949570b733bcf9e93d407f215cb"
+  },
+  "candidates": {
+    "herald_arena_panorama.png": "9164baa86042ddcc557781bd91371d52d7f9f0dfabe04861fae02fbd53bdf9ff",
+    "alia_turn_wings_atlas.png": "61bdf152657a6f11d4c3336722dca5ad015dc53a925814b8343901700869d5bf",
+    "herald_motion_crystal_atlas.png": "30cd7d27d1c920b8d78a336521be343d5cdf56733e7a0db395160fcb24e96533"
+  },
+  "camera": {
+    "zoom_explore": 1.0,
+    "zoom_boss": 0.95,
+    "lights": 8
+  },
+  "note": "Baseline capturada antes de cambiar escena o sprites. Las capturas viven fuera del repositorio."
+}
