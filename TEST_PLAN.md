@@ -1,4 +1,4 @@
-# Plan de pruebas — V0.1.10
+# Plan de pruebas — V0.1.11
 
 ## Objetivo
 
@@ -26,6 +26,18 @@ Validar el hotfix de combate: Heraldo visible, enemigos que dañan, derrotas per
 12. Rendimiento aislado: `godot --path . res://tools/benchmark_v017.tscn -- --isolated-save`
 
 13. Traza de cámara: `godot --headless --path . --fixed-fps 60 res://tools/camera_probe_v0110.tscn -- csv=/ruta.csv cross=20 at=285`
+
+## Criterios de aceptación V0.1.11
+
+Cubiertos por `tests/signature_v0111_tests.gd`.
+
+- El atlas aprobado de ALIA y el idle aprobado del Heraldo no se sustituyen
+- Aproximación progresiva, 20 cruces por sentido y reversa antes del bloqueo
+- Tres plataformas de la arena alcanzables con doble salto
+- Cristal único, recogida con E, persistencia y Llama en suelo y aire
+- El sello se abre y deja un cierre seguro
+- 10 inicios del Heraldo con una sola instancia
+- Reducir parallax no aplana los planos
 
 ## Criterios de aceptación V0.1.10
 

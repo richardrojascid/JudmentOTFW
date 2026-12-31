@@ -1,5 +1,31 @@
 # Changelog
 
+## V0.1.11 — 2026-12-31
+
+Firma pixel art y cierre jugable de la Costa. Corresponde al paquete **V0.1.6.3**. **Pendiente de que el propietario la juegue.** No se declara aprobada.
+
+### Añadido
+
+- Cámara de aproximación, combate, victoria y retorno sobre la cámara continua de V0.1.10
+- Arena con tres plataformas de piedra y panorama único de fondo
+- Punto de control antes de la arena
+- Salto, aterrizaje y reaparición avisada del Heraldo
+- Cristal de fuego, Llama del Abismo con silueta de llama y sello de la puerta derecha
+- Partículas cercanas y opción para reducir el parallax
+
+### Conservado
+
+- Atlas aprobado de ALIA y Heraldo aprobado. Los atlas candidatos no los sustituyen
+- J, L, K, fuego y tentáculos del Heraldo, y el sistema de Juicio
+
+### Pendiente
+
+- Capas de parallax sin fuente original separada
+- Poses dibujadas que el arte aprobado todavía no tiene
+- Zona 2, solo planificada
+
+Detalle en `docs/v0163-signature-pixel-art-report.md`.
+
 ## V0.1.10 — 2026-12-31
 
 Costa cinematográfica y cámara continua. Corresponde al paquete **V0.1.6**. **Pendiente de que el propietario la juegue.** No se declara aprobada.

@@ -33,6 +33,10 @@ Estas cifras son de la VM. El objetivo de 60 FPS corresponde al equipo del propi
 
 `low`: movimiento secundario al 50 % y escalado entero clásico. `medium` y `high`: movimiento completo y render a la resolución de la ventana. Mediciones en [consolidation-v017-alia.md](consolidation-v017-alia.md).
 
+## V0.1.11
+
+El perfil por defecto sigue siendo Medio. Bajo reduce partículas, luces y primer plano antes de tocar la resolución. Hay opción para reducir parallax, además de sacudida y destellos. Medición de esta VM en `docs/v0163-signature-pixel-art-report.md`. No es una medición de la MSI.
+
 ## V0.1.10
 
 Los tres perfiles conservan los planos de fondo y el suelo. `low` apaga niebla, oleaje animado, luces de faroles y primer plano delantero. `medium` los activa. `high` añade viñeta y más luces. Mediciones en [cinematic-coast-v0110.md](cinematic-coast-v0110.md).

@@ -62,6 +62,10 @@ Estado: **implementada; pendiente de confirmación del propietario.** Detalle en
 
 Estado: **implementada; pendiente de confirmación del propietario.** Detalle en `docs/cinematic-coast-v0110.md`.
 
+## V0.1.11 — Firma pixel art y cierre de la Costa (paquete V0.1.6.3)
+
+Estado: **implementada; pendiente de confirmación del propietario.** No se declara aprobada. Detalle en `docs/v0163-signature-pixel-art-report.md`. La zona 2 queda planificada en `docs/v017-ash-sanctuary-plan.md`.
+
 ## V0.2.x y posteriores
 
 Sin planificar en detalle hasta validar V0.1.x en el PC del propietario y definir mapa, Juicio y catálogo de reliquias.

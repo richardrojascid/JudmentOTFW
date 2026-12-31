@@ -36,7 +36,14 @@
 | `assets/provisional/shaders/*` y `assets/provisional/v011/shaders/*` | Creados para este proyecto | Original del proyecto | Shaders de validación |
 | Tipografía por defecto de Godot | Motor | MIT / licencia del motor | No se añadieron fuentes externas |
 
+| `assets/herald_arena_v0161/backgrounds/herald_arena_panorama.png` | Suministrado por el propietario en el paquete V0.1.6.3 | Recurso del propietario, sin licencia declarada. Candidato | Panorama compuesto 2172×724. Una sola copia. No es colisión |
+| `assets/herald_arena_v0161/sprites/alia_turn_wings_atlas.png` | Suministrado por el propietario en el paquete V0.1.6.3 | Recurso del propietario, sin licencia declarada. Candidato | Atlas 1774×887 con halo. No sustituye el atlas aprobado de ALIA |
+| `assets/herald_arena_v0161/sprites/herald_motion_crystal_atlas.png` | Suministrado por el propietario en el paquete V0.1.6.3 | Recurso del propietario, sin licencia declarada. Candidato | Atlas 1536×1024 con fondo gris. No sustituye al Heraldo aprobado |
+| `assets/herald_arena_v0161/derived/abyss_fire_crystal.png` | Derivado de la celda del atlas candidato | Derivado del recurso del propietario | Cristal con alpha. Original intacto |
+
 ## Terceros
+
+V0.1.11 incorpora el paquete V0.1.6.3 del propietario. El paquete no declara autoría ni licencia; confirmar derechos de uso comercial antes de publicar. Los PNG candidatos no se declaran animaciones verificadas.
 
 V0.1.10 incorpora el paquete V0.1.6 del propietario. El paquete no declara autoría ni licencia; confirmar derechos de uso comercial antes de publicar. Las sumas SHA-256 están en `data/presentation/v0110_coast_assets.json`.
 

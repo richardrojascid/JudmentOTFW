@@ -21,6 +21,13 @@ Propuesta aplicada, pendiente de confirmación del propietario:
 - Filtro nearest
 - Sin distorsión de escala no entera como objetivo
 
+## Arena y cristal en V0.1.11
+
+- El panorama de la arena es un fondo único. El suelo y las tres plataformas usan piezas del kit de Costa
+- ALIA y el Heraldo conservan el arte aprobado. Los atlas candidatos no entran en juego
+- El cristal sale de la celda del atlas, con alpha
+- La guía de trabajo está en `docs/art/signature-pixel-art.md` y no está aprobada por Richard
+
 ## Costa cinematográfica en V0.1.10
 
 - Cinco planos: cielo y horizonte (0.10), arquitectura distante (0.32), plano intermedio (0.62), plano jugable (1.0) y primer plano (1.12–1.25)

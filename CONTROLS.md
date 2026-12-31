@@ -1,4 +1,4 @@
-# Controles — Judgment of the Fallen Wings V0.1.10
+# Controles — Judgment of the Fallen Wings V0.1.11
 
 Todas las acciones pasan por `InputMap` y se registran en `App._ensure_input_map()`. Preparado para reasignación: cambiar las teclas de una acción no exige tocar el controlador.
 
@@ -21,14 +21,14 @@ Todas las acciones pasan por `InputMap` y se registran en `App._ensure_input_map
 | Acción | InputMap | Teclado | Mando | Uso |
 | --- | --- | --- | --- | --- |
 | Bajar | `move_down` | S o flecha abajo | Stick izquierdo Y+ | Ataque descendente: mantener bajar + K en el aire |
-| Planeo | `glide` | Espacio / W / arriba (sostener al caer) | A (sostener al caer) | Planeo controlado con alas |
+| Planeo | `glide` | Espacio / W / arriba (sostener al caer) | A (sostener al caer) | Planeo breve, 0.8 s, se recarga al aterrizar |
 | Ejecución | `execute` | F | RB | Ejecuta a un enemigo vulnerable o aturdido |
 | Reinicio de laboratorio | `lab_restart` | R | — | Solo CombatLab |
 | Hitboxes de laboratorio | `lab_hitboxes` | H | — | Solo CombatLab |
 | Transformación de prueba | `lab_transform` | F7 | — | Solo CombatLab / desarrollo |
 | Bestiario | `bestiary_toggle` | B | — | Abre o cierra el bestiario en la Costa |
 | EnemyLab enemigo anterior / siguiente | `lab_enemy_prev` / `lab_enemy_next` | , / . | — | Solo EnemyLab |
-| Habilidad de Juicio | `judgment_ability` | Q | — | Sanación de Expiación o ataque especial de Condena |
+| Habilidad de Juicio | `judgment_ability` | Q | — | Sanación de Expiación o ataque especial de Condena. En Neutral, Q dispara la Llama del Abismo si ya se recogió el cristal |
 | EnemyLab encuentro | `lab_spawn_encounter` | G | — | Solo EnemyLab |
 | Hitboxes de ALIA | — | F4 | — | Solo desarrollo. Apagado por defecto |
 | Repetir combate del Heraldo | — | F10 | — | Solo desarrollo. Borra su derrota y lleva a ALIA a la arena |

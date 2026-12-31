@@ -2,8 +2,9 @@
 
 ## Versión
 
-- Versión en desarrollo: **V0.1.10** (paquete V0.1.6)
-- Estado: **cámara continua y Costa cinematográfica implementadas, con arte provisional; pendiente de que el propietario la juegue. No se declara aprobada.**
+- Versión en desarrollo: **V0.1.11** (paquete V0.1.6.3)
+- Estado: **cierre jugable de la Costa y la arena implementado, con arte aprobado conservado y piezas pendientes. No se declara aprobada.**
+- V0.1.10: cámara continua y Costa cinematográfica implementadas. **No se declara aprobada.**
 - V0.1.9: combate expresivo, Heraldo y HUD implementados, con arte y sonido provisionales. **No se declara aprobada.**
 - V0.1.8: giro y física secundaria de ALIA implementados, con representación provisional y partes pendientes de arte. **No se declara aprobada.**
 - V0.1.7: consolidación de combate y animación implementada. **No se declara aprobada.**
@@ -20,6 +21,13 @@
 - V0.1.0: implementada; el propietario la abrió en su PC. **No se declara aprobada en este documento.**
 - V0.0.1: aprobada (2026-12-29)
 - V0.0.2: sustituida por V0.1.0 en `develop`
+
+## Completado en V0.1.11
+
+- Arena del Heraldo, cámara de aproximación y cristal de fuego
+- Llama del Abismo sin sustituir el Juicio
+- Arte aprobado de ALIA y del Heraldo conservado
+- Detalle en `docs/v0163-signature-pixel-art-report.md`
 
 ## Completado en V0.1.10
 
@@ -127,7 +135,8 @@ ALIA, combate, Energía Celestial, Costa 2.5D, clima, parallax, luces, laborator
 - Voz japonesa, poderes aéreos completos y deterioro visual definitivo
 - Poses definitivas de reacción de ALIA, ciclos de enemigos y del Heraldo, y sonido final
 - Fondos vecinos y más variedad de piezas para la Costa; medición de rendimiento en el equipo del propietario
-- Confirmación del propietario de V0.1.10, V0.1.9, V0.1.8, V0.1.7, V0.1.6.2, V0.1.6.1, V0.1.6, V0.1.5, V0.1.4.2, V0.1.4.1, V0.1.4, V0.1.3, V0.1.2, V0.1.1 y V0.1.0
+- Capas de parallax 0.02, 0.12, 0.30 y 0.65, poses dibujadas que faltan y zona 2 planificada
+- Confirmación del propietario de V0.1.11, V0.1.10, V0.1.9, V0.1.8, V0.1.7, V0.1.6.2, V0.1.6.1, V0.1.6, V0.1.5, V0.1.4.2, V0.1.4.1, V0.1.4, V0.1.3, V0.1.2, V0.1.1 y V0.1.0
 - Referencias de la hermana de ALIA: ausentes del paquete V0.1.4
 - Animación del Heraldo, maniquí y retratos de bestiario
 - Arte y animación finales (los atlas V0.1.4 son provisionales)

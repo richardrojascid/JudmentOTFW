@@ -75,6 +75,14 @@ scripts/systems/             clima, combate, bestiario, stubs
 - Manifiesto de ALIA: `data/player/alia_animation_manifest.json`
 - Manifiesto de referencias: `assets/references/alia_iria_manifest.json`
 
+## Cámara, arena y Llama V0.1.11
+
+- `FollowCamera` añade exploración, aproximación, combate, victoria y retorno sin sustituir el seguimiento continuo
+- `HeraldArena` espera el encuadre antes de cerrar el combate y deja el cristal si la derrota ya ocurrió
+- `HeraldMobility` añade giro, salto y reaparición avisada sin reemplazar fuego ni tentáculos
+- `AbyssFireCrystal`, `AbyssFlame` y `BlockedEntrance` guardan la progresión del cristal y del sello
+- Detalle en `docs/v0163-signature-pixel-art-report.md`
+
 ## Cámara y Costa V0.1.10
 
 - `FollowCamera`: estado separado y resorte crítico en subpasos de 1/240 s, en el paso de física posterior a ALIA
