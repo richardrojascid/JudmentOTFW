@@ -14,7 +14,7 @@ const MID_FACTOR: float = 0.62
 const SEA_FACTOR: float = 0.8
 const FRONT_FACTOR: float = 1.25
 const PANO_SCALE: float = 0.43
-const PANO_POS: Vector2 = Vector2(110, -14)
+const PANO_POS: Vector2 = Vector2(90, -14)
 const MAX_LIGHTS: int = 8
 const FADED_ALPHA: float = 0.22
 
@@ -269,7 +269,7 @@ func _prop(parent: Node, id: String, at: Vector2, height: float, style: String, 
 func _dress(sprite: Sprite2D, id: String, at: Vector2, k: float, style: String, flip: bool) -> void:
 	var size: Vector2 = CoastAssetCatalog.region(id).size
 	var pivot: Vector2 = CoastAssetCatalog.local_point(id)
-	if id != "banner" and not CoastAssetCatalog.piece(id).has("surface") and id != "lantern":
+	if id != "banner" and not CoastAssetCatalog.piece(id).has("part") and not CoastAssetCatalog.piece(id).has("surface") and id != "lantern":
 		pivot.x = size.x * 0.5
 	sprite.texture = CoastAssetCatalog.texture(id)
 	sprite.centered = false

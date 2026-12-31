@@ -11,8 +11,8 @@ config_version=5
 [application]
 
 config/name="Judgment of the Fallen Wings"
-config/description="V0.1.9 — Combate expresivo (paquete V0.1.5.5). Estudio provisional: Nexora Games."
-config/version="0.1.9"
+config/description="V0.1.10 — Costa cinematográfica y cámara continua (paquete V0.1.6). Estudio provisional: Nexora Games."
+config/version="0.1.10"
 run/main_scene="res://scenes/world/costa_apocalipsis_sala01.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 run/max_fps=60

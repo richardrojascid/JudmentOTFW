@@ -122,6 +122,7 @@ script = ExtResource("16")
 camera_path = NodePath("../../FollowCamera")
 look_ahead_scale = 0.7
 follow_smoothing = 8.0
+blend_width = 240.0
 framing = &"entrance"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/CameraZones/SpawnZone"]
@@ -135,6 +136,7 @@ script = ExtResource("16")
 camera_path = NodePath("../../FollowCamera")
 look_ahead_scale = 1.1
 follow_smoothing = 7.5
+blend_width = 240.0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/CameraZones/WideZone"]
 shape = SubResource("RectangleShape2D_WideZone")
@@ -147,7 +149,7 @@ script = ExtResource("16")
 camera_path = NodePath("../../FollowCamera")
 look_ahead_scale = 0.7
 follow_smoothing = 7.0
-blend_width = 280.0
+blend_width = 240.0
 focus_x = 1760.0
 focus_weight = 0.35
 

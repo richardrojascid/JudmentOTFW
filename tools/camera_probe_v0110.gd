@@ -52,7 +52,7 @@ func _run() -> void:
 		await _go(1900.0, 0.8)
 		await _go(100.0, 0.8)
 	else:
-		alia.global_position = Vector2(at_x - 110.0, 318)
+		alia.global_position = Vector2(at_x - 40.0, 318)
 		logging = false
 		await _wait(90)
 		logging = true
@@ -80,10 +80,10 @@ func _go(x: float, axis: float, mode: String = "") -> void:
 	alia.scripted_axis = dir * axis
 	var acted: bool = false
 	var hold: int = 0
-	for _i in 3000:
+	for _i in (3000 if mode == "" else 400):
 		if (x - alia.global_position.x) * dir <= 0.0:
 			break
-		if mode == "" and hold == 0 and alia.is_on_wall() and alia.is_on_floor():
+		if hold == 0 and alia.is_on_wall() and alia.is_on_floor():
 			Input.action_press("jump")
 			hold = 16
 		if mode != "" and not acted and absf(x - dir * 110.0 - alia.global_position.x) < 30.0:
