@@ -41,3 +41,5 @@ signal combat_impact(target: Node2D, hitbox: HitboxComponent, outcome: StringNam
 signal enemy_killed_by_player(world_pos: Vector2, enemy_id: String)
 ## Un enemigo empieza a anunciar un ataque.
 signal enemy_telegraphed(world_pos: Vector2, boss: bool)
+signal crystal_collected
+signal seal_opened

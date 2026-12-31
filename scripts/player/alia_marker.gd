@@ -84,7 +84,16 @@ func _ready() -> void:
 		damageable.damaged.connect(_on_damaged)
 	EventBus.player_respawn_requested.connect(_on_respawn_requested)
 	_ensure_judgment_visual()
+	_ensure_abyss_flame()
 	call_deferred("_apply_save_spawn")
+
+
+func _ensure_abyss_flame() -> void:
+	if get_node_or_null("AbyssFlame") != null:
+		return
+	var flame := AbyssFlame.new()
+	flame.name = "AbyssFlame"
+	add_child(flame)
 
 
 func _physics_process(delta: float) -> void:
@@ -534,8 +543,13 @@ func _ensure_judgment_visual() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if reaction.is_knockdown():
 		return
-	if event.is_action_pressed("judgment_ability") and JudgmentSystem != null:
-		JudgmentSystem.try_route_ability(self)
+	if event.is_action_pressed("judgment_ability"):
+		# Q sigue siendo el Juicio cuando ese estado tiene habilidad. Si no, dispara la Llama.
+		var used_judgment: bool = JudgmentSystem != null and JudgmentSystem.try_route_ability(self)
+		if not used_judgment:
+			var flame := get_node_or_null("AbyssFlame") as AbyssFlame
+			if flame != null:
+				flame.try_fire(self)
 
 
 func on_perfect_defense(_hitbox: HitboxComponent) -> void:

@@ -213,6 +213,14 @@ func migrate(data: SaveGameData) -> SaveGameData:
 		data.version = 5
 	if data.version < 6:
 		data.version = 6
+	if data.version < 7:
+		# Partidas anteriores a V0.1.11: si el Heraldo ya cayó y el cristal no se recogió,
+		# el cristal queda pendiente para no perder la recompensa.
+		if data.herald_defeated:
+			data.boss_defeated = true
+			if not data.crystal_collected:
+				data.crystal_pending = true
+		data.version = 7
 	if data.version < CURRENT_VERSION:
 		data.version = CURRENT_VERSION
 	return data

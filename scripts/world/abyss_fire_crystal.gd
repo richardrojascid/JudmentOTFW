@@ -1,0 +1,138 @@
+class_name AbyssFireCrystal
+extends Area2D
+
+## Cristal de fuego único. Aparece tras la derrota real del Heraldo y se recoge con E.
+
+const TEXTURE_PATH: String = "res://assets/herald_arena_v0161/derived/abyss_fire_crystal.png"
+
+var _player_near: bool = false
+var _collected: bool = false
+var _sprite: Sprite2D
+var _label: Label
+
+
+func _ready() -> void:
+	add_to_group("abyss_crystal")
+	collision_layer = 0
+	collision_mask = 2
+	monitoring = true
+	monitorable = false
+	var shape := CollisionShape2D.new()
+	var rect := RectangleShape2D.new()
+	rect.size = Vector2(36, 48)
+	shape.shape = rect
+	shape.position = Vector2(0, -20)
+	add_child(shape)
+	body_entered.connect(_on_body_entered)
+	body_exited.connect(_on_body_exited)
+	_sprite = Sprite2D.new()
+	_sprite.name = "CrystalSprite"
+	if ResourceLoader.exists(TEXTURE_PATH):
+		_sprite.texture = load(TEXTURE_PATH) as Texture2D
+	_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_sprite.centered = true
+	_sprite.position = Vector2(0, -22)
+	var tex_h: float = 64.0
+	if _sprite.texture != null:
+		tex_h = maxf(_sprite.texture.get_height(), 1.0)
+	_sprite.scale = Vector2.ONE * (56.0 / tex_h)
+	_sprite.z_index = 4
+	add_child(_sprite)
+	if SettingsManager == null or SettingsManager.is_lights_enabled():
+		var glow := PointLight2D.new()
+		glow.name = "CrystalGlow"
+		glow.texture = _glow_texture()
+		glow.color = Color(1.0, 0.55, 0.22, 1)
+		glow.energy = 0.7
+		glow.texture_scale = 1.1
+		glow.position = Vector2(0, -22)
+		add_child(glow)
+	_label = Label.new()
+	_label.position = Vector2(-42, -58)
+	_label.add_theme_font_size_override("font_size", 8)
+	_label.add_theme_color_override("font_color", Color(1.0, 0.78, 0.42))
+	_label.add_theme_color_override("font_outline_color", Color(0.05, 0.02, 0.04))
+	_label.add_theme_constant_override("outline_size", 3)
+	_label.text = LocalizationService.t("crystal.prompt")
+	_label.visible = false
+	add_child(_label)
+	var save := SaveManager.read_save(0)
+	if save.crystal_collected:
+		queue_free()
+
+
+func _process(delta: float) -> void:
+	if _sprite != null:
+		_sprite.position.y = -22.0 + sin(Time.get_ticks_msec() * 0.004) * 2.0
+	if _player_near and not _collected and Input.is_action_just_pressed("interact"):
+		_collect()
+	# delta se usa para no dejar el parámetro sin leer en builds con avisos.
+	if delta < 0.0:
+		return
+
+
+func _on_body_entered(body: Node2D) -> void:
+	if body.is_in_group("alia_marker"):
+		_player_near = true
+		if _label != null:
+			_label.visible = true
+
+
+func _on_body_exited(body: Node2D) -> void:
+	if body.is_in_group("alia_marker"):
+		_player_near = false
+		if _label != null:
+			_label.visible = false
+
+
+func _collect() -> void:
+	if _collected:
+		return
+	var save := SaveManager.read_save(0)
+	if save.crystal_collected:
+		queue_free()
+		return
+	_collected = true
+	save.crystal_collected = true
+	save.crystal_pending = false
+	save.ability_unlocked = true
+	save.boss_defeated = true
+	if not save.unlocked_abilities.has("abyss_flame"):
+		save.unlocked_abilities.append("abyss_flame")
+	SaveManager.write_save(save)
+	AbilityUnlock.unlock("abyss_flame")
+	if EventBus != null:
+		EventBus.crystal_collected.emit()
+	_show_unlock_notice()
+	queue_free()
+
+
+func _glow_texture() -> GradientTexture2D:
+	var gradient := Gradient.new()
+	gradient.offsets = PackedFloat32Array([0.0, 1.0])
+	gradient.colors = PackedColorArray([Color(1, 1, 1, 1), Color(1, 1, 1, 0)])
+	var texture := GradientTexture2D.new()
+	texture.gradient = gradient
+	texture.width = 64
+	texture.height = 64
+	texture.fill = GradientTexture2D.FILL_RADIAL
+	texture.fill_from = Vector2(0.5, 0.5)
+	texture.fill_to = Vector2(0.5, 0.0)
+	return texture
+
+
+func _show_unlock_notice() -> void:
+	var host: Node = get_parent()
+	if host == null:
+		return
+	var notice := Label.new()
+	notice.name = "CrystalUnlockNotice"
+	notice.text = LocalizationService.t("crystal.unlocked")
+	notice.position = global_position + Vector2(-90, -78)
+	notice.add_theme_font_size_override("font_size", 8)
+	notice.add_theme_color_override("font_color", Color(1.0, 0.82, 0.48))
+	notice.add_theme_color_override("font_outline_color", Color(0.05, 0.02, 0.04))
+	notice.add_theme_constant_override("outline_size", 3)
+	host.add_child(notice)
+	var timer := get_tree().create_timer(2.8)
+	timer.timeout.connect(notice.queue_free)

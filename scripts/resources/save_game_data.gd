@@ -3,7 +3,7 @@ extends Resource
 
 ## Contenedor versionado del guardado local. V0.0.2 añade posición de sala/sandbox.
 
-const CURRENT_VERSION: int = 6
+const CURRENT_VERSION: int = 7
 
 @export var version: int = CURRENT_VERSION
 @export var slot: int = 0
@@ -25,6 +25,11 @@ const CURRENT_VERSION: int = 6
 @export var bestiary_discovered: PackedStringArray = PackedStringArray()
 @export var bestiary_defeats: PackedStringArray = PackedStringArray()
 @export var herald_defeated: bool = false
+@export var boss_defeated: bool = false
+@export var crystal_pending: bool = false
+@export var crystal_collected: bool = false
+@export var ability_unlocked: bool = false
+@export var seal_opened: bool = false
 @export var defeated_spawn_keys: PackedStringArray = PackedStringArray()
 @export var judgment_value: int = 0
 @export var judgment_state: String = "neutral"
@@ -58,6 +63,11 @@ func to_dictionary() -> Dictionary:
 		"bestiary_discovered": Array(bestiary_discovered),
 		"bestiary_defeats": Array(bestiary_defeats),
 		"herald_defeated": herald_defeated,
+		"boss_defeated": boss_defeated or herald_defeated,
+		"crystal_pending": crystal_pending,
+		"crystal_collected": crystal_collected,
+		"ability_unlocked": ability_unlocked,
+		"seal_opened": seal_opened,
 		"defeated_spawn_keys": Array(defeated_spawn_keys),
 		"judgment_value": judgment_value,
 		"judgment_state": judgment_state,
@@ -92,6 +102,11 @@ static func from_dictionary(data: Dictionary) -> SaveGameData:
 	save.bestiary_discovered = PackedStringArray(data.get("bestiary_discovered", []))
 	save.bestiary_defeats = PackedStringArray(data.get("bestiary_defeats", []))
 	save.herald_defeated = bool(data.get("herald_defeated", false))
+	save.boss_defeated = bool(data.get("boss_defeated", save.herald_defeated))
+	save.crystal_pending = bool(data.get("crystal_pending", false))
+	save.crystal_collected = bool(data.get("crystal_collected", false))
+	save.ability_unlocked = bool(data.get("ability_unlocked", false))
+	save.seal_opened = bool(data.get("seal_opened", false))
 	save.defeated_spawn_keys = PackedStringArray(data.get("defeated_spawn_keys", []))
 	save.judgment_value = int(data.get("judgment_value", 0))
 	save.judgment_state = str(data.get("judgment_state", "neutral"))
