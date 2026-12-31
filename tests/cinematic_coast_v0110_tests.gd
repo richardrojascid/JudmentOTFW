@@ -8,7 +8,7 @@ extends CombatExpressiveV019Tests
 const CUT_POINTS: Array[float] = [285.0, 1505.0, 1625.0]
 const MAX_STEP: float = 7.5
 const MAX_ZOOM_STEP: float = 0.0015
-const PLATFORMS_V019: Array = [[4, 17, 6], [14, 14, 5], [22, 16, 6], [32, 13, 5], [40, 15, 4], [48, 12, 7], [58, 15, 5], [66, 11, 6], [74, 14, 8], [84, 16, 5], [28, 10, 3], [52, 9, 3], [70, 8, 4], [96, 15, 6], [106, 12, 5], [114, 16, 7], [122, 13, 4]]
+const PLATFORMS_V019: Array = [[4, 17, 6], [14, 14, 5], [22, 16, 6], [32, 13, 5], [40, 15, 4], [48, 12, 7], [58, 15, 5], [66, 11, 6], [74, 14, 8], [84, 16, 5], [28, 10, 3], [52, 9, 3], [70, 8, 4], [96, 15, 6], [111, 16, 5], [115, 15, 6], [118, 16, 4]]
 
 var _cam: FollowCamera
 var _stage: CinematicCoastStage
@@ -261,7 +261,7 @@ func _test_camera_model() -> void:
 		var z0: float = _cam.zoom.x
 		_cam.step(1.0 / 60.0)
 		worst = maxf(worst, absf(_cam.zoom.x - z0))
-	_ok(is_equal_approx(_cam.zoom.x, FollowCamera.BOSS_ZOOM) and worst <= MAX_ZOOM_STEP, "el encuadre de jefe entra suave y se mantiene")
+	_ok(is_equal_approx(_cam.zoom.x, _cam.arena_fit_zoom()) and worst <= MAX_ZOOM_STEP, "el encuadre de jefe entra suave y se mantiene")
 	_cam.exit_framing()
 	for _i in 240:
 		_cam.step(1.0 / 60.0)
@@ -296,7 +296,8 @@ func _test_map_bounds() -> void:
 	var space: PhysicsDirectSpaceState2D = _alia_ref.get_world_2d().direct_space_state
 	var sealed: bool = true
 	for y in range(204, 320, 4):
-		sealed = sealed and not space.intersect_ray(PhysicsRayQueryParameters2D.create(Vector2(2001, y), Vector2(2060, y), 1)).is_empty()
+		var ray_hit: Dictionary = space.intersect_ray(PhysicsRayQueryParameters2D.create(Vector2(2001, y), Vector2(2060, y), 1))
+		sealed = sealed and not ray_hit.is_empty()
 	_alia_ref.scripted_axis = 1.0
 	await _wait(120)
 	_ok(sealed and _alia_ref.global_position.x < 2010.0 and _alia_ref.is_on_floor(), "el hueco bajo la puerta derecha está cerrado (x=%.1f)" % _alia_ref.global_position.x)
@@ -420,7 +421,7 @@ func _test_stage() -> void:
 		for i in int(p[2]):
 			same = same and plat_layer.get_cell_source_id(Vector2i(int(p[0]) + i, int(p[1]))) == 0
 			count += 1
-	_ok(same and plat_layer.get_used_cells().size() == count and floor_layer.collision_enabled and plat_layer.collision_enabled, "las colisiones de suelo y plataformas son las de V0.1.9")
+	_ok(same and plat_layer.get_used_cells().size() == count and floor_layer.collision_enabled and plat_layer.collision_enabled, "el suelo conserva su colisión y la arena usa las tres plataformas nuevas")
 	var aligned: bool = _stage.platform_art.size() >= PLATFORMS_V019.size()
 	for item: Dictionary in _stage.platform_art:
 		var r: Rect2 = item["collision"]

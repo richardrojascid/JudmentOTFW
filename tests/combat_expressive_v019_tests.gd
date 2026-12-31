@@ -134,7 +134,7 @@ func _enter_arena() -> EnemyBase:
 	_tough()
 	_keep_only(null)
 	_put(1790.0)
-	await _wait(4)
+	await _wait_arena(_room.herald_arena)
 	var herald: EnemyBase = _room.herald_arena.herald
 	herald.combat.cooldown = 99.0
 	_fast(true)
@@ -352,7 +352,7 @@ func _test_herald_cycles() -> void:
 	var good: int = 0
 	for i in 12:
 		_put(1775.0 + float(i % 4) * 50.0)
-		await _wait(4)
+		await _wait_arena(arena)
 		var herald: EnemyBase = arena.herald
 		var ok: bool = arena.active and arena.has_herald() and arena.herald_count() == 1
 		if ok:
@@ -373,7 +373,7 @@ func _test_herald_cycles() -> void:
 			good += 1
 	_ok(good == 12 and arena.attempts == 12, "12 ciclos de entrada, muerte y reintento con una sola instancia (%d)" % good)
 	_put(1790.0)
-	await _wait(4)
+	await _wait_arena(arena)
 	arena.activate()
 	_ok(arena.herald_count() == 1, "activar dos veces no duplica al Heraldo")
 	_room.director._clear_runtime_enemies()
@@ -412,7 +412,7 @@ func _test_herald_defeat() -> void:
 	_alia_ref = _room.get_node("World/AliaMarker") as AliaMarker
 	await _tick(5)
 	_put(1790.0)
-	await _wait(4)
+	await _wait_arena(_room.herald_arena)
 	_room.herald_arena.herald.receive_execute(9999)
 	await _wait(5)
 	_ok(SaveManager.read_save(0).herald_defeated, "la derrota legítima se guarda en disco")
@@ -447,7 +447,7 @@ func _test_herald_defeat() -> void:
 	_ok(backups == 1 and SaveManager.read_save(0).collected_souls == 0, "la segunda empieza de cero y guarda una copia")
 	await _reopen()
 	_put(1790.0)
-	await _wait(5)
+	await _wait_arena(_room.herald_arena)
 	_ok(_room.herald_arena.has_herald(), "en una partida nueva el Heraldo aparece")
 	await _close()
 	SaveManager.delete_save(0)

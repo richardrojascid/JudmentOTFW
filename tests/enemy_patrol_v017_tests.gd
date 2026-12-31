@@ -66,6 +66,14 @@ func _put(x: float, y: float = 318.0) -> void:
 	_alia_ref.velocity = Vector2.ZERO
 
 
+## Espera a que el encuadre de la arena permita cerrar el combate.
+func _wait_arena(arena: HeraldArena, limit: int = 240) -> void:
+	for _i in limit:
+		if arena != null and arena.active and arena.has_herald():
+			return
+		await runner.get_tree().physics_frame
+
+
 func _tough() -> void:
 	_alia_ref.health.max_health = 100000
 	_alia_ref.health.current_health = 100000
@@ -125,7 +133,12 @@ func _test_safe_spawn() -> void:
 	_fast(true)
 	await _wait(40)
 	var provoked: bool = first.get_ai_state_name() == "CHASE"
-	_put(points[-1].x)
+	# El último punto puede ser el control previo a la arena; el regreso se mide en el control inicial.
+	var home_checkpoint: float = points[0].x
+	for p: Vector2 in points:
+		if p.x < 400.0:
+			home_checkpoint = p.x
+	_put(home_checkpoint)
 	await _wait(180)
 	_ok(provoked and first.get_ai_state_name() == "PATROL", "el primer soldado deja de perseguir si ALIA vuelve al punto de control")
 	await _close()
@@ -174,7 +187,7 @@ func _test_ground_roaming() -> void:
 		_ok(inside and chased and hi - lo > 30.0 and enemy.get_ai_state_name() == "PATROL", "%s sigue en el mapa y patrullando tras un minuto" % enemy.spawn_key)
 		await runner.get_tree().physics_frame
 	# Con ALIA quieta sobre el bloque, el soldado la pierde de vista al acercarse.
-	var soldier: EnemyBase = _enemy_at(1540.0)
+	var soldier: EnemyBase = _enemy_at(1460.0)
 	soldier.reset_enemy()
 	soldier.set_physics_process(false)
 	_put(1444.0, 287.0)
@@ -205,7 +218,7 @@ func _test_herald_arena() -> void:
 	await _tick(20)
 	_ok(arena.herald == null, "el Heraldo no aparece antes de entrar en la arena")
 	_put(arena.arena_left + 15.0)
-	await _tick(3)
+	await _wait_arena(arena)
 	var herald: EnemyBase = arena.herald
 	var origin: float = herald.global_position.x
 	await _tick(10)
