@@ -38,6 +38,7 @@ func _ready() -> void:
 	_localize_ui()
 	EventBus.graphics_profile_changed.connect(_on_graphics_profile_changed)
 	EventBus.relic_collected.connect(_on_relic_collected)
+	EventBus.herald_arena_changed.connect(_on_arena_changed)
 	if follow_camera != null:
 		follow_camera.world_limit_right = ROOM_WIDTH_TILES * 16
 		follow_camera.default_zoom = 1.0
@@ -167,6 +168,7 @@ func _instance_blocked_entrance(pos: Vector2) -> void:
 	label.position = Vector2(-40, -72)
 	label.add_theme_font_size_override("font_size", 7)
 	body.add_child(label)
+	label.add_to_group("arena_world_labels")
 	world_root.add_child(body)
 
 
@@ -183,6 +185,7 @@ func _instance_herald_arena() -> void:
 	label.position = Vector2(-52, -40)
 	label.add_theme_font_size_override("font_size", 7)
 	marker.add_child(label)
+	label.add_to_group("arena_world_labels")
 	world_root.add_child(marker)
 
 
@@ -280,3 +283,9 @@ func _spawn_judgment_soul_if_ready() -> void:
 	if world_root != null:
 		world_root.add_child(soul)
 	soul.global_position = Vector2(1888, 292)
+
+
+## Durante el combate los rótulos del mundo no se cruzan sobre el Heraldo.
+func _on_arena_changed(active: bool) -> void:
+	for node: Node in get_tree().get_nodes_in_group("arena_world_labels"):
+		(node as CanvasItem).visible = not active

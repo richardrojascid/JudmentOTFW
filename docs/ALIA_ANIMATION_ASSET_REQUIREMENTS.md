@@ -1,9 +1,9 @@
 # Requisitos de recursos de animación de ALIA
 
-Versión del documento: V0.1.8, etapa Organic Character Evolution. Destinatario: dirección artística.
+Versión del documento: V0.1.9 (paquete V0.1.5.5). Destinatario: dirección artística.
 Plan general: [organic-character-evolution.md](organic-character-evolution.md).
 
-Todo lo que se ve hoy procede del atlas provisional de V0.1.4. V0.1.7 añade cuatro poses derivadas y máscaras de movimiento, ambas provisionales. La clasificación de cada característica y el arte por capas están en el apartado 8. El giro, la transferencia de espada y las capas independientes de V0.1.8 están en el apartado 9.
+Todo lo que se ve hoy procede del atlas provisional de V0.1.4. V0.1.7 añade cuatro poses derivadas y máscaras de movimiento, ambas provisionales. La clasificación de cada característica y el arte por capas están en el apartado 8. El giro, la transferencia de espada y las capas independientes de V0.1.8 están en el apartado 9. Las reacciones al daño, las proporciones y los retratos de V0.1.9 están en el apartado 10.
 
 ## 1. Auditoría del arte integrado
 
@@ -509,3 +509,43 @@ De atrás hacia delante. Anclajes en vista lateral mirando a la derecha, respect
 - En `swap_frame` ambas manos tocan la empuñadura. Una sola espada visible en todos los fotogramas.
 - Todos estos clips deben poder cortarse en cualquier fotograma hacia `light_1`, `heavy`, `jump_impulse` o `hurt`.
 - Prioridad: hoja de modelo, `turn_stand`, `turn_run`, capas de `idle` y `run`, `hair_gesture`, `walk`.
+
+## 10. V0.1.9: reacciones al daño, proporciones y retratos
+
+V0.1.9 corresponde al paquete V0.1.5.5 (`assets/combat_expressive_v0155/`).
+
+### Comparación con la referencia original
+
+Se compararon `assets/visual_recovery_v014/references/alia/ALIA.png` y las poses `idle_0`, `run_0` y `jump` del atlas en uso.
+
+| Rasgo | Referencia | Sprite en uso |
+| --- | --- | --- |
+| Cabello | Rubio platino, largo, flequillo | Coincide |
+| Armadura | Oscura, estilizada, con detalles rojos y mangas blancas | Coincide; a 64 px se pierde el ornamento fino |
+| Alas | Azules y oscuras | Más claras y uniformes |
+| Espada | Hoja celestial azul | Coincide |
+| Torso y pecho | Proporciones adultas voluptuosas, vista frontal | Conservadas en tres cuartos; el volumen varía algo entre reposo, carrera y salto |
+
+Estado: **pendiente de arte**. No existen dibujos por capas del torso, la armadura ni el pecho. Se conserva el sprite funcional, su escala, sus colisiones y la física secundaria de V0.1.7–V0.1.8. No se agranda el sprite ni se deforma el torso.
+
+Para corregir la coherencia entre vistas hace falta una hoja de modelo (frente, tres cuartos, perfil) con las mismas medidas de cabeza, torso y cadera, y las capas `torso`, `chest` y `armor` pedidas en el apartado 9, redibujadas en cada fotograma de `idle`, `walk`, `run` y salto.
+
+### Reacciones al daño
+
+Hoy la lógica es funcional y las poses son provisionales: se inclina y desplaza una pose existente. Se piden estos clips, dibujados mirando a la derecha y con el golpe llegando desde delante.
+
+| Clip | Fase lógica | Fotogramas | Duración | Celda | Pivote | Poses |
+| --- | --- | --- | --- | --- | --- | --- |
+| `hurt` | `light` | 3 | 0.22 s | 128 × 128 | (64, 112) | Impacto con cabeza atrás, torso cedido, recuperación. Pies en el suelo |
+| `block_hit` | `block` | 2 | 0.12 s | 128 × 128 | (64, 112) | Guardia comprimida y vuelta a `block` |
+| `knockback` | `impact`, `air` | 4 | 0.08 s + unos 0.2 s | 160 × 160 | (80, 144) | 0 impacto seco; 1–3 espalda arqueada, piernas adelantadas, alas plegándose. Cadera sobre el eje del pivote |
+| `knockdown_fall` | `fall` | 3 | unos 0.25 s, último en espera | 160 × 160 | (80, 144) | Cuerpo casi horizontal, cabello y tela hacia arriba |
+| `knockdown` | `down` | 4 | 0.4 s | 160 × 160 | (80, 144) | 0 contacto de la espalda con el suelo, 1 rebote, 2–3 tendida. Espalda en y = 143 |
+| `getup` | `getup` | 6 | 0.35 s | 160 × 160 | (80, 144) | Apoyo de mano, rodilla en tierra, impulso y guardia. El último enlaza con `idle` |
+| `death` | muerte | 10 | 1.0 s | 160 × 160 | (80, 144) | Puede partir de `knockdown` |
+
+El desplazamiento horizontal lo da la física. La secuencia pesada completa dura alrededor de 1.3 s en suelo llano.
+
+### Retratos del HUD
+
+El HUD usa cinco recortes de 120 × 120 px de la referencia original (`neutral`, `surprised`, `hurt_angry`, `attack_rage`, `victory_smile`), mostrados a 48 px lógicos. Estado provisional. Para la versión final: cinco retratos de 256 × 256 con el mismo encuadre, fondo transparente y sin marco ni texto, más uno de estado crítico y otro de derrota. Hoy la derrota reutiliza `hurt_angry` y el estado crítico se indica con un marco rojo y un enojo más largo. La risa audible queda para la fase de voz japonesa.

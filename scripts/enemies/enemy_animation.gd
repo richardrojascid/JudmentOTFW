@@ -67,6 +67,7 @@ func apply_herald_visual() -> bool:
 	sprite.position = Vector2.ZERO
 	sprite.modulate = Color(1, 1, 1, 1)
 	_herald_visual = true
+	EnemyLighting.apply(sprite, "abyss_herald", true)
 	_recovery = true
 	_flying = false
 	_base_position = sprite.position
@@ -81,6 +82,7 @@ func apply_visual_recovery(enemy_id: String, flying: bool, body_height: float) -
 	if enemy_id == "abyss_herald":
 		return apply_herald_visual()
 	if sprite != null and _apply_sheet(enemy_id):
+		EnemyLighting.apply(sprite, enemy_id)
 		return true
 	if sprite == null or not VisualRecoveryCatalog.is_ready():
 		return false
@@ -96,6 +98,7 @@ func apply_visual_recovery(enemy_id: String, flying: bool, body_height: float) -
 		flying,
 		body_height
 	)
+	EnemyLighting.apply(sprite, enemy_id)
 	_recovery = true
 	_flying = flying
 	_base_position = sprite.position
@@ -164,6 +167,8 @@ func uses_visual_recovery() -> bool:
 func tick(facing: float, state_name: String, executable: bool, blocking: bool, vulnerable: bool, delta: float = 1.0 / 60.0) -> void:
 	if sprite == null:
 		return
+	if _recovery and is_inside_tree():
+		EnemyLighting.sync(get_tree())
 	if facing_controller != null:
 		facing_controller.apply_visual()
 	elif facing != 0.0:
