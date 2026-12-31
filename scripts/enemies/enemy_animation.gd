@@ -24,6 +24,14 @@ var frame: int = 0
 var visual_height: float = 0.0
 var _stride: float = 32.0
 var _walked: float = 0.0
+## Pose actual del Heraldo: idle, fire_prep u offensive.
+var herald_pose: String = "idle"
+var _herald_time: float = 0.0
+var _herald_fade: float = 0.0
+var _herald_ghost: Sprite2D
+var _herald_tilt: float = 0.0
+var _herald_shift: float = 0.0
+const HERALD_FADE_SEC: float = 0.12
 
 
 func setup(owner_sprite: Sprite2D, owner_body: CharacterBody2D) -> void:
@@ -159,6 +167,8 @@ func tick(facing: float, state_name: String, executable: bool, blocking: bool, v
 		sprite.flip_h = facing < 0.0
 	if frames != null:
 		_animate_sheet(facing, state_name, delta)
+	elif _herald_visual:
+		_animate_herald(facing, state_name, delta)
 	elif _recovery:
 		_bob_phase += 0.08
 		var bob := sin(_bob_phase) * (2.0 if _flying else 0.6)
@@ -196,3 +206,124 @@ func tick(facing: float, state_name: String, executable: bool, blocking: bool, v
 		sprite.modulate = sprite.modulate.lerp(Color.WHITE, 0.6)
 	if executable and state_name != "TELEGRAPH":
 		sprite.modulate = Color(1.15, 0.85, 0.55, 1)
+	if _herald_visual:
+		_tint_herald(state_name, delta)
+
+
+func _herald_pose_for(state_name: String) -> String:
+	var enemy: EnemyBase = host as EnemyBase
+	if enemy == null or enemy.combat == null:
+		return "idle"
+	match state_name:
+		"TELEGRAPH":
+			var pattern: String = enemy.combat.announced_pattern
+			if pattern == "melee":
+				return "offensive" if enemy.brain.progress() > 0.6 else "idle"
+			return "fire_prep"
+		"ATTACK":
+			return "offensive"
+		"RECOVERY":
+			return "offensive" if enemy.brain.progress() < 0.25 else "idle"
+	return "idle"
+
+
+func _herald_base_scale(pose: String) -> float:
+	return HERALD_TARGET_HEIGHT / HERALD_CONTENT_HEIGHT if pose == "idle" else CombatAssetCatalog.herald_scale()
+
+
+func show_herald_pose(pose: String) -> void:
+	if pose == herald_pose:
+		return
+	var tex: Texture2D = load(HERALD_TEXTURE) as Texture2D if pose == "idle" else CombatAssetCatalog.herald_texture(pose)
+	if tex == null:
+		return
+	if _herald_ghost == null:
+		_herald_ghost = Sprite2D.new()
+		_herald_ghost.name = "PoseFade"
+		_herald_ghost.texture_filter = sprite.texture_filter
+		host.add_child(_herald_ghost)
+		host.move_child(_herald_ghost, sprite.get_index())
+	_herald_ghost.texture = sprite.texture
+	_herald_ghost.offset = sprite.offset
+	_herald_ghost.flip_h = sprite.flip_h
+	_herald_ghost.scale = sprite.scale
+	_herald_ghost.position = sprite.position
+	_herald_ghost.rotation = sprite.rotation
+	_herald_ghost.material = sprite.material
+	_herald_ghost.light_mask = sprite.light_mask
+	_herald_ghost.visible = true
+	_herald_fade = HERALD_FADE_SEC
+	herald_pose = pose
+	sprite.texture = tex
+	sprite.offset = HERALD_TEX_SIZE * 0.5 - HERALD_PIVOT if pose == "idle" else CombatAssetCatalog.herald_offset(pose)
+	if facing_controller != null:
+		facing_controller.set_sprite_offset(sprite, sprite.offset.x)
+
+
+func _intro_progress() -> float:
+	var enemy: EnemyBase = host as EnemyBase
+	if enemy == null or enemy.brain == null or enemy.boss_profile == null:
+		return 1.0
+	return clampf(1.0 - enemy.brain.timer / maxf(enemy.boss_profile.entrance_sec, 0.01), 0.0, 1.0)
+
+
+## Respiración, paso y transiciones provisionales entre las tres poses disponibles.
+func _animate_herald(facing: float, state_name: String, delta: float) -> void:
+	show_herald_pose(_herald_pose_for(state_name))
+	_herald_time += delta
+	var speed: float = host.velocity.x
+	var tilt: float = 0.0
+	var shift: float = 0.0
+	var lift: float = 0.0
+	var grow: float = 1.0 + sin(_herald_time * 2.4) * 0.008
+	match state_name:
+		"INTRO":
+			var t: float = ease(_intro_progress(), 0.4)
+			grow = lerpf(0.94, 1.0, t)
+			lift = lerpf(14.0, 0.0, t)
+		"TELEGRAPH":
+			tilt = -0.035
+			shift = -5.0
+			grow = 1.0
+		"ATTACK":
+			tilt = 0.04
+			shift = 8.0
+			grow = 1.0
+		"STAGGER":
+			tilt = -0.04
+			shift = -4.0
+		"RECOVERY":
+			tilt = 0.02
+			grow = 0.995 + sin(_herald_time * 6.0) * 0.008
+		_:
+			if absf(speed) > 4.0:
+				_walked += absf(speed) * delta
+				var step: float = _walked / 22.0
+				lift = -absf(sin(step)) * 2.5
+				tilt = 0.03 * signf(speed) * facing + sin(step) * 0.012
+	var blend: float = clampf(delta * 14.0, 0.0, 1.0)
+	_herald_tilt = lerpf(_herald_tilt, tilt * facing, blend)
+	_herald_shift = lerpf(_herald_shift, shift * facing, blend)
+	var s: float = _herald_base_scale(herald_pose) * grow
+	sprite.scale = Vector2(s, s)
+	sprite.rotation = _herald_tilt
+	sprite.position = _base_position + Vector2(_herald_shift, lift)
+
+
+func _tint_herald(state_name: String, delta: float) -> void:
+	var color: Color = sprite.modulate.lerp(Color.WHITE, 0.55)
+	if state_name == "INTRO":
+		var t: float = _intro_progress()
+		color = Color(0.35, 0.12, 0.18, 0.25).lerp(Color.WHITE, ease(t, 0.5))
+	if _herald_ghost != null and _herald_ghost.visible:
+		_herald_fade -= delta
+		var k: float = clampf(_herald_fade / HERALD_FADE_SEC, 0.0, 1.0)
+		_herald_ghost.modulate = Color(color.r, color.g, color.b, k)
+		_herald_ghost.visible = k > 0.0
+		color.a *= 1.0 - k * 0.7
+	sprite.modulate = color
+
+
+func finish_herald() -> void:
+	if _herald_ghost != null:
+		_herald_ghost.visible = false

@@ -43,3 +43,6 @@ func _refresh_label() -> void:
 		enemy_count,
 		particle_count,
 	]
+	var arena: HeraldArena = get_tree().get_first_node_in_group("herald_arena") as HeraldArena
+	if arena != null:
+		fps_label.text += "\n" + arena.debug_status()

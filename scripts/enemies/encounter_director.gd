@@ -181,6 +181,10 @@ func _prune() -> void:
 func _clear_runtime_enemies() -> void:
 	for node in get_tree().get_nodes_in_group("enemies"):
 		if node != null and is_instance_valid(node):
+			var enemy: EnemyBase = node as EnemyBase
+			# El jefe pertenece a su arena.
+			if enemy != null and enemy.stats != null and enemy.stats.is_miniboss:
+				continue
 			node.queue_free()
 	_alive.clear()
 	var pool := get_tree().get_first_node_in_group("enemy_projectile_pool") as EnemyProjectilePool

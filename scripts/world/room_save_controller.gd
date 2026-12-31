@@ -10,9 +10,12 @@ extends Node
 var _player: Node2D
 var _scene_path: String = ""
 var _timer: float = 0.0
+## Desactivado al empezar una partida nueva para no reescribir la posición anterior.
+var saving_enabled: bool = true
 
 
 func _ready() -> void:
+	add_to_group("room_save_controller")
 	var room := get_parent()
 	if room != null and room.scene_file_path != "":
 		_scene_path = room.scene_file_path
@@ -42,7 +45,7 @@ func _exit_tree() -> void:
 
 
 func save_position() -> void:
-	if _player == null or _scene_path.is_empty():
+	if not saving_enabled or _player == null or _scene_path.is_empty():
 		return
 	var save := SaveManager.read_save(save_slot)
 	save.last_scene_path = _scene_path

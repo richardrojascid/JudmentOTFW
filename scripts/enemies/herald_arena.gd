@@ -23,6 +23,15 @@ var _herald_flag_loaded: bool = false
 var _profile: BossFightProfile
 var _banner_left: float = 0.0
 var _defeat_showing: bool = false
+## Motivo del estado actual, para depuración.
+var status_reason: String = "esperando entrada"
+var attempts: int = 0
+var _waiting_respawn: float = 0.0
+var _notice_shown: bool = false
+var _notice: Label
+## Margen hacia dentro para que el muro no nazca encima de ALIA.
+const ENTRY_MARGIN: float = 12.0
+const SPAWN_KEY: String = "herald_arena"
 
 
 func _ready() -> void:
@@ -33,6 +42,7 @@ func _ready() -> void:
 	call_deferred("_restore_unclaimed_reward")
 	if EventBus != null:
 		EventBus.player_died.connect(_on_player_died)
+		EventBus.player_respawned.connect(_on_player_respawned)
 		EventBus.herald_defeated.connect(_on_herald_defeated)
 		EventBus.herald_phase_changed.connect(_on_phase_changed)
 		if not EventBus.save_written.is_connected(_on_save_written):
@@ -49,11 +59,35 @@ func _physics_process(_delta: float) -> void:
 		if _banner_left <= 0.0 and _banner != null and not _defeat_showing:
 			_banner.visible = false
 	if _herald_already_defeated():
+		status_reason = "derrotado en este guardado"
 		if _defeat_showing and _layer != null:
 			_layer.visible = true
+		elif inside and not _notice_shown:
+			_show_defeated_notice()
+		if not inside:
+			_notice_shown = false
+			if _notice != null:
+				_notice.visible = false
 		return
-	if inside and not active:
-		activate()
+	if _notice != null:
+		_notice.visible = false
+	if _waiting_respawn > 0.0:
+		_waiting_respawn -= _delta
+		status_reason = "esperando reaparición de ALIA"
+		return
+	if active and not has_herald():
+		# Red de seguridad: una arena activa nunca se queda sin jefe.
+		print("[HeraldArena] jefe ausente con la arena activa; se restablece")
+		herald = null
+		if inside:
+			_spawn_herald()
+			status_reason = "recreado por ausencia"
+		else:
+			deactivate()
+	if not active:
+		status_reason = "esperando entrada"
+		if player.global_position.x >= arena_left + ENTRY_MARGIN and player.global_position.x <= arena_right:
+			activate()
 	_sync_bar_visibility(inside)
 	_refresh_bar()
 
@@ -64,8 +98,17 @@ func activate() -> void:
 	if active:
 		return
 	active = true
+	attempts += 1
+	status_reason = "combate en curso"
+	var player: Node2D = get_tree().get_first_node_in_group("alia_marker") as Node2D
+	if player != null and _player_inside_arena():
+		player.global_position.x = clampf(player.global_position.x, arena_left + ENTRY_MARGIN, arena_right - ENTRY_MARGIN)
 	_set_walls(true)
 	_spawn_herald()
+	if _name_label != null:
+		_name_label.text = LocalizationService.t("bestiary.herald.name")
+	_refresh_bar()
+	CombatFeedback.request_camera_shake(2.0, 0.4)
 	if _layer != null:
 		_layer.visible = _player_inside_arena()
 	_show_banner(LocalizationService.t(_profile.entrance_title_key), _profile.entrance_sec)
@@ -86,9 +129,7 @@ func reset_arena() -> void:
 	_defeat_showing = false
 	if _banner != null:
 		_banner.visible = false
-	if herald != null and is_instance_valid(herald):
-		herald.queue_free()
-	herald = null
+	_free_heralds()
 	var pool := get_tree().get_first_node_in_group("enemy_projectile_pool") as EnemyProjectilePool
 	if pool != null:
 		pool.reset_all()
@@ -99,20 +140,56 @@ func reset_arena() -> void:
 		deactivate()
 
 
-func _spawn_herald() -> void:
+func has_herald() -> bool:
+	return herald != null and is_instance_valid(herald) and not herald.is_queued_for_deletion() and not herald.is_dead()
+
+
+func herald_count() -> int:
+	var count: int = 0
+	for node: Node in get_tree().get_nodes_in_group("enemies"):
+		var enemy: EnemyBase = node as EnemyBase
+		if enemy != null and enemy.spawn_key == SPAWN_KEY and not enemy.is_queued_for_deletion() and not enemy.is_dead():
+			count += 1
+	return count
+
+
+func debug_status() -> String:
+	var state: String = herald.get_ai_state_name() if has_herald() else "-"
+	return "Heraldo: %d inst. %s | %s | intento %d" % [herald_count(), state, status_reason, attempts]
+
+
+func _free_heralds() -> void:
+	for node: Node in get_tree().get_nodes_in_group("enemies"):
+		var enemy: EnemyBase = node as EnemyBase
+		if enemy != null and enemy.spawn_key == SPAWN_KEY:
+			enemy.combat.interrupt()
+			enemy.queue_free()
 	if herald != null and is_instance_valid(herald):
+		herald.queue_free()
+	herald = null
+	for node: Node in get_tree().get_nodes_in_group("boss_hazards"):
+		node.queue_free()
+
+
+func _spawn_herald() -> void:
+	if has_herald():
 		return
+	_free_heralds()
 	var parent := get_parent()
 	if parent == null:
 		parent = self
-	herald = EnemyFactory.spawn("abyss_herald", parent, herald_position, "herald_arena")
+	herald = EnemyFactory.spawn("abyss_herald", parent, herald_position, SPAWN_KEY)
 	if herald != null and herald.health != null:
 		herald.health.health_changed.connect(_on_herald_health)
+		# La barra superior ya muestra el nombre.
+		var label: CanvasItem = herald.get_node_or_null("NameLabel") as CanvasItem
+		if label != null:
+			label.visible = false
 
 
 func _build_walls() -> void:
-	_left_wall = _make_wall(Vector2(arena_left, 260))
-	_right_wall = _make_wall(Vector2(arena_right, 260))
+	_left_wall = _make_wall(Vector2(arena_left, 60))
+	_right_wall = _make_wall(Vector2(arena_right, 60))
 	_set_walls(false)
 
 
@@ -123,7 +200,7 @@ func _make_wall(pos: Vector2) -> StaticBody2D:
 	body.global_position = pos
 	var shape := CollisionShape2D.new()
 	var rect := RectangleShape2D.new()
-	rect.size = Vector2(12, 120)
+	rect.size = Vector2(12, 560)
 	shape.shape = rect
 	body.add_child(shape)
 	add_child(body)
@@ -146,21 +223,37 @@ func _build_hud() -> void:
 	_layer.visible = false
 	add_child(_layer)
 	_name_label = Label.new()
-	_name_label.position = Vector2(180, 18)
-	_name_label.add_theme_font_size_override("font_size", 8)
+	_name_label.position = Vector2(250, 36)
+	_name_label.size = Vector2(240, 12)
+	_name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_name_label.add_theme_constant_override("outline_size", 4)
+	_name_label.add_theme_color_override("font_outline_color", Color(0.05, 0.02, 0.05))
+	_name_label.add_theme_font_size_override("font_size", 10)
 	_name_label.add_theme_color_override("font_color", Color(0.95, 0.78, 0.55, 1))
 	_name_label.text = LocalizationService.t("bestiary.herald.name")
 	_layer.add_child(_name_label)
 	_health_bar = ProgressBar.new()
-	_health_bar.position = Vector2(180, 32)
-	_health_bar.size = Vector2(280, 10)
+	_health_bar.position = Vector2(250, 52)
+	_health_bar.size = Vector2(240, 8)
+	var fill: StyleBoxFlat = StyleBoxFlat.new()
+	fill.bg_color = Color(0.72, 0.14, 0.2)
+	var back: StyleBoxFlat = StyleBoxFlat.new()
+	back.bg_color = Color(0.08, 0.04, 0.08, 0.85)
+	back.border_color = Color(0.75, 0.6, 0.4)
+	back.set_border_width_all(1)
+	_health_bar.add_theme_stylebox_override("fill", fill)
+	_health_bar.add_theme_stylebox_override("background", back)
 	_health_bar.max_value = 140
 	_health_bar.value = 140
 	_health_bar.show_percentage = false
 	_layer.add_child(_health_bar)
 	_banner = Label.new()
-	_banner.position = Vector2(150, 48)
-	_banner.add_theme_font_size_override("font_size", 10)
+	_banner.position = Vector2(170, 96)
+	_banner.size = Vector2(300, 20)
+	_banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_banner.add_theme_constant_override("outline_size", 5)
+	_banner.add_theme_color_override("font_outline_color", Color(0.1, 0.02, 0.05))
+	_banner.add_theme_font_size_override("font_size", 14)
 	_banner.add_theme_color_override("font_color", Color(1.0, 0.82, 0.55, 1))
 	_banner.visible = false
 	_layer.add_child(_banner)
@@ -180,6 +273,10 @@ func _on_herald_health(_current: int, _maximum: int) -> void:
 
 
 func _on_herald_defeated(_pos: Vector2) -> void:
+	# Solo cuenta la muerte del Heraldo de esta arena.
+	if herald == null or not is_instance_valid(herald) or not herald.is_dead():
+		return
+	status_reason = "derrotado en este guardado"
 	var save := SaveManager.read_save(0)
 	save.herald_defeated = true
 	SaveManager.write_save(save)
@@ -199,7 +296,10 @@ func _on_herald_defeated(_pos: Vector2) -> void:
 
 
 func _finish_defeat_presentation() -> void:
+	if not _defeat_showing:
+		return
 	_defeat_showing = false
+	_notice_shown = true
 	herald = null
 	if _banner != null:
 		_banner.visible = false
@@ -208,6 +308,7 @@ func _finish_defeat_presentation() -> void:
 
 
 func _on_player_died() -> void:
+	_waiting_respawn = 2.0
 	# La muerte llega desde la señal de impacto; reiniciar aquí cambia shapes en el flush.
 	call_deferred("_reset_after_player_death")
 
@@ -216,7 +317,74 @@ func _reset_after_player_death() -> void:
 	if _herald_already_defeated():
 		deactivate()
 		return
+	# El intento termina aquí. La próxima entrada repite la presentación con la vida llena.
+	active = false
 	reset_arena()
+
+
+func _on_player_respawned() -> void:
+	_waiting_respawn = 0.0
+
+
+## Desarrollo: borra solo la derrota del Heraldo y lleva a ALIA a la entrada de la arena.
+func dev_replay() -> void:
+	var save: SaveGameData = SaveManager.read_save(0)
+	save.herald_defeated = false
+	var kept: PackedStringArray = PackedStringArray()
+	for key: String in save.defeated_spawn_keys:
+		if key != SPAWN_KEY:
+			kept.append(key)
+	save.defeated_spawn_keys = kept
+	SaveManager.write_save(save, true)
+	_herald_flag_loaded = false
+	_waiting_respawn = 0.0
+	active = false
+	reset_arena()
+	for node: Node in get_tree().get_nodes_in_group("boss_reward"):
+		node.get_parent().remove_child(node)
+		node.queue_free()
+	var soul: Node = get_parent().get_node_or_null("JudgmentSoulEncounter")
+	if soul != null:
+		get_parent().remove_child(soul)
+		soul.queue_free()
+	var player: AliaMarker = get_tree().get_first_node_in_group("alia_marker") as AliaMarker
+	if player != null:
+		player.global_position = Vector2(arena_left + 24.0, 316.0)
+		player.velocity = Vector2.ZERO
+		player.health.reset_health()
+		player.combat.reset_combat()
+		player.set("_facing", 1.0)
+	activate()
+
+
+func _show_defeated_notice() -> void:
+	_notice_shown = true
+	if _notice == null:
+		var layer: CanvasLayer = CanvasLayer.new()
+		layer.layer = 12
+		add_child(layer)
+		_notice = Label.new()
+		_notice.name = "DefeatedNotice"
+		_notice.position = Vector2(170, 60)
+		_notice.size = Vector2(300, 30)
+		_notice.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_notice.add_theme_font_size_override("font_size", 9)
+		_notice.add_theme_color_override("font_color", Color(1.0, 0.86, 0.6))
+		_notice.add_theme_color_override("font_outline_color", Color(0.05, 0.02, 0.05))
+		_notice.add_theme_constant_override("outline_size", 4)
+		layer.add_child(_notice)
+	_notice.text = LocalizationService.t("boss.herald.already_defeated")
+	if App.dev_unlock_all_abilities():
+		_notice.text += "\n" + LocalizationService.t("boss.herald.replay_hint")
+	_notice.visible = true
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	var key: InputEventKey = event as InputEventKey
+	if key != null and key.pressed and not key.echo and key.physical_keycode == KEY_F10 and App.dev_unlock_all_abilities():
+		var player: AliaMarker = get_tree().get_first_node_in_group("alia_marker") as AliaMarker
+		if player != null and player.get_move_state_name() != "DEAD":
+			dev_replay()
 
 
 func _player_inside_arena() -> bool:

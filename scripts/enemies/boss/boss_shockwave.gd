@@ -18,6 +18,7 @@ func setup(travel_dir: float, travel_speed: float, hit_damage: int) -> void:
 
 
 func _ready() -> void:
+	add_to_group("boss_hazards")
 	hitbox = HitboxComponent.new()
 	hitbox.name = "ShockHitbox"
 	hitbox.team = &"enemy"

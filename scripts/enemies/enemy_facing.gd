@@ -41,6 +41,14 @@ func bind_sprite(sprite: Sprite2D) -> void:
 	apply_visual()
 
 
+## Cambia el offset de un sprite ya registrado, por ejemplo al cambiar de pose.
+func set_sprite_offset(sprite: Sprite2D, base_offset_x: float) -> void:
+	var i: int = _sprites.find(sprite)
+	if i >= 0:
+		_sprite_offsets[i] = base_offset_x
+		apply_visual()
+
+
 ## Registra un anclaje de arma o efecto. `forward_x` es la distancia hacia delante.
 func bind_anchor(anchor: Node2D, forward_x: float) -> void:
 	if anchor == null or _anchors.has(anchor):

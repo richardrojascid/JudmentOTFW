@@ -81,7 +81,7 @@ func facing_to_target() -> float:
 
 
 func _has_line_of_sight() -> bool:
-	if stats != null and (not stats.uses_line_of_sight or stats.flying):
+	if stats != null and (not stats.uses_line_of_sight or stats.flying or stats.is_miniboss):
 		return true
 	if target == null or host.get_world_2d() == null:
 		return false

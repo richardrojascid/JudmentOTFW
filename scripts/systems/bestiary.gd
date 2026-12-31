@@ -63,6 +63,11 @@ func defeat_count(enemy_id: String) -> int:
 	return int((_entries[enemy_id] as Dictionary).get("defeats", 0))
 
 
+func reload_from_save() -> void:
+	_seed_catalog()
+	_load_from_save()
+
+
 func reset_runtime() -> void:
 	_seed_catalog()
 	_persist()

@@ -11,14 +11,85 @@ const BENCHMARK_SCENE: String = "benchmark_v017.tscn"
 ## Con el guardado aislado todo queda en memoria: no se lee ni se escribe el disco.
 var isolated: bool = false
 var _memory: Dictionary = {}
+const TEST_SCENE: String = "test_runner.tscn"
+const LAB_DIR: String = "res://scenes/technical/"
+## Carpeta activa. La suite la desvía a una carpeta temporal en cualquier sistema.
+var save_dir: String = SAVE_DIR
+var _lab: Node
 
 
 func _ready() -> void:
 	for arg: String in OS.get_cmdline_args() + OS.get_cmdline_user_args():
 		if arg == "--isolated-save" or arg.ends_with(BENCHMARK_SCENE):
 			isolate()
+		elif arg.ends_with(TEST_SCENE):
+			use_test_sandbox()
 	if not isolated:
-		DirAccess.make_dir_recursive_absolute(SAVE_DIR)
+		DirAccess.make_dir_recursive_absolute(save_dir)
+	get_tree().node_added.connect(_on_node_added)
+
+
+## Guardado en disco aparte para pruebas: conserva la fusión de datos sin tocar la partida.
+func use_test_sandbox() -> void:
+	if save_dir != SAVE_DIR:
+		return
+	save_dir = "user://test_saves_%d" % OS.get_process_id()
+	_clear_dir(save_dir)
+	DirAccess.make_dir_recursive_absolute(save_dir)
+
+
+func drop_test_sandbox() -> void:
+	if save_dir != SAVE_DIR:
+		_clear_dir(save_dir)
+
+
+func _clear_dir(path: String) -> void:
+	if not DirAccess.dir_exists_absolute(path):
+		return
+	for file: String in DirAccess.get_files_at(path):
+		DirAccess.remove_absolute(path.path_join(file))
+	DirAccess.remove_absolute(path)
+
+
+## Los laboratorios trabajan en memoria. node_added llega antes que los hijos de la escena.
+func _on_node_added(node: Node) -> void:
+	if isolated or not node.scene_file_path.begins_with(LAB_DIR):
+		return
+	_lab = node
+	isolate()
+	_reload_services()
+	node.tree_exited.connect(_on_lab_exited.bind(node.get_instance_id()), CONNECT_ONE_SHOT)
+
+
+func _on_lab_exited(id: int) -> void:
+	if _lab == null or not is_instance_valid(_lab) or _lab.get_instance_id() == id:
+		_lab = null
+		end_isolation()
+		_reload_services()
+
+
+func _reload_services() -> void:
+	var bestiary: Node = get_node_or_null("/root/Bestiary")
+	if bestiary != null and bestiary.is_node_ready():
+		bestiary.call("reload_from_save")
+	var judgment: Node = get_node_or_null("/root/JudgmentSystem")
+	if judgment != null and judgment.is_node_ready():
+		judgment.call("load_from_save")
+
+
+## Partida nueva pedida por el jugador. Conserva una copia del guardado anterior.
+func start_new_game(slot: int = 0) -> String:
+	var backup: String = ""
+	var path: String = slot_path(slot)
+	if not isolated and FileAccess.file_exists(path):
+		backup = "%s/slot_%d.backup_%d.json" % [save_dir, slot, int(Time.get_unix_time_from_system())]
+		if DirAccess.copy_absolute(path, backup) != OK:
+			push_error("No se pudo respaldar el guardado; se conserva intacto.")
+			return "error"
+	delete_save(slot)
+	_reload_services()
+	EventBus.save_written.emit(slot, CURRENT_VERSION)
+	return backup
 
 
 func isolate() -> void:
@@ -32,7 +103,7 @@ func end_isolation() -> void:
 
 
 func slot_path(slot: int) -> String:
-	return "%s/slot_%d.json" % [SAVE_DIR, slot]
+	return "%s/slot_%d.json" % [save_dir, slot]
 
 
 func write_save(data: SaveGameData, replace_defeated_spawn_keys: bool = false) -> Error:

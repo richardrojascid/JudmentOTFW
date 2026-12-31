@@ -228,7 +228,10 @@ func get_ai_state_name() -> String:
 func is_executable() -> bool:
 	if health == null or health.max_health <= 0:
 		return false
-	if stun_timer > 0.0:
+	if _dead:
+		return false
+	# Un jefe solo se ejecuta con poca vida: un parry no basta para rematarlo.
+	if stun_timer > 0.0 and (stats == null or not stats.is_miniboss):
 		return true
 	return enemy_health.ratio() <= execute_health_ratio if enemy_health != null else false
 
@@ -403,6 +406,8 @@ func _on_depleted() -> void:
 	if _dead:
 		return
 	_dead = true
+	if animation != null:
+		animation.finish_herald()
 	if brain != null:
 		brain.on_death()
 	if combat != null:
@@ -427,7 +432,8 @@ func _persist_defeat() -> void:
 	var director := get_tree().get_first_node_in_group("encounter_director") as EncounterDirector
 	if director != null:
 		director.record_defeat(spawn_key)
-	if stats != null and stats.is_miniboss:
-		var save := SaveManager.read_save(0)
-		save.herald_defeated = true
-		SaveManager.write_save(save)
+	# La derrota del jefe la persiste únicamente su arena.
+
+
+func is_dead() -> bool:
+	return _dead

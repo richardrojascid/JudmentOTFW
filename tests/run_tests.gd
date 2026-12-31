@@ -8,6 +8,10 @@ var _passed: int = 0
 
 func _ready() -> void:
 	print("[tests] Inicio V0.1.8")
+	if SaveManager.save_dir == SaveManager.SAVE_DIR:
+		SaveManager.use_test_sandbox()
+		Bestiary.reload_from_save()
+		JudgmentSystem.load_from_save()
 	_clear_hotfix_save_flags()
 	_test_required_files()
 	_test_project_settings()
@@ -1186,11 +1190,16 @@ func _test_physics_flush_death_and_arena_reset() -> void:
 		await get_tree().process_frame
 		await get_tree().process_frame
 		await get_tree().physics_frame
-		_assert(arena.herald != null and is_instance_valid(arena.herald), "la arena reinicia al Heraldo tras la muerte")
+		_assert(not arena.active and arena.herald_count() == 0, "la arena cierra el intento tras la muerte")
 		alia.global_position = Vector2(80, 304)
 		await get_tree().physics_frame
 		await get_tree().physics_frame
 		_assert(arena._layer != null and not arena._layer.visible, "la barra del Heraldo no se ve lejos de la arena")
+		await get_tree().create_timer(1.0).timeout
+		alia.global_position = Vector2(1848, 304)
+		await get_tree().physics_frame
+		await get_tree().physics_frame
+		_assert(arena.has_herald(), "el Heraldo vuelve al reentrar tras reaparecer")
 		var foreground_layer := scene.get_node_or_null("World/DepthStage/Foreground") as CanvasItem
 		var foreground_sprite := scene.get_node_or_null("World/DepthStage/Foreground/ForegroundSprite") as CanvasItem
 		var foreground_plane := scene.find_child("ForegroundPlane", true, false) as CanvasItem
@@ -1476,6 +1485,7 @@ func _test_judgment_v015() -> void:
 
 
 func _finish() -> void:
+	SaveManager.drop_test_sandbox()
 	print("[tests] passed=%d failed=%d" % [_passed, _failures.size()])
 	if _failures.is_empty():
 		print("[tests] RESULT=OK")

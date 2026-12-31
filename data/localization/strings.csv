@@ -87,3 +87,8 @@ bestiary.dummy.name,Training dummy,Maniquí de prueba
 bestiary.dummy.desc,Lab target. Not a lore creature.,Objetivo de laboratorio. No es criatura de lore.
 bestiary.dummy.behavior,Does not attack.,No ataca.
 controls.hint,Move A/D Jump Space Attack J/K Dash L Block/Parry U Execute F,Pulsa A/D mover Espacio salto J/K atacar L dash U bloqueo/parry F ejecutar
+boss.herald.already_defeated,The Herald has already fallen in this save,El Heraldo ya cayó en esta partida
+boss.herald.replay_hint,F10 or Pause: fight the Herald again,F10 o Pausa: repetir el combate del Heraldo
+dev.replay_herald,Dev: fight the Herald again (F10),Desarrollo: repetir combate del Heraldo (F10)
+dev.new_game,Dev: new game,Desarrollo: partida nueva
+dev.new_game_confirm,Confirm: start over (a backup is kept),Confirmar: empezar de cero (se guarda copia)

@@ -235,7 +235,7 @@ func _dive_velocity(delta: float = 0.0) -> Vector2:
 ## Si ALIA se mete dentro del enemigo durante el aviso, este cede un paso hacia atrás.
 func _yield_space(_delta: float) -> void:
 	var target: Node2D = host.sensors.target
-	if target == null or stats.min_spacing <= 0.0 or stats.flying or stats.chase_speed <= 0.0:
+	if target == null or stats.min_spacing <= 0.0 or stats.flying or stats.is_miniboss or stats.chase_speed <= 0.0:
 		return
 	var ahead: float = (target.global_position.x - host.global_position.x) * host.movement.facing
 	if ahead > -4.0 and ahead < stats.min_spacing * 0.6 and _can_back_off():
@@ -324,8 +324,14 @@ func _tick_chase(_delta: float) -> void:
 			var hover_y := host.sensors.target.global_position.y - 24.0
 			host.velocity.y = clampf(hover_y - host.global_position.y, -stats.chase_speed, stats.chase_speed)
 	else:
+		var before: float = host.velocity.x
 		host.movement.chase(host.sensors.target, stats.chase_speed, host.sensors)
-	_hold_spacing()
+		if stats.is_miniboss:
+			_hold_spacing()
+			# Arranque y frenada graduales: el jefe comunica su peso.
+			host.velocity.x = move_toward(before, host.velocity.x, 260.0 * _delta)
+	if not stats.is_miniboss:
+		_hold_spacing()
 	if host.sensors.distance_to_target > stats.detect_radius * 1.35 or not host.sensors.can_see_target:
 		if not host.sensors.can_see_target:
 			_give_up()
