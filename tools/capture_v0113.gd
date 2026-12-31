@@ -199,13 +199,19 @@ func _herald() -> void:
 	if _alia != null:
 		_alia.scripted_axis = 0.0
 	await _seconds(2.4)
-	if arena != null and arena.herald != null and _alia != null:
-		_alia.global_position = arena.herald.global_position + Vector2(-28.0, 0.0)
-	for _hit in 3:
-		await _tap_key(KEY_J)
-		await _seconds(0.35)
-	await _seconds(0.8)
-	if arena != null and arena.herald != null:
+	var hits := 0
+	while arena != null and arena.herald != null and arena.herald.health != null and arena.herald.health.current_health > 40 and hits < 8:
+		if _alia != null:
+			_alia.global_position = arena.herald.global_position + Vector2(-24.0, 0.0)
+			_alia.set("_facing", 1.0)
+			var combat := _alia.get_node_or_null("AliaCombat") as AliaCombat
+			if combat != null:
+				combat.try_light_attack()
+		await _seconds(0.4)
+		hits += 1
+	print("[Capture] herald_hurt=", CombatFeedback.sfx_count("herald_hurt"), " golpes=", hits)
+	await _seconds(0.4)
+	if arena != null and arena.herald != null and arena.herald.health != null and arena.herald.health.current_health > 0:
 		arena.herald.receive_execute(9999)
 	await _seconds(1.6)
 	var crystal := _room.get_node_or_null("World/AbyssFireCrystal") as Node2D
@@ -217,6 +223,28 @@ func _herald() -> void:
 	await _seconds(2.2)
 	var after := SaveManager.read_save(0)
 	print("[Capture] cristal=", after.crystal_collected, " llama=", after.ability_unlocked)
+	if JudgmentSystem != null:
+		JudgmentSystem.state = JudgmentSystem.STATE_NEUTRAL
+	var seal := get_tree().get_first_node_in_group("fire_seal") as Node2D
+	if seal != null and _alia != null:
+		_alia.global_position = Vector2(seal.global_position.x - 70.0, 318.0)
+		_alia.set("_facing", 1.0)
+		await _seconds(0.5)
+		var flame := _alia.get_node_or_null("AbyssFlame") as AbyssFlame
+		if flame != null:
+			flame.cooldown_left = 0.0
+			if _alia.energy != null:
+				_alia.energy.current_energy = _alia.energy.max_energy
+			flame.try_fire(_alia)
+		await _seconds(1.1)
+		_alia.scripted_axis = 1.0
+		await _seconds(1.2)
+		_alia.scripted_axis = 0.0
+	var opened := false
+	if seal != null:
+		opened = bool(seal.get("opened"))
+	var guard := _room.get_node_or_null("World/Zone2Guard") if _room != null else null
+	print("[Capture] sello=", opened, " cierre=", guard != null, " zona2=", ResourceLoader.exists("res://scenes/world/ash_sanctuary.tscn"))
 
 
 func _enemies() -> void:

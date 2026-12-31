@@ -13,6 +13,7 @@ func run(host: Node, assert_fn: Callable) -> void:
 	_test_crystal_notice_source()
 	_test_zone2_still_planned()
 	await _test_weapon_switch_runtime()
+	await _test_herald_hurt_on_hit_and_execute()
 	AliaLoadout.set_weapon(AliaLoadout.WEAPON_BLADE, false)
 	SaveManager.delete_save(0)
 
@@ -40,7 +41,7 @@ func _test_weapons_and_flame() -> void:
 
 
 func _test_audio_assets() -> void:
-	for id: String in ["alia_step", "alia_swing", "alia_effort", "alia_hurt", "soldier_attack", "guardian_attack", "devourer_attack", "herald_attack"]:
+	for id: String in ["alia_step", "alia_swing", "alia_effort", "alia_hurt", "soldier_attack", "guardian_attack", "devourer_attack", "herald_attack", "herald_hurt"]:
 		var stream := CombatFeedback.sfx_stream(id)
 		_ok13(stream != null and stream.get_length() > 0.04, "el efecto %s carga" % id)
 	_ok13(ResourceLoader.exists(MusicDirector.COAST_PATH) and ResourceLoader.exists(MusicDirector.HERALD_PATH), "existen las dos piezas de música")
@@ -78,6 +79,48 @@ func _test_weapon_switch_runtime() -> void:
 		var box := combat.get_node_or_null("AttackHitboxes/LightHitbox") as HitboxComponent
 		_ok13(box != null and absf(box.position.x) < 23.0, "la daga acorta el alcance del golpe ligero")
 	AliaLoadout.set_weapon(AliaLoadout.WEAPON_BLADE, true)
+	await _close()
+	SaveManager.end_isolation()
+
+
+func _test_herald_hurt_on_hit_and_execute() -> void:
+	SaveManager.isolate()
+	await _open()
+	_tough()
+	_ok13(_alia_ref != null, "ALIA está en la Costa para el combate del Heraldo")
+	if _alia_ref == null:
+		await _close()
+		SaveManager.end_isolation()
+		return
+	_alia_ref.global_position = Vector2(1790.0, 318.0)
+	var arena := _room.get_node_or_null("World/HeraldArena") as HeraldArena
+	var waited := 0
+	while arena != null and (not arena.active or arena.herald == null) and waited < 240:
+		await _tick(1)
+		waited += 1
+	_ok13(arena != null and arena.herald != null, "el Heraldo aparece en la arena")
+	if arena == null or arena.herald == null:
+		await _close()
+		SaveManager.end_isolation()
+		return
+	var before := CombatFeedback.sfx_count("herald_hurt")
+	var combat := _alia_ref.get_node_or_null("AliaCombat") as AliaCombat
+	var landed := false
+	for _i in 8:
+		_alia_ref.global_position = arena.herald.global_position + Vector2(-24.0, 0.0)
+		_alia_ref.set("_facing", 1.0)
+		if combat != null:
+			combat.try_light_attack()
+		await _tick(24)
+		if CombatFeedback.sfx_count("herald_hurt") > before:
+			landed = true
+			break
+	_ok13(landed, "un golpe ligero al Heraldo dispara herald_hurt")
+	var after_hit := CombatFeedback.sfx_count("herald_hurt")
+	if arena.herald.health != null and arena.herald.health.current_health > 0:
+		arena.herald.receive_execute(9999)
+	await _tick(2)
+	_ok13(CombatFeedback.sfx_count("herald_hurt") > after_hit, "la ejecución del Heraldo también dispara herald_hurt")
 	await _close()
 	SaveManager.end_isolation()
 

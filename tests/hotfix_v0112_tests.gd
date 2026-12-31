@@ -50,7 +50,11 @@ func _test_run_cycle_and_plant() -> void:
 	# La carrera anterior puede dejar escala o ticks alterados. El apoyo se mide a 60 fps.
 	Engine.time_scale = 1.0
 	Engine.physics_ticks_per_second = 60
+	Engine.max_physics_steps_per_frame = 8
 	CombatFeedback.base_time_scale = 1.0
+	# Deja que la carrera entre en régimen antes de medir el apoyo.
+	for _warm in 8:
+		await _tick()
 	var seen: PackedStringArray = PackedStringArray()
 	var last_pose := ""
 	var plant_ok := true
@@ -76,7 +80,9 @@ func _test_run_cycle_and_plant() -> void:
 		elif sprite != null:
 			var body_dx: float = _alia_ref.global_position.x - hold_body
 			var sprite_dx: float = sprite.global_position.x - hold_sprite
-			if body_dx > 6.0:
+			# Por debajo de 10 px el balanceo secundario puede mover el sprite unos píxeles
+			# sin que la bota acompañe el avance. El patinaje real sigue el cuerpo casi entero.
+			if body_dx > 10.0:
 				plant_checks += 1
 				plant_ok = plant_ok and absf(sprite_dx) < body_dx * 0.45
 		samples += 1

@@ -314,7 +314,12 @@ func receive_execute(amount: int) -> void:
 	if health == null:
 		return
 	_last_source = &"player"
+	var before: int = health.current_health
 	health.apply_damage(maxi(amount, health.current_health))
+	var applied: int = before - health.current_health
+	# La ejecución no pasa por la hurtbox. Sin este aviso, el golpe final no suena.
+	if applied > 0:
+		_on_damaged_sfx(applied, &"player")
 
 
 func modify_incoming_damage(amount: int, hitbox: HitboxComponent) -> int:
@@ -448,7 +453,8 @@ func _on_player_parried(world_pos: Vector2) -> void:
 
 
 func _on_damaged_sfx(_amount: int, _source_team: StringName) -> void:
-	if CombatFeedback == null or stats == null or _dead:
+	# El golpe que mata llega cuando _dead ya está marcado. Ese golpe también tiene que oírse.
+	if CombatFeedback == null or stats == null:
 		return
 	match stats.enemy_id:
 		"ruin_guardian":

@@ -37,6 +37,7 @@ Cubiertos por `tests/hotfix_v0113_tests.gd`.
 - Cargan los efectos nuevos y las dos piezas de música
 - El aviso del cristal usa una capa propia y no se finge una zona 2
 - El cambio de arma queda guardado
+- Un golpe ligero y la ejecución del Heraldo disparan `herald_hurt`
 
 ## Criterios de aceptación V0.1.12
 

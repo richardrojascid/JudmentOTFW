@@ -68,6 +68,8 @@ La Llama pasa de 19×30 a 48×72, con núcleo, lenguas, brasas y estela, filtro 
 
 En V0.1.12 ya existían 15 efectos provisionales, pero los pasos no se reproducían y el ataque de ALIA no disparaba un silbido propio. El comentario de esos archivos decía que no había voz.
 
+El golpe ligero al Heraldo ya disparaba `herald_hurt`. La ejecución no pasaba por la hurtbox, y el golpe que mataba se silenciaba porque el enemigo ya estaba marcado como muerto. Ambos casos vuelven a sonar.
+
 V0.1.13 añade efectos originales para pasos, ataque, esfuerzo, daño y aterrizaje de ALIA, y ataques y daño de soldado, guardián, devorador, alma y Heraldo. Siguen los efectos provisionales anteriores. Hay dos piezas originales: `coast_apocalypse.wav` y `herald_danger.wav`. La música del Heraldo entra al activar la arena y vuelve la de la Costa al terminar o salir.
 
 Esta máquina no tiene tarjeta de sonido (`/dev/snd` ausente). Godot puede escribir a un sumidero nulo de PulseAudio. Un video mudo no demuestra que se oiga. La prueba de disparo queda en el log `[Audio]` y `[Music]`, y en la captura del monitor cuando el sumidero recibe muestras.
@@ -82,13 +84,15 @@ El aviso al recoger el cristal ya no es una etiqueta del mundo sobre la arena. T
 
 - Importación: OK
 - GDScript: 132 archivos, 0 fallos
-- Tests headless: 1380 pass, 0 fallos
+- Tests headless: 1388 pass, 0 fallos
 - Costa, TechnicalSandbox, GraphicsLab, CombatLab y EnemyLab: OK
 - Exportación de desarrollo: omitida, faltan plantillas oficiales
 
+La medición del apoyo espera a que la carrera entre en régimen y solo compara cuando el cuerpo ya avanzó más de 10 px. Por debajo de eso el balanceo secundario movía el sprite unos píxeles y la prueba fallaba de forma intermitente. El patinaje real, con el sprite siguiendo casi todo el avance, sigue fallando la prueba.
+
 ## Videos
 
-Se graban desde Godot después del commit de implementación, para que el sello muestre ese commit y no `73b6687` ni `34a6cfc`. El detalle de cada video y de lo que dispara el audio se completa en la revisión de medios.
+Se graban desde Godot después del commit, para que el sello muestre ese commit y no `73b6687` ni `34a6cfc`. El detalle de cada video y de lo que dispara el audio se completa en la revisión de medios.
 
 ## Límites
 

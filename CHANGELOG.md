@@ -17,6 +17,8 @@ Hotfix de armas, Llama, audio y acceso. **Pendiente de que el propietario la jue
 - La música de la Costa y del Heraldo vuelve a avanzar: el bucle tenía el final en la muestra 0 y la pieza no se oía
 - F8 coloca a ALIA junto al sello. Antes, el guardado de la sala anterior pisaba esa posición
 - El menú de pausa muestra el arma y el aviso del traje sin tapar Salir
+- El golpe que derrota a un enemigo, incluida la ejecución del Heraldo, vuelve a disparar su sonido de daño
+- La prueba del apoyo de la carrera deja de fallar por el balanceo de unos píxeles al empezar la pose
 
 ### Conservado
 

@@ -31,6 +31,7 @@
 - Efectos de ALIA y de las criaturas, y música original de Costa y Heraldo
 - El bucle de música fija el final en el largo real, para que la pieza avance y se oiga
 - El aviso del cristal deja de tapar el rótulo de la arena
+- El golpe final y la ejecución del Heraldo disparan `herald_hurt`
 - F8 conserva la posición junto al sello y la pausa muestra el arma sin tapar Salir
 - La carrera, los trajes nuevos y la zona 2 no se declaran terminados
 - Detalle en `docs/v0113-hotfix-report.md`
