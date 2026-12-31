@@ -1,0 +1,32 @@
+{
+  "atlases/platforms_foreground.png": {
+    "dimensions": [
+      1774,
+      887
+    ],
+    "mode": "RGBA",
+    "alpha_range": [
+      0,
+      255
+    ]
+  },
+  "atlases/gothic_ruins.png": {
+    "dimensions": [
+      1536,
+      1024
+    ],
+    "mode": "RGBA",
+    "alpha_range": [
+      0,
+      254
+    ]
+  },
+  "backgrounds/coast_panorama.png": {
+    "dimensions": [
+      1536,
+      1024
+    ],
+    "mode": "RGB",
+    "alpha_range": null
+  }
+}

@@ -1,0 +1,363 @@
+{
+ "version": "0.1.10",
+ "package": "V0.1.6",
+ "provisional": true,
+ "provenance": "Suministrado por el propietario en JudgmentOfTheFallenWings_Cinematic_Coast_V0.1.6.zip",
+ "license": "Recurso del propietario sin licencia declarada en el paquete. Confirmar derechos antes de publicar.",
+ "sha256": {
+  "backgrounds/coast_panorama.png": "20bfa5a46ce673545ea70b33e1565333c20293a2f5acadf03c8ea2185d13a6f4",
+  "atlases/gothic_ruins.png": "870dcdaa5d9b174619a6c650504826e24977fb8a6c2f9b9346d8b6dfb6e1e5b8",
+  "atlases/platforms_foreground.png": "1efaeb1782cfa42cb72a01ce90d2947e6c85107aa3c4ec05a31fb3212e36ac47",
+  "asset_manifest.json": "3a916588c8364d7aa5693ac2bca324b85610bc1e17c49cdc52831d795569d205",
+  "PROMPT_CURSOR.md": "fb258daac4b2d2092263f57350c145922cfed94a679e28cb5e17f87e292cfceb"
+ },
+ "panorama": {
+  "texture": "res://assets/cinematic_coast_v016/backgrounds/coast_panorama.png",
+  "size": [
+   1536,
+   1024
+  ],
+  "tileable": false,
+  "horizon_y": 725,
+  "moon": [
+   352,
+   143
+  ]
+ },
+ "atlases": {
+  "ruins": "res://assets/cinematic_coast_v016/atlases/gothic_ruins.png",
+  "terrain": "res://assets/cinematic_coast_v016/atlases/platforms_foreground.png"
+ },
+ "pieces": {
+  "arch": {
+   "region": [
+    23,
+    2,
+    455,
+    483
+   ],
+   "pivot": [
+    250,
+    481
+   ],
+   "atlas": "ruins"
+  },
+  "stained_wall": {
+   "region": [
+    534,
+    15,
+    484,
+    486
+   ],
+   "pivot": [
+    682,
+    497
+   ],
+   "light": [
+    822,
+    250
+   ],
+   "atlas": "ruins"
+  },
+  "tower": {
+   "region": [
+    1089,
+    1,
+    400,
+    485
+   ],
+   "pivot": [
+    1288,
+    482
+   ],
+   "atlas": "ruins"
+  },
+  "wreck": {
+   "region": [
+    16,
+    507,
+    464,
+    497
+   ],
+   "pivot": [
+    219,
+    1000
+   ],
+   "atlas": "ruins"
+  },
+  "stairs": {
+   "region": [
+    512,
+    583,
+    526,
+    416
+   ],
+   "pivot": [
+    762,
+    995
+   ],
+   "atlas": "ruins"
+  },
+  "lantern": {
+   "region": [
+    1160,
+    507,
+    285,
+    497
+   ],
+   "pivot": [
+    1271,
+    1000
+   ],
+   "light": [
+    1407,
+    701
+   ],
+   "atlas": "ruins"
+  },
+  "walkway": {
+   "region": [
+    7,
+    128,
+    708,
+    180
+   ],
+   "pivot": [
+    15,
+    146
+   ],
+   "surface": [
+    15,
+    146,
+    692
+   ],
+   "atlas": "terrain"
+  },
+  "ledge": {
+   "region": [
+    747,
+    127,
+    390,
+    185
+   ],
+   "pivot": [
+    755,
+    146
+   ],
+   "surface": [
+    755,
+    146,
+    374
+   ],
+   "atlas": "terrain"
+  },
+  "dock": {
+   "region": [
+    1168,
+    99,
+    599,
+    219
+   ],
+   "pivot": [
+    1176,
+    148
+   ],
+   "surface": [
+    1176,
+    148,
+    583
+   ],
+   "atlas": "terrain"
+  },
+  "pillar": {
+   "region": [
+    25,
+    339,
+    387,
+    511
+   ],
+   "pivot": [
+    218,
+    846
+   ],
+   "atlas": "terrain"
+  },
+  "rocks": {
+   "region": [
+    456,
+    512,
+    739,
+    325
+   ],
+   "pivot": [
+    730,
+    833
+   ],
+   "atlas": "terrain"
+  },
+  "banner": {
+   "region": [
+    1249,
+    398,
+    487,
+    452
+   ],
+   "pivot": [
+    1265,
+    475
+   ],
+   "atlas": "terrain"
+  },
+  "walk_bay": {
+   "atlas": "terrain",
+   "region": [
+    82,
+    126,
+    370,
+    166
+   ],
+   "pivot": [
+    82,
+    146
+   ],
+   "part": true,
+   "surface": [
+    82,
+    146,
+    370
+   ]
+  },
+  "walk_bay_b": {
+   "atlas": "terrain",
+   "region": [
+    296,
+    126,
+    354,
+    166
+   ],
+   "pivot": [
+    296,
+    146
+   ],
+   "part": true,
+   "surface": [
+    296,
+    146,
+    354
+   ]
+  },
+  "walk_cap_l": {
+   "atlas": "terrain",
+   "region": [
+    6,
+    126,
+    90,
+    182
+   ],
+   "pivot": [
+    6,
+    146
+   ],
+   "part": true,
+   "surface": [
+    6,
+    146,
+    90
+   ]
+  },
+  "walk_cap_r": {
+   "atlas": "terrain",
+   "region": [
+    636,
+    126,
+    80,
+    182
+   ],
+   "pivot": [
+    636,
+    146
+   ],
+   "part": true,
+   "surface": [
+    636,
+    146,
+    80
+   ]
+  },
+  "masonry": {
+   "atlas": "terrain",
+   "region": [
+    96,
+    196,
+    190,
+    94
+   ],
+   "pivot": [
+    96,
+    196
+   ],
+   "part": true
+  },
+  "block": {
+   "atlas": "terrain",
+   "region": [
+    1186,
+    222,
+    150,
+    84
+   ],
+   "pivot": [
+    1186,
+    222
+   ],
+   "part": true
+  },
+  "deck": {
+   "atlas": "terrain",
+   "region": [
+    1268,
+    128,
+    420,
+    90
+   ],
+   "pivot": [
+    1268,
+    148
+   ],
+   "part": true,
+   "surface": [
+    1268,
+    148,
+    420
+   ]
+  },
+  "chain": {
+   "atlas": "terrain",
+   "region": [
+    1288,
+    560,
+    22,
+    236
+   ],
+   "pivot": [
+    1288,
+    560
+   ],
+   "part": true
+  },
+  "cloth": {
+   "atlas": "terrain",
+   "region": [
+    1466,
+    486,
+    198,
+    366
+   ],
+   "pivot": [
+    1466,
+    486
+   ],
+   "part": true
+  }
+ }
+}
