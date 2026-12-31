@@ -14,6 +14,9 @@ signal hit_hurtbox(hurtbox: HurtboxComponent)
 @export var active: bool = false
 @export var attack_kind: StringName = &""
 
+## Golpe pesado: derriba a ALIA.
+@export var knockdown: bool = false
+
 var _hit_ids: Dictionary = {}
 var activation_id: int = 0
 

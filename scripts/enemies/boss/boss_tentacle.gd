@@ -96,6 +96,7 @@ func _ready() -> void:
 	hitbox.knockback_x = 90.0
 	hitbox.knockback_y = -160.0
 	hitbox.attack_kind = &"tentacles"
+	hitbox.knockdown = true
 	hitbox.collision_layer = 16
 	hitbox.collision_mask = 8
 	var shape: CollisionShape2D = CollisionShape2D.new()

@@ -356,6 +356,7 @@ func dev_replay() -> void:
 		player.global_position = Vector2(arena_left + 24.0, 316.0)
 		player.velocity = Vector2.ZERO
 		player.health.reset_health()
+		player.clear_reaction()
 		player.combat.reset_combat()
 		player.set("_facing", 1.0)
 	activate()

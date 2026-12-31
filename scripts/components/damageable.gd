@@ -13,6 +13,8 @@ var _hurtbox: HurtboxComponent
 var _health: HealthComponent
 var _last_hitbox: HitboxComponent
 var _last_activation_id: int = -1
+## Hitbox del golpe que se está aplicando. Null fuera de ese instante.
+var current_hitbox: HitboxComponent
 
 
 func _ready() -> void:
@@ -65,7 +67,9 @@ func _on_hit_received(hitbox: HitboxComponent) -> void:
 			parent.call("on_perfect_defense", hitbox)
 		return
 	_health.apply_damage(amount)
+	current_hitbox = hitbox
 	damaged.emit(amount, hitbox.team)
+	current_hitbox = null
 	if parent != null and parent.has_method("apply_knockback_from_hit"):
 		parent.call("apply_knockback_from_hit", hitbox)
 	if parent != null and parent.has_method("apply_stun_from_hit"):

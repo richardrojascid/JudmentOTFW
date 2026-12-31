@@ -43,6 +43,8 @@ var _glide_timer: float = 0.0
 var _land_timer: float = 0.0
 var _idle_timer: float = 0.0
 var _knockback_velocity: Vector2 = Vector2.ZERO
+var reaction: AliaHitReaction = AliaHitReaction.new()
+var _blocked_hit: bool = false
 var _respawn_pos: Vector2
 var _last_fall_speed: float = 0.0
 var _dash_is_air: bool = false
@@ -99,6 +101,11 @@ func _physics_process(delta: float) -> void:
 	if _hurt_iframes <= 0.0 and hurtbox != null and _move_state != MoveState.DASH:
 		if combat == null or not combat.is_dodging():
 			hurtbox.set_invulnerable(false)
+	reaction.tick_cooldown(delta)
+	if _hurt_iframes > 0.0 and hurtbox != null:
+		hurtbox.set_invulnerable(true)
+	if reaction.is_active() and _process_reaction(delta):
+		return
 	if _hurt_timer > 0.0:
 		_hurt_timer = maxf(_hurt_timer - delta, 0.0)
 		if _hurt_timer <= 0.0 and _move_state == MoveState.HURT:
@@ -142,7 +149,8 @@ func _physics_process(delta: float) -> void:
 		_process_horizontal(delta)
 		_try_jump()
 	if _knockback_velocity.length_squared() > 4.0:
-		velocity += _knockback_velocity
+		# El empuje sustituye a la velocidad horizontal; sumarlo cada cuadro lo acumulaba.
+		velocity.x = _knockback_velocity.x
 		_knockback_velocity = _knockback_velocity.lerp(Vector2.ZERO, clampf(delta * 8.0, 0.0, 1.0))
 	move_and_slide()
 	_resolve_one_way_platforms()
@@ -150,6 +158,38 @@ func _physics_process(delta: float) -> void:
 	_update_facing_sprite()
 	_update_move_state(was_on_floor)
 	_update_idle_timer(delta)
+
+
+func _process_reaction(delta: float) -> bool:
+	var was_down: bool = reaction.is_knockdown()
+	var g: float = movement_config.gravity if movement_config != null else 640.0
+	var max_fall: float = movement_config.max_fall_speed if movement_config != null else 520.0
+	_move_input = 0.0
+	_jump_buffer_timer = 0.0
+	_idle_timer = 0.0
+	if not reaction.tick(self, delta, g, max_fall):
+		_hurt_timer = 0.0
+		if _move_state == MoveState.HURT:
+			_move_state = MoveState.GROUND if is_on_floor() else MoveState.AIR
+		if was_down:
+			_hurt_iframes = maxf(_hurt_iframes, reaction.grace_sec)
+		if is_on_floor():
+			_air_jumps_left = movement_config.max_air_jumps if movement_config != null else 1
+			_air_dashes_left = movement_config.air_dashes_per_airtime if movement_config != null else 1
+			_used_double_jump = false
+			_glide_timer = 0.0
+		_last_fall_speed = 0.0
+		return false
+	if was_down:
+		_hurt_iframes = maxf(_hurt_iframes, reaction.grace_sec)
+		if hurtbox != null:
+			hurtbox.set_invulnerable(true)
+	_hurt_timer = maxf(_hurt_timer - delta, 0.0)
+	move_and_slide()
+	_resolve_one_way_platforms()
+	_recover_if_outside_map()
+	_update_facing_sprite()
+	return true
 
 
 func _process_combat_input() -> void:
@@ -412,7 +452,17 @@ func get_debug_state() -> String:
 
 func set_hurt_invulnerable(value: bool) -> void:
 	if hurtbox != null:
-		hurtbox.set_invulnerable(value)
+		# Terminar un dash o reiniciar el combate no anula la invulnerabilidad tras un golpe.
+		hurtbox.set_invulnerable(value or _hurt_iframes > 0.0 or _move_state == MoveState.DEAD)
+
+
+func clear_reaction() -> void:
+	reaction.reset()
+	_hurt_timer = 0.0
+	_hurt_iframes = 0.0
+	_knockback_velocity = Vector2.ZERO
+	if _move_state == MoveState.HURT:
+		_move_state = MoveState.GROUND if is_on_floor() else MoveState.AIR
 
 
 func _update_facing_sprite() -> void:
@@ -457,8 +507,13 @@ func _update_idle_timer(delta: float) -> void:
 
 func modify_incoming_damage(amount: int, _hitbox: HitboxComponent) -> int:
 	var mitigated := amount
+	_blocked_hit = false
 	if combat != null:
+		_blocked_hit = combat.is_blocking()
 		mitigated = combat.apply_block_mitigation(amount)
+	if mitigated <= 0:
+		# Un parry anula el daño en cualquier estado del Juicio.
+		return 0
 	if JudgmentSystem != null:
 		mitigated = JudgmentSystem.scale_incoming(mitigated)
 	return mitigated
@@ -473,6 +528,8 @@ func _ensure_judgment_visual() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if reaction.is_knockdown():
+		return
 	if event.is_action_pressed("judgment_ability") and JudgmentSystem != null:
 		JudgmentSystem.try_route_ability(self)
 
@@ -482,22 +539,48 @@ func on_perfect_defense(_hitbox: HitboxComponent) -> void:
 
 
 func apply_knockback_from_hit(hitbox: HitboxComponent) -> void:
-	if hitbox == null:
+	# La reacción ya se resolvió en _on_damaged.
+	if hitbox == null or reaction.is_active() or _move_state == MoveState.DEAD:
 		return
-	_knockback_velocity = Vector2(hitbox.knockback_x, -40.0)
+	_knockback_velocity = Vector2(hitbox.knockback_x, 0.0)
 
 
 func _on_damaged(amount: int, _team: StringName) -> void:
 	if amount <= 0:
 		return
+	if _move_state == MoveState.DEAD:
+		# El golpe letal no sustituye la muerte por una reacción.
+		EventBus.player_damaged.emit(amount, 0)
+		_persist_health()
+		return
+	var hitbox: HitboxComponent = damageable.current_hitbox if damageable != null else null
+	var dir: float = -_facing
+	if hitbox != null and hitbox.knockback_x != 0.0:
+		dir = signf(hitbox.knockback_x)
 	_hurt_timer = movement_config.hurt_lock_sec if movement_config != null else 0.22
 	_hurt_iframes = movement_config.hurt_i_frames_sec if movement_config != null else 0.45
-	_move_state = MoveState.HURT
-	_knockback_velocity = Vector2(-_facing * 80.0, -60.0)
+	_knockback_velocity = Vector2.ZERO
+	if _move_state == MoveState.DASH:
+		_dash_is_air = false
+		dash_ended.emit()
+	if hitbox != null and _blocked_hit:
+		# Bloquear absorbe el golpe sin soltar la guardia.
+		_hurt_timer = 0.0
+		_hurt_iframes = minf(_hurt_iframes, 0.2)
+		reaction.start_block(self, dir)
+	else:
+		_move_state = MoveState.HURT
+		if combat != null:
+			combat.reset_combat()
+		if hitbox != null and hitbox.knockdown and reaction.cooldown <= 0.0 and not reaction.is_knockdown():
+			_facing = -dir
+			reaction.start_heavy(self, dir)
+			_hurt_iframes = maxf(_hurt_iframes, reaction.grace_sec)
+		else:
+			reaction.start_light(self, dir, _hurt_timer)
+	_blocked_hit = false
 	if hurtbox != null:
 		hurtbox.set_invulnerable(true)
-	if combat != null:
-		combat.reset_combat()
 	EventBus.player_damaged.emit(amount, health.current_health if health != null else 0)
 	_persist_health()
 
@@ -505,8 +588,11 @@ func _on_damaged(amount: int, _team: StringName) -> void:
 func _on_health_depleted() -> void:
 	_move_state = MoveState.DEAD
 	velocity = Vector2.ZERO
+	clear_reaction()
 	if combat != null:
 		combat.reset_combat()
+	if hurtbox != null:
+		hurtbox.set_invulnerable(true)
 	EventBus.player_died.emit()
 	call_deferred("_respawn_after_death")
 
@@ -520,8 +606,7 @@ func _respawn_at(pos: Vector2) -> void:
 	global_position = pos
 	velocity = Vector2.ZERO
 	_move_state = MoveState.GROUND
-	_hurt_timer = 0.0
-	_hurt_iframes = 0.0
+	clear_reaction()
 	_land_timer = 0.0
 	_move_input = 0.0
 	locomotion_reset.emit()
@@ -600,6 +685,7 @@ func _recover_if_outside_map() -> void:
 	global_position = safe
 	velocity = Vector2.ZERO
 	_move_state = MoveState.GROUND
+	clear_reaction()
 	# Reaparecer fuera del mapa no borra derrotas ni el resto del progreso.
 	var save := SaveManager.read_save(0)
 	save.player_position_x = safe.x

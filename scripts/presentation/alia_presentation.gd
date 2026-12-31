@@ -85,6 +85,7 @@ var gait: AliaGait = AliaGait.new()
 var _turn_known: bool = false
 var _anchor_key: String = ""
 const COMBAT_CLIPS: PackedStringArray = ["light_1", "light_2", "light_3", "heavy", "air", "down", "block", "parry", "counter", "execute", "transform"]
+const REACTION_CLIPS: PackedStringArray = ["knockback", "knockdown_fall", "knockdown", "getup"]
 const IDLE_BREAKERS: PackedStringArray = ["move_left", "move_right", "move_down", "jump", "attack_light", "attack_heavy", "dash", "block", "execute", "interact", "judgment_ability"]
 
 
@@ -210,6 +211,15 @@ func _setup_organic_animation() -> void:
 	_alia.turned.connect(func(_dir: float) -> void: animator.notify_turn())
 	_alia.dash_started.connect(_on_dash_started)
 	_alia.locomotion_reset.connect(reset_locomotion)
+	_alia.reaction.phase_changed.connect(_on_reaction_phase)
+
+
+func _on_reaction_phase(phase: String) -> void:
+	if phase == "down":
+		motion_vfx.dust(_alia.global_position, 0.0, 8, 1.2)
+		secondary.notify("land", 1.0)
+		CombatFeedback.play_sfx("knockdown")
+		CombatFeedback.request_camera_shake(2.0, 0.15)
 
 
 func refresh_quality() -> void:
@@ -493,6 +503,8 @@ func _update_organic(delta: float) -> void:
 		next = "dash"
 	if _is_heavy_active():
 		next = "heavy"
+	if _alia != null and _alia.reaction.is_knockdown():
+		next = AliaHitReaction.clip_for(_alia.reaction.phase)
 	_update_idle(delta, next, axis)
 	if idle_controller.is_playing():
 		next = idle_controller.current
@@ -531,7 +543,7 @@ func _update_idle(delta: float, next: String, axis: float) -> void:
 			break
 	if _input_seen or absf(axis) > 0.05:
 		blocker = "input"
-	elif next == "hurt":
+	elif next == "hurt" or REACTION_CLIPS.has(next):
 		blocker = "damage"
 	elif not next in ["idle", "idle_alt"] or not _owner.is_on_floor():
 		blocker = "state"
@@ -678,6 +690,12 @@ func _render_clip(delta: float) -> void:
 			body_sprite.scale *= ratio
 			body_sprite.offset /= ratio
 	body_sprite.position = offset
+	# Inclinación provisional solo en las reacciones de daño.
+	var tilt_t: float = fmod(_clip_time, AliaAnimationLibrary.duration(_clip)) if manual else _clip_time
+	var tilt: Vector2 = AliaHitReaction.pose_tilt(_clip, tilt_t) if _clip == "hurt" or REACTION_CLIPS.has(_clip) else Vector2.ZERO
+	body_sprite.rotation = -tilt.x * shown
+	if tilt.x > 0.0:
+		body_sprite.position += Vector2(roundf(tilt.x * 14.0) * shown, -roundf(tilt.y))
 	if _look_back:
 		# El pivote del atlas no está en los pies: al mirar atrás se mantienen en su sitio.
 		var info: Dictionary = AliaAnimationLibrary.pose_data(_current_pose)
@@ -701,7 +719,7 @@ func _update_turn(delta: float, facing: float, velocity: Vector2) -> void:
 	var blocker: String = ""
 	if COMBAT_CLIPS.has(_clip):
 		blocker = "attack"
-	elif _clip in ["hurt", "death"]:
+	elif _clip in ["hurt", "death"] or REACTION_CLIPS.has(_clip):
 		blocker = "damage"
 	elif _clip == "dash":
 		blocker = "dash"

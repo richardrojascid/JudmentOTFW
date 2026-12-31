@@ -170,6 +170,7 @@ func start_attack(pattern: String, facing_sign: float) -> void:
 		hitbox.knockback_x = 90.0 * facing
 		hitbox.stun_sec = 0.0
 		hitbox.attack_kind = StringName(pattern)
+		hitbox.knockdown = pattern == "slam"
 		var reach := stats.attack_range if stats != null else 28.0
 		var shape_node := hitbox.get_node_or_null("CollisionShape2D") as CollisionShape2D
 		if stats != null and stats.weapon_rect.has_area() and shape_node != null and shape_node.shape is RectangleShape2D:
@@ -242,6 +243,7 @@ func _start_boss_attack(pattern: String) -> void:
 		hitbox.knockback_x = 100.0 * facing
 		hitbox.stun_sec = 0.0
 		hitbox.attack_kind = StringName(pattern)
+		hitbox.knockdown = true
 		var shape_node := hitbox.get_node_or_null("CollisionShape2D") as CollisionShape2D
 		if shape_node != null and shape_node.shape is RectangleShape2D:
 			var rect := shape_node.shape as RectangleShape2D
