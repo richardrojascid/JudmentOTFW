@@ -669,7 +669,8 @@ func _persist_health() -> void:
 
 
 func _room_scene_path() -> String:
-	var node: Node = self
+	# Empieza en el padre: la propia escena de ALIA no identifica la sala.
+	var node: Node = get_parent()
 	while node != null:
 		if node.scene_file_path != "":
 			return node.scene_file_path
@@ -688,8 +689,16 @@ func _recover_if_outside_map() -> void:
 		safe = SaveGameData.COSTA_RESPAWN
 	global_position = safe
 	velocity = Vector2.ZERO
+	if _move_state == MoveState.DASH:
+		_dash_timer = 0.0
+		_dash_is_air = false
+		dash_ended.emit()
 	_move_state = MoveState.GROUND
+	_last_fall_speed = 0.0
+	_glide_timer = 0.0
+	_jump_buffer_timer = 0.0
 	clear_reaction()
+	locomotion_reset.emit()
 	# Reaparecer fuera del mapa no borra derrotas ni el resto del progreso.
 	var save := SaveManager.read_save(0)
 	save.player_position_x = safe.x

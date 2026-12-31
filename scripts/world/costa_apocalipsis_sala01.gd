@@ -155,6 +155,7 @@ func _instance_scene(path: String, pos: Vector2) -> void:
 
 func _instance_blocked_entrance(pos: Vector2) -> void:
 	var body := StaticBody2D.new()
+	body.name = "BlockedEntrance"
 	body.global_position = pos
 	body.set_script(load("res://scripts/world/blocked_entrance.gd"))
 	var shape := CollisionShape2D.new()
@@ -163,6 +164,17 @@ func _instance_blocked_entrance(pos: Vector2) -> void:
 	shape.shape = rect
 	shape.position = Vector2(0, -40)
 	body.add_child(shape)
+	# Cierra el hueco entre la puerta y el suelo, desde el borde del muro de la arena.
+	var gap := CollisionShape2D.new()
+	gap.name = "LowerSeal"
+	var gap_rect := RectangleShape2D.new()
+	var floor_y: float = FLOOR_ROW * 16.0
+	var seal_left: float = 2010.0
+	var seal_right: float = ROOM_WIDTH_TILES * 16.0
+	gap_rect.size = Vector2(seal_right - seal_left, floor_y - pos.y)
+	gap.shape = gap_rect
+	gap.position = Vector2((seal_left + seal_right) * 0.5, (floor_y + pos.y) * 0.5) - pos
+	body.add_child(gap)
 	var label := Label.new()
 	label.name = "HintLabel"
 	label.position = Vector2(-40, -72)

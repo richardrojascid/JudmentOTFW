@@ -76,6 +76,9 @@ func _load_position_if_matching() -> void:
 		return
 	var loaded := Vector2(save.player_position_x, save.player_position_y)
 	if SaveGameData.is_playable_position(loaded, _scene_path):
+		if _scene_path == SaveGameData.COSTA_SCENE:
+			# Un guardado anterior podía quedar tras el cierre de la puerta derecha.
+			loaded.x = clampf(loaded.x, 8.0, 2000.0)
 		_player.global_position = loaded
 		_snap_camera()
 		return
