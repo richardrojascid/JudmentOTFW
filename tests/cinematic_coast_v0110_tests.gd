@@ -232,6 +232,11 @@ func _test_camera_model() -> void:
 	_ok(covered and jump < 0.03, "los sectores cubren todo el mapa y se mezclan sin saltos")
 	# Zona muerta vertical en un mundo alto.
 	_cam.set_world_limits(0, -1000, 2048, 1000)
+	# El cuerpo congelado conservaba el contacto con el suelo; la zona muerta actúa en el aire.
+	_alia_ref.global_position.y -= 8.0
+	_alia_ref.velocity = Vector2(0, -10)
+	_alia_ref.move_and_slide()
+	_alia_ref.velocity = Vector2.ZERO
 	_cam.snap_to_target()
 	var y0: float = _cam.target_position.y
 	_alia_ref.global_position.y -= 40.0
