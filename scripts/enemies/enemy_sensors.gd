@@ -57,7 +57,20 @@ func in_attack_range() -> bool:
 		var vertical_limit := 150.0 if stats.ranged else 56.0
 		var horizontal_limit := stats.attack_range + (18.0 if not stats.ranged else 8.0)
 		return dx <= horizontal_limit and dy <= vertical_limit
-	return distance_to_target <= (stats.engage_range if stats.engage_range > 0.0 else stats.attack_range)
+	return distance_to_target <= engage_distance()
+
+
+func engage_distance() -> float:
+	return stats.engage_range if stats.engage_range > 0.0 else stats.attack_range
+
+
+## Suelo bajo un punto. Devuelve Vector2.INF si no hay.
+func ground_below(at: Vector2, depth: float = 40.0) -> Vector2:
+	var query: PhysicsRayQueryParameters2D = PhysicsRayQueryParameters2D.create(at, at + Vector2(0, depth))
+	query.collision_mask = 1
+	query.exclude = [host.get_rid()]
+	var hit: Dictionary = host.get_world_2d().direct_space_state.intersect_ray(query)
+	return Vector2.INF if hit.is_empty() else hit["position"]
 
 
 func facing_to_target() -> float:

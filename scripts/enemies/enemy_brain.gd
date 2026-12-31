@@ -23,6 +23,11 @@ var _dive_direction: Vector2 = Vector2.ZERO
 const WATCH_DISTANCE: float = 96.0
 ## Distancia que ALIA debe moverse para que se reanude una persecución abandonada.
 const REENGAGE_SHIFT: float = 24.0
+## Recorrido máximo de una picada más allá del punto apuntado.
+const DIVE_OVERSHOOT: float = 14.0
+var _dive_left: float = 0.0
+var _backing_off: bool = false
+var state_duration: float = 0.0
 
 
 func setup(owner_enemy: EnemyBase, owner_stats: EnemyStats) -> void:
@@ -93,12 +98,13 @@ func tick(delta: float) -> void:
 			_tick_chase(delta)
 		BrainState.TELEGRAPH:
 			host.movement.stop_horizontal()
+			_yield_space(delta)
 			host.combat.begin_telegraph()
 			if timer <= 0.0:
 				_begin_attack()
 		BrainState.ATTACK:
 			if host.combat._pattern == "dive" and host.sensors.target != null:
-				host.velocity = _dive_velocity()
+				host.velocity = _dive_velocity(delta)
 			else:
 				host.movement.stop_horizontal()
 			if timer <= 0.0 and host.combat._active_timer <= 0.0:
@@ -214,17 +220,59 @@ func _release_facing() -> void:
 		facing_ctl.face_target(host.global_position.x, host.sensors.target.global_position.x)
 
 
-func _dive_velocity() -> Vector2:
-	var to_target: Vector2 = host.sensors.target.global_position - host.global_position
-	var dive_dir: Vector2 = to_target.normalized()
-	var facing_ctl: EnemyFacing = host.facing_controller
-	if facing_ctl != null and facing_ctl.locked:
-		# La picada conserva el lado comprometido. Si ALIA cruza, sigue la trayectoria inicial.
-		if to_target.x * facing_ctl.direction < 0.0:
-			dive_dir = _dive_direction
-		else:
-			_dive_direction = dive_dir
-	return dive_dir * 200.0
+## La picada sigue la trayectoria fijada al salir y termina poco después del punto apuntado.
+func _dive_velocity(delta: float = 0.0) -> Vector2:
+	if _dive_left <= 0.0:
+		if host.combat._active_timer > 0.0:
+			host.combat._active_timer = 0.0
+			host.combat.end_attack()
+		timer = 0.0
+		return Vector2.ZERO
+	_dive_left -= stats.dive_speed * delta
+	return _dive_direction * stats.dive_speed
+
+
+## Si ALIA se mete dentro del enemigo durante el aviso, este cede un paso hacia atrás.
+func _yield_space(_delta: float) -> void:
+	var target: Node2D = host.sensors.target
+	if target == null or stats.min_spacing <= 0.0 or stats.flying or stats.chase_speed <= 0.0:
+		return
+	var ahead: float = (target.global_position.x - host.global_position.x) * host.movement.facing
+	if ahead > -4.0 and ahead < stats.min_spacing * 0.6 and _can_back_off():
+		host.velocity.x = -host.movement.facing * stats.chase_speed * 0.8
+
+
+func _can_back_off() -> bool:
+	var back: float = -host.movement.facing
+	var probe: Vector2 = host.global_position + Vector2(back * 14.0, -10.0)
+	if absf(probe.x - host.home_position.x) > stats.chase_limit or probe.x < host.movement.patrol_min_x:
+		return false
+	if host.test_move(host.global_transform, Vector2(back * 6.0, 0.0)):
+		return false
+	return host.sensors.ground_below(probe) != Vector2.INF
+
+
+## Espera a distancia de arma en lugar de caminar hasta dentro de ALIA.
+func _hold_spacing() -> void:
+	var target: Node2D = host.sensors.target
+	if target == null or stats.ranged or stats.min_spacing <= 0.0:
+		return
+	var dx: float = absf(target.global_position.x - host.global_position.x)
+	if stats.flying:
+		if dx < stats.min_spacing:
+			host.movement.retreat(target, stats.chase_speed * 0.6)
+			host.velocity.y = clampf(target.global_position.y - 30.0 - host.global_position.y, -stats.chase_speed, stats.chase_speed)
+		elif dx < stats.attack_range and not host.combat.can_attack():
+			host.velocity.x = 0.0
+		return
+	if dx <= host.sensors.engage_distance() - 2.0:
+		host.movement.stop_horizontal()
+	if dx < stats.min_spacing:
+		_backing_off = true
+	elif dx >= stats.min_spacing + 6.0:
+		_backing_off = false
+	if _backing_off and not host.combat.can_attack() and _can_back_off():
+		host.velocity.x = -host.movement.facing * stats.move_speed
 
 
 func on_stagger() -> void:
@@ -252,6 +300,8 @@ func reset_brain() -> void:
 	host.stun_timer = 0.0
 	announced_pattern = ""
 	_dive_direction = Vector2.ZERO
+	_dive_left = 0.0
+	_backing_off = false
 	if host.facing_controller != null:
 		host.facing_controller.reset()
 	if stats != null and stats.is_miniboss:
@@ -275,6 +325,7 @@ func _tick_chase(_delta: float) -> void:
 			host.velocity.y = clampf(hover_y - host.global_position.y, -stats.chase_speed, stats.chase_speed)
 	else:
 		host.movement.chase(host.sensors.target, stats.chase_speed, host.sensors)
+	_hold_spacing()
 	if host.sensors.distance_to_target > stats.detect_radius * 1.35 or not host.sensors.can_see_target:
 		if not host.sensors.can_see_target:
 			_give_up()
@@ -290,6 +341,7 @@ func _tick_chase(_delta: float) -> void:
 		return
 	host.combat.blocking = false
 	if host.sensors.in_attack_range() and host.combat.can_attack():
+		_backing_off = false
 		var telegraph := stats.telegraph_sec
 		announced_pattern = _next_pattern()
 		if stats.is_miniboss:
@@ -330,7 +382,9 @@ func _begin_attack() -> void:
 	if pattern == "charge":
 		host.velocity.x = host.movement.facing * stats.chase_speed * 1.6
 	if pattern == "dive" and host.sensors.target != null:
-		_dive_direction = (host.sensors.target.global_position - host.global_position).normalized()
+		var aim: Vector2 = host.sensors.target.global_position + Vector2(0, -14.0) - host.global_position
+		_dive_left = aim.length() + DIVE_OVERSHOOT
+		_dive_direction = aim.normalized() if aim.length() > 1.0 else Vector2(host.movement.facing, 0.0)
 		_dive_direction.x = absf(_dive_direction.x) * host.movement.facing
 		host.velocity = _dive_velocity()
 
@@ -366,6 +420,12 @@ func _next_pattern() -> String:
 func _change_state(next: BrainState, duration: float = 0.0) -> void:
 	state = next
 	timer = duration
+	state_duration = duration
+
+
+## Avance de 0 a 1 del estado temporizado actual.
+func progress() -> float:
+	return clampf(1.0 - timer / state_duration, 0.0, 1.0) if state_duration > 0.0 else 0.0
 
 
 func notify_phase_from_health() -> void:

@@ -44,6 +44,15 @@ extends Resource
 @export var body_size: Vector2 = Vector2(14, 26)
 @export var sprite_offset: Vector2 = Vector2(0, -14)
 
+@export_group("Arma")
+## Zona del arma en el fotograma activo, mirando a la derecha y con origen en los pies.
+## Vacía usa la caja genérica de attack_range.
+@export var weapon_rect: Rect2 = Rect2()
+## Distancia mínima que el enemigo procura guardar con ALIA mientras espera.
+@export var min_spacing: float = 0.0
+## Velocidad y duración de la picada.
+@export var dive_speed: float = 200.0
+
 @export_group("Orientación")
 ## Lado al que mira el arte principal: -1 izquierda, +1 derecha, 0 simétrico.
 @export var sprite_native_facing: float = 1.0
@@ -68,7 +77,11 @@ static func _builtin(enemy_id: String) -> EnemyStats:
 	var stats := EnemyStats.new()
 	stats.enemy_id = enemy_id
 	if enemy_id == "condemned_soldier":
-		stats.engage_range = 25.0
+		stats.engage_range = 35.0
+		stats.min_spacing = 24.0
+		stats.weapon_rect = Rect2(8, -38, 36, 28)
+		stats.telegraph_sec = 0.5
+		stats.recovery_sec = 0.5
 	match enemy_id:
 		"winged_devourer":
 			stats.display_name_key = "bestiary.winged.name"
@@ -81,7 +94,11 @@ static func _builtin(enemy_id: String) -> EnemyStats:
 			stats.soul_drop = 3
 			stats.flying = true
 			stats.air_vulnerable = true
-			stats.telegraph_sec = 0.4
+			stats.telegraph_sec = 0.5
+			stats.attack_active_sec = 0.32
+			stats.dive_speed = 230.0
+			stats.min_spacing = 40.0
+			stats.weapon_rect = Rect2(-2, -22, 26, 38)
 			stats.recovery_sec = 0.55
 			stats.texture_path = "res://assets/provisional/v013/sprites/enemy_winged_provisional.png"
 			stats.portrait_path = "res://assets/provisional/v013/portraits/winged_portrait_provisional.png"
@@ -98,6 +115,9 @@ static func _builtin(enemy_id: String) -> EnemyStats:
 			stats.chase_speed = 38.0
 			stats.detect_radius = 150.0
 			stats.attack_range = 52.0
+			stats.engage_range = 44.0
+			stats.min_spacing = 30.0
+			stats.weapon_rect = Rect2(12, -36, 46, 36)
 			stats.resistance = 0.15
 			stats.soul_drop = 6
 			stats.telegraph_sec = 0.62

@@ -25,7 +25,7 @@ size = Vector2(10, 28)
 size = Vector2(12, 30)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_light"]
-size = Vector2(18, 14)
+size = Vector2(38, 26)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_heavy"]
 size = Vector2(24, 18)
@@ -150,7 +150,7 @@ owner_body_path = NodePath("..")
 [node name="AttackHitboxes" type="Node2D" parent="AliaCombat"]
 
 [node name="LightHitbox" type="Area2D" parent="AliaCombat/AttackHitboxes"]
-position = Vector2(14, -14)
+position = Vector2(23, -19)
 collision_layer = 16
 collision_mask = 8
 script = ExtResource("11")

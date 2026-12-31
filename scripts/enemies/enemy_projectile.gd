@@ -14,12 +14,15 @@ var _hitbox: HitboxComponent
 func _ready() -> void:
 	collision_layer = 16
 	collision_mask = 8
+	z_index = 7
 	monitoring = false
 	monitorable = false
 	_hitbox = HitboxComponent.new()
 	_hitbox.name = "Hitbox"
 	_hitbox.team = &"enemy"
 	_hitbox.damage = damage
+	_hitbox.attack_kind = &"bolt"
+	_hitbox.knockback_x = 70.0 * (-1.0 if direction.x < 0.0 else 1.0)
 	_hitbox.collision_layer = 16
 	_hitbox.collision_mask = 8
 	var shape := CollisionShape2D.new()
@@ -63,10 +66,24 @@ func _physics_process(delta: float) -> void:
 	if not active_bolt:
 		return
 	lifetime -= delta
-	global_position += direction * speed * delta
+	var next: Vector2 = global_position + direction * speed * delta
+	var query: PhysicsRayQueryParameters2D = PhysicsRayQueryParameters2D.create(global_position, next, 1)
+	if not get_world_2d().direct_space_state.intersect_ray(query).is_empty():
+		deactivate()
+		return
+	global_position = next
+	queue_redraw()
 	if lifetime <= 0.0:
 		deactivate()
 
 
 func _on_hit(_hurtbox: HurtboxComponent) -> void:
 	deactivate()
+
+
+func _draw() -> void:
+	if not active_bolt:
+		return
+	draw_circle(Vector2.ZERO, 7.0, Color(0.45, 0.7, 1.0, 0.25))
+	draw_circle(Vector2.ZERO, 4.0, Color(0.6, 0.85, 1.0, 0.6))
+	draw_line(Vector2.ZERO, -direction * 12.0, Color(0.5, 0.75, 1.0, 0.5), 3.0)

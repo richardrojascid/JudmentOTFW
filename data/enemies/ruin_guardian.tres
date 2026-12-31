@@ -32,3 +32,6 @@ body_size = Vector2(20, 32)
 sprite_offset = Vector2(0, -17)
 sprite_native_facing = -1.0
 facing_tolerance = 10.0
+engage_range = 44.0
+weapon_rect = Rect2(12, -36, 46, 36)
+min_spacing = 30.0

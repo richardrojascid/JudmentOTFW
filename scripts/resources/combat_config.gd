@@ -83,7 +83,7 @@ extends Resource
 @export var heavy_reach: float = 16.0
 @export var air_reach: float = 12.0
 @export var down_reach: float = 4.0
-@export var execute_reach: float = 28.0
+@export var execute_reach: float = 44.0
 @export var execute_health_ratio: float = 0.32
 
 @export_group("Energía")

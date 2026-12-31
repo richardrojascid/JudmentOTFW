@@ -178,6 +178,8 @@ func _test_ground_roaming() -> void:
 	soldier.reset_enemy()
 	soldier.set_physics_process(false)
 	_put(1444.0, 287.0)
+	# Con el alcance anterior pierde la visión antes de atacar: así se prueba la retirada.
+	soldier.stats.engage_range = 25.0
 	var retreats: int = 0
 	var last: EnemyBrain.BrainState = soldier.brain.state
 	for _f in 20 * 60:
@@ -186,6 +188,7 @@ func _test_ground_roaming() -> void:
 			retreats += 1
 		last = soldier.brain.state
 	_ok(retreats == 1 and last == EnemyBrain.BrainState.PATROL, "el soldado no alterna sin fin entre perseguir y regresar (retiradas: %d)" % retreats)
+	soldier.stats.engage_range = EnemyStats.for_id("condemned_soldier").engage_range
 	_put(soldier.global_position.x + 80.0)
 	for _f in 30:
 		soldier._physics_process(1.0 / 60.0)
@@ -278,7 +281,7 @@ func _test_combo_on_chaser() -> void:
 		_key(move, true)
 		for _f in 120:
 			await _tick()
-			if absf(enemy.global_position.x - _alia_ref.global_position.x) < 30.0:
+			if absf(enemy.global_position.x - _alia_ref.global_position.x) < 42.0:
 				break
 		_key(move, false)
 		await _chain(3)
@@ -314,7 +317,7 @@ func _test_combo_standing() -> void:
 			if enemy.get_ai_state_name() == "TELEGRAPH":
 				break
 		var gap: float = absf(enemy.global_position.x - _alia_ref.global_position.x)
-		_ok(chased and gap >= 21.0 and gap <= 25.0, "%s: el soldado se detiene dentro del alcance de J (%.1f px)" % [label, gap])
+		_ok(chased and gap >= 31.0 and gap <= 36.0, "%s: el soldado se detiene a distancia de su espada y dentro del alcance de J (%.1f px)" % [label, gap])
 		await _chain(3)
 		await _until_idle()
 		_ok(_seq() == "J1,J2,J3" and _view.light_slash.impact_count == 3 and _alia_ref.health.current_health == hp and absf(_alia_ref.global_position.x - start_x) < 1.0, "%s: con ALIA quieta conectan los tres golpes (%d impactos)" % [label, _view.light_slash.impact_count])
@@ -326,5 +329,5 @@ func _test_combo_standing() -> void:
 			if _alia_ref.health.current_health < hp:
 				break
 		var shape: RectangleShape2D = (enemy.combat.hitbox.get_node("CollisionShape2D") as CollisionShape2D).shape as RectangleShape2D
-		_ok(hp - _alia_ref.health.current_health == 10 and is_equal_approx(shape.size.x, 36.0), "%s: el soldado conserva el tamaño y el daño de su ataque" % label)
+		_ok(hp - _alia_ref.health.current_health == 10 and is_equal_approx(shape.size.x, enemy.stats.weapon_rect.size.x), "%s: el soldado conserva el daño y usa la caja de su espada" % label)
 		await _close()

@@ -19,6 +19,7 @@ var cooldown: float = 0.0
 var announced_pattern: String = ""
 var boss_profile: BossFightProfile
 var telegraph_view: BossTelegraphView
+var telegraph_mark: EnemyAttackVfx
 var _active_timer: float = 0.0
 var _pattern: String = "melee"
 var _projectile_pool: EnemyProjectilePool
@@ -67,6 +68,9 @@ func begin_telegraph() -> void:
 	if telegraph != null:
 		telegraph.visible = true
 		telegraph.modulate.a = 0.8
+		if telegraph_mark != null:
+			# La marca dibujada sustituye a la barra; el nodo conserva el estado.
+			telegraph.self_modulate.a = 0.0
 	if telegraph_view != null and announced_pattern != "":
 		var reach := boss_profile.melee_reach if boss_profile != null else 72.0
 		var radius := boss_profile.area_radius if boss_profile != null else 86.0
@@ -107,13 +111,18 @@ func start_attack(pattern: String, facing_sign: float) -> void:
 		hitbox.attack_kind = StringName(pattern)
 		var reach := stats.attack_range if stats != null else 28.0
 		var shape_node := hitbox.get_node_or_null("CollisionShape2D") as CollisionShape2D
-		if shape_node != null and shape_node.shape is RectangleShape2D:
+		if stats != null and stats.weapon_rect.has_area() and shape_node != null and shape_node.shape is RectangleShape2D:
+			# La caja coincide con el arma del fotograma activo y nunca cubre la espalda.
+			(shape_node.shape as RectangleShape2D).size = stats.weapon_rect.size
+			var center: Vector2 = stats.weapon_rect.get_center()
+			hitbox.position = Vector2(center.x * facing, center.y)
+		elif shape_node != null and shape_node.shape is RectangleShape2D:
 			var rect := shape_node.shape as RectangleShape2D
 			rect.size = Vector2(maxf(24.0, reach), 18.0)
 			hitbox.position = Vector2((rect.size.x * 0.5) * facing, -12.0)
 		else:
 			hitbox.position = Vector2(absf(hitbox.position.x) * facing, -12.0)
-		if pattern == "slam":
+		if pattern == "slam" and (stats == null or not stats.weapon_rect.has_area()):
 			# El golpe anunciado cubre el cuerpo de ALIA delante del atacante, no solo el suelo.
 			hitbox.position = Vector2(maxf(20.0, reach * 0.42) * facing, -12.0)
 		hitbox.set_active(true)
@@ -205,6 +214,9 @@ func _fire_bolt() -> void:
 	if target != null and absf(target.global_position.x - host.global_position.x) > 1.0:
 		facing = signf(target.global_position.x - host.global_position.x)
 	var origin := host.global_position + Vector2(12.0 * facing, -12.0)
+	if target != null and target.global_position.distance_to(host.global_position) < 32.0:
+		# A quemarropa nace en el cuerpo para no aparecer detrás de ALIA.
+		origin = host.global_position + Vector2(0, -12.0)
 	var dir := Vector2(facing, 0.0)
 	if target != null:
 		dir = (target.global_position + Vector2(0, -12) - origin).normalized()

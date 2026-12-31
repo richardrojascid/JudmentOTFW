@@ -182,7 +182,7 @@ func _build_components() -> void:
 		if animation.uses_herald_visual():
 			visual_h = EnemyAnimation.HERALD_TARGET_HEIGHT
 		else:
-			visual_h = float(VisualRecoveryCatalog.enemy_pose(enemy_id).get("target_height", stats.body_size.y))
+			visual_h = animation.visual_height
 		if telegraph != null:
 			telegraph.offset_top = -visual_h - 12.0
 			telegraph.offset_bottom = -visual_h - 4.0
@@ -207,6 +207,12 @@ func _build_components() -> void:
 	brain.name = "EnemyBrain"
 	add_child(brain)
 	brain.setup(self, stats)
+	if not stats.is_dummy and not stats.is_miniboss:
+		var mark: EnemyAttackVfx = EnemyAttackVfx.new()
+		mark.name = "AttackVfx"
+		add_child(mark)
+		mark.setup(self, animation.visual_height if animation.visual_height > 0.0 else stats.body_size.y)
+		combat.telegraph_mark = mark
 
 
 func get_facing_sign() -> float:
@@ -355,7 +361,7 @@ func _physics_process(delta: float) -> void:
 	if animation != null:
 		var vulnerable := combat.vulnerable if combat != null else false
 		var blocking := combat.blocking if combat != null else false
-		animation.tick(get_facing_sign(), get_ai_state_name(), is_executable(), blocking, vulnerable)
+		animation.tick(get_facing_sign(), get_ai_state_name(), is_executable(), blocking, vulnerable, delta)
 	if hurtbox != null and stats != null and stats.frontal_guard > 0.0:
 		hurtbox.invulnerable = false
 
