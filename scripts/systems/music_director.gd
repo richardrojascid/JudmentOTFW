@@ -1,0 +1,67 @@
+extends Node
+
+## Música original de la Costa y del combate con el Heraldo.
+
+const COAST_PATH := "res://assets/v0113/music/coast_apocalypse.wav"
+const HERALD_PATH := "res://assets/v0113/music/herald_danger.wav"
+
+var current_track: String = ""
+var coast_starts: int = 0
+var herald_starts: int = 0
+var herald_stops: int = 0
+var _player: AudioStreamPlayer
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_player = AudioStreamPlayer.new()
+	_player.name = "MusicPlayer"
+	_player.volume_db = -10.0
+	add_child(_player)
+	if EventBus != null:
+		EventBus.herald_arena_changed.connect(_on_arena)
+	call_deferred("play_coast")
+
+
+func play_coast() -> void:
+	_play("coast", COAST_PATH)
+	coast_starts += 1
+	print("[Music] coast")
+
+
+func play_herald() -> void:
+	_play("herald", HERALD_PATH)
+	herald_starts += 1
+	print("[Music] herald")
+
+
+func stop_herald() -> void:
+	if current_track != "herald":
+		return
+	herald_stops += 1
+	print("[Music] herald_stop")
+	play_coast()
+
+
+func _on_arena(active: bool) -> void:
+	if active:
+		play_herald()
+	else:
+		stop_herald()
+
+
+func _play(track: String, path: String) -> void:
+	if current_track == track and _player.playing:
+		return
+	if not ResourceLoader.exists(path):
+		print("[Music] missing ", path)
+		return
+	var stream := load(path) as AudioStream
+	if stream == null:
+		return
+	if stream is AudioStreamWAV:
+		(stream as AudioStreamWAV).loop_mode = AudioStreamWAV.LOOP_FORWARD
+	_player.stream = stream
+	_player.play()
+	current_track = track
+	print("[Audio] music_play ", track)

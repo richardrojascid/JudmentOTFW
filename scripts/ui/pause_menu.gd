@@ -9,6 +9,7 @@ var secondary_option: OptionButton
 var numbers_toggle: CheckButton
 var motion_toggle: CheckButton
 var parallax_toggle: CheckButton
+var weapon_option: OptionButton
 var dev_panel: PanelContainer
 var replay_button: Button
 var new_game_button: Button
@@ -26,6 +27,7 @@ func _ready() -> void:
 	if App.dev_unlock_all_abilities():
 		_build_dev_panel.call_deferred()
 	visibility_changed.connect(_reset_confirm)
+	visibility_changed.connect(_refresh_weapon_option)
 
 
 ## Opciones de desarrollo en una columna aparte, para no desbordar el menú.
@@ -66,6 +68,12 @@ func _reset_confirm() -> void:
 	_confirm_new_game = false
 	if new_game_button != null:
 		new_game_button.text = LocalizationService.t("dev.new_game")
+
+
+func _refresh_weapon_option() -> void:
+	if weapon_option == null or AliaLoadout == null or not visible:
+		return
+	weapon_option.select(maxi(AliaLoadout.WEAPONS.find(AliaLoadout.weapon_id), 0))
 
 
 func _on_replay_herald() -> void:
@@ -143,6 +151,19 @@ func _populate_options() -> void:
 		parallax_toggle.toggled.connect(SettingsManager.set_reduce_parallax)
 		shake_toggle.get_parent().add_child(parallax_toggle)
 		shake_toggle.get_parent().move_child(parallax_toggle, motion_toggle.get_index() + 1)
+		weapon_option = OptionButton.new()
+		weapon_option.name = "WeaponOption"
+		for id: String in AliaLoadout.WEAPONS:
+			weapon_option.add_item(LocalizationService.t("weapon.%s" % id))
+		weapon_option.select(maxi(AliaLoadout.WEAPONS.find(AliaLoadout.weapon_id), 0))
+		weapon_option.item_selected.connect(func(index: int) -> void: AliaLoadout.set_weapon(AliaLoadout.WEAPONS[index]))
+		shake_toggle.get_parent().add_child(weapon_option)
+		var outfit := Label.new()
+		outfit.name = "OutfitNote"
+		outfit.text = LocalizationService.t("settings.outfit_default")
+		outfit.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		outfit.add_theme_font_size_override("font_size", 10)
+		shake_toggle.get_parent().add_child(outfit)
 		var panel: Control = $Panel
 		panel.anchor_top = 0.03
 		panel.anchor_bottom = 0.97

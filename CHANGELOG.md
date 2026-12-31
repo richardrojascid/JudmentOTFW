@@ -1,5 +1,32 @@
 # Changelog
 
+## V0.1.13 — 2026-12-31
+
+Hotfix de armas, Llama, audio y acceso. **Pendiente de que el propietario la juegue.** No se declara aprobada.
+
+### Añadido
+
+- Daga Rápida, Aletazo Cortante y Espada Cadena, además de la espada celestial. Tab o pausa cambian el arma, el alcance y el daño, y el guardado lo conserva
+- Llama del Abismo de 48×72, con núcleo, lenguas, brasas y estela. El combate y el alcance que abre el sello no bajan
+- Efectos de pasos, ataque, esfuerzo, daño y aterrizaje de ALIA, y sonidos propios de soldados, guardianes, devoradores y del Heraldo
+- Música original de la Costa y música de peligro del Heraldo. La de jefe entra al empezar el combate y sale al terminar
+
+### Corregido
+
+- El aviso al recoger el cristal ya no tapa el rótulo de la arena
+
+### Conservado
+
+- El atlas aprobado de ALIA y las cuatro poses de carrera. El cruce de piernas sigue pendiente
+- F8 de prueba aislada y el cierre `Zone2Guard`. El Santuario de las Cenizas sigue planificado
+- La clave antigua `limited_wave_condemned_soldier_1540`
+
+### Pendiente
+
+- Poses aprobadas de la zancada opuesta
+- Trajes alternativos con sprites de la misma nitidez
+- Entrada jugable del Santuario cuando exista arte original suficiente
+
 ## V0.1.12 — 2026-12-31
 
 Hotfix de carrera de ALIA, reaparición de la oleada final y acceso de prueba a la zona 2. **Pendiente de que el propietario la juegue.** No se declara aprobada.

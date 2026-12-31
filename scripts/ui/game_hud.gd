@@ -14,12 +14,18 @@ var judgment_bar: ProgressBar
 var judgment_message: Label
 var portrait: AliaPortrait
 var backdrop: Panel
+var weapon_label: Label
+var weapon_icon: TextureRect
 
 
 func _ready() -> void:
 	layer = 10
 	_build_judgment_hud()
 	_build_portrait_layout()
+	_build_weapon_hud()
+	if AliaLoadout != null and not AliaLoadout.weapon_changed.is_connected(_on_weapon_changed):
+		AliaLoadout.weapon_changed.connect(_on_weapon_changed)
+		_on_weapon_changed(AliaLoadout.weapon_id)
 	EventBus.player_damaged.connect(_on_player_damaged)
 	EventBus.souls_changed.connect(_on_souls_changed)
 	EventBus.relic_collected.connect(_on_relic_collected)
@@ -171,6 +177,34 @@ func _update_health(current: int, maximum: int) -> void:
 		health_bar.value = current
 	if health_label != null:
 		health_label.text = "%d / %d" % [current, maximum]
+
+
+func _build_weapon_hud() -> void:
+	var root: Control = $Root
+	weapon_icon = TextureRect.new()
+	weapon_icon.name = "WeaponIcon"
+	weapon_icon.position = Vector2(8, 112)
+	weapon_icon.size = Vector2(24, 24)
+	weapon_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	weapon_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	weapon_icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	root.add_child(weapon_icon)
+	weapon_label = Label.new()
+	weapon_label.name = "WeaponLabel"
+	weapon_label.position = Vector2(36, 118)
+	weapon_label.add_theme_font_size_override("font_size", 8)
+	weapon_label.add_theme_color_override("font_color", Color(0.86, 0.9, 0.95, 1))
+	weapon_label.add_theme_constant_override("outline_size", 3)
+	root.add_child(weapon_label)
+
+
+func _on_weapon_changed(_weapon_id: String) -> void:
+	if AliaLoadout == null:
+		return
+	if weapon_label != null:
+		weapon_label.text = AliaLoadout.display_name()
+	if weapon_icon != null and ResourceLoader.exists(AliaLoadout.icon_path()):
+		weapon_icon.texture = load(AliaLoadout.icon_path()) as Texture2D
 
 
 func _build_judgment_hud() -> void:

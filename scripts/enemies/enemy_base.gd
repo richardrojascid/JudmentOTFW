@@ -62,6 +62,8 @@ func _ready() -> void:
 		Bestiary.discover(stats.enemy_id)
 	if health != null and not health.depleted.is_connected(_on_depleted):
 		health.depleted.connect(_on_depleted)
+	if damageable != null and not damageable.damaged.is_connected(_on_damaged_sfx):
+		damageable.damaged.connect(_on_damaged_sfx)
 	if EventBus != null and not EventBus.combat_parried.is_connected(_on_player_parried):
 		EventBus.combat_parried.connect(_on_player_parried)
 
@@ -443,6 +445,20 @@ func _on_player_parried(world_pos: Vector2) -> void:
 		return
 	if brain != null and brain.state in [EnemyBrain.BrainState.TELEGRAPH, EnemyBrain.BrainState.ATTACK]:
 		apply_stun(stats.stun_sec + 0.2)
+
+
+func _on_damaged_sfx(_amount: int, _source_team: StringName) -> void:
+	if CombatFeedback == null or stats == null or _dead:
+		return
+	match stats.enemy_id:
+		"ruin_guardian":
+			CombatFeedback.play_sfx("guardian_hurt")
+		"winged_devourer":
+			CombatFeedback.play_sfx("devourer_hurt")
+		"abyss_herald":
+			CombatFeedback.play_sfx("herald_hurt")
+		_:
+			CombatFeedback.play_sfx("soldier_hurt")
 
 
 func _on_depleted() -> void:

@@ -47,4 +47,4 @@ Custodio de la Llama Extinta, provisional y distinto del Heraldo. Dos fases, are
 7. Progresión
 8. QA
 
-Esta entrega de V0.1.12 no inicia ese greybox. El sello abierto sigue cerrado por `Zone2Guard`.
+Esta entrega de V0.1.13 no inicia ese greybox. El sello abierto sigue cerrado por `Zone2Guard`. Un borrador geométrico no se integró: no alcanza la nitidez de la Costa.

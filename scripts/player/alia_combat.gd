@@ -42,11 +42,17 @@ var _active_end: float = 0.0
 var _active_elapsed: float = 0.0
 var _recovery: float = 0.0
 var _hit_connected: bool = false
+var _blade_light_x: float = 23.0
+var _blade_light_size: Vector2 = Vector2(38, 26)
 
 
 func _ready() -> void:
 	if combat_config == null:
 		combat_config = load("res://data/player/alia_combat_default.tres") as CombatConfig
+	_store_blade_reach()
+	if AliaLoadout != null and not AliaLoadout.weapon_changed.is_connected(_on_weapon_changed):
+		AliaLoadout.weapon_changed.connect(_on_weapon_changed)
+		_apply_weapon_reach()
 	if owner_body_path != NodePath():
 		_owner = get_node_or_null(owner_body_path) as CharacterBody2D
 	if _owner == null:
@@ -168,7 +174,7 @@ func try_light_attack() -> bool:
 		start = combat_config.light3_active_start
 		ending = combat_config.light3_active_end
 		recovery = combat_config.recovery_light_3
-	_begin_attack(&"light", start, ending, recovery)
+	_begin_attack(&"light", start, ending, recovery * _recovery_scale())
 	var dmg := combat_config.light_damage
 	if _combo_index == 2:
 		dmg = combat_config.light_damage_2
@@ -176,7 +182,7 @@ func try_light_attack() -> bool:
 		dmg = combat_config.light_damage_3
 	if _mash_penalty:
 		dmg = maxi(1, int(round(float(dmg) * combat_config.mash_damage_scale)))
-	light_hitbox.damage = dmg
+	light_hitbox.damage = _scaled_damage(dmg)
 	var push: float = combat_config.knockback_light if _combo_index >= combat_config.light_hit_count else combat_config.knockback_light_chain
 	light_hitbox.knockback_x = push * _facing
 	light_hitbox.stun_sec = combat_config.stun_light_sec
@@ -202,8 +208,8 @@ func try_heavy_attack() -> bool:
 	var heavy_active := combat_config.heavy_active_end
 	if heavy_active > 0.28:
 		heavy_active = 0.24
-	_begin_attack(&"heavy", combat_config.heavy_windup, heavy_active, combat_config.recovery_heavy)
-	heavy_hitbox.damage = combat_config.heavy_damage
+	_begin_attack(&"heavy", combat_config.heavy_windup, heavy_active, combat_config.recovery_heavy * _recovery_scale())
+	heavy_hitbox.damage = _scaled_damage(combat_config.heavy_damage)
 	heavy_hitbox.knockback_x = combat_config.knockback_heavy * _facing
 	heavy_hitbox.stun_sec = combat_config.stun_heavy_sec
 	heavy_hitbox.hitstop_sec = combat_config.hitstop_heavy_sec
@@ -643,3 +649,36 @@ func _find_executable() -> Node2D:
 			best_dist = dist
 			best = enemy
 	return best
+
+
+func _scaled_damage(base: int) -> int:
+	var scale := AliaLoadout.damage_scale() if AliaLoadout != null else 1.0
+	return maxi(1, int(round(float(base) * scale)))
+
+
+func _recovery_scale() -> float:
+	return AliaLoadout.recovery_scale() if AliaLoadout != null else 1.0
+
+
+func _store_blade_reach() -> void:
+	if light_hitbox == null:
+		return
+	_blade_light_x = absf(light_hitbox.position.x)
+	var shape_node := light_hitbox.get_node_or_null("CollisionShape2D") as CollisionShape2D
+	if shape_node != null and shape_node.shape is RectangleShape2D:
+		shape_node.shape = (shape_node.shape as RectangleShape2D).duplicate()
+		_blade_light_size = (shape_node.shape as RectangleShape2D).size
+
+
+func _on_weapon_changed(_weapon_id: String) -> void:
+	_apply_weapon_reach()
+
+
+func _apply_weapon_reach() -> void:
+	if light_hitbox == null:
+		return
+	var reach := AliaLoadout.reach_scale() if AliaLoadout != null else 1.0
+	light_hitbox.position.x = _blade_light_x * reach * (1.0 if light_hitbox.position.x >= 0.0 else -1.0)
+	var shape_node := light_hitbox.get_node_or_null("CollisionShape2D") as CollisionShape2D
+	if shape_node != null and shape_node.shape is RectangleShape2D:
+		(shape_node.shape as RectangleShape2D).size = Vector2(_blade_light_size.x * reach, _blade_light_size.y)

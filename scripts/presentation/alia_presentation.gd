@@ -138,6 +138,8 @@ func _ready() -> void:
 			combat.attack_started.connect(_on_attack_started)
 		if combat.has_signal("attack_finished"):
 			combat.attack_finished.connect(_on_attack_finished)
+		if combat.has_signal("attack_started") and not combat.attack_started.is_connected(_on_attack_started_sfx):
+			combat.attack_started.connect(_on_attack_started_sfx)
 	EventBus.alia_form_changed.connect(_on_form_changed)
 	_setup_organic_animation()
 
@@ -800,6 +802,8 @@ func _on_step(foot: int, strength: float) -> void:
 	if _recovery and not point.is_empty():
 		at.x += AliaBodyRenderer.to_world(pose, point, _facing_sign()).x
 	footstep.emit(foot, at, strength)
+	if CombatFeedback != null:
+		CombatFeedback.play_sfx("alia_step", 0.08)
 	if _manual_clip == "" and motion_vfx != null and _clip == "run":
 		motion_vfx.dust(at, -_facing_sign(), 2, 0.5)
 
@@ -1173,6 +1177,11 @@ func _on_attack_started(kind: StringName) -> void:
 	# El impacto se dibuja solo cuando hay contacto real.
 	if CombatVfx != null and kind == &"down":
 		CombatVfx.spawn_down_wave(global_position)
+
+
+func _on_attack_started_sfx(_kind: StringName) -> void:
+	if CombatFeedback != null:
+		CombatFeedback.play_sfx("alia_swing", 0.05)
 
 
 func _on_attack_finished(_kind: StringName) -> void:

@@ -107,6 +107,13 @@ func _collect() -> void:
 	queue_free()
 
 
+func _hide_arena_labels() -> void:
+	if not is_inside_tree():
+		return
+	for node: Node in get_tree().get_nodes_in_group("arena_world_labels"):
+		(node as CanvasItem).visible = false
+
+
 func _glow_texture() -> GradientTexture2D:
 	var gradient := Gradient.new()
 	gradient.offsets = PackedFloat32Array([0.0, 1.0])
@@ -125,14 +132,31 @@ func _show_unlock_notice() -> void:
 	var host: Node = get_parent()
 	if host == null:
 		return
+	_hide_arena_labels()
+	var layer := CanvasLayer.new()
+	layer.name = "CrystalUnlockLayer"
+	layer.layer = 20
 	var notice := Label.new()
 	notice.name = "CrystalUnlockNotice"
 	notice.text = LocalizationService.t("crystal.unlocked")
-	notice.position = global_position + Vector2(-90, -78)
+	notice.position = Vector2(70, 64)
+	notice.size = Vector2(500, 28)
+	notice.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	notice.add_theme_font_size_override("font_size", 8)
 	notice.add_theme_color_override("font_color", Color(1.0, 0.82, 0.48))
 	notice.add_theme_color_override("font_outline_color", Color(0.05, 0.02, 0.04))
 	notice.add_theme_constant_override("outline_size", 3)
-	host.add_child(notice)
-	var timer := get_tree().create_timer(2.8)
-	timer.timeout.connect(notice.queue_free)
+	layer.add_child(notice)
+	host.add_child(layer)
+	var tree := get_tree()
+	var timer := tree.create_timer(2.8)
+	timer.timeout.connect(func() -> void:
+		if is_instance_valid(layer):
+			layer.queue_free()
+		if tree == null:
+			return
+		var arena := tree.get_first_node_in_group("herald_arena") as HeraldArena
+		var combat_on := arena != null and arena.active
+		for node: Node in tree.get_nodes_in_group("arena_world_labels"):
+			(node as CanvasItem).visible = not combat_on
+	)

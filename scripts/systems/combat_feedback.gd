@@ -13,10 +13,12 @@ var _shake_duration: float = 0.12
 var _shake_strength: float = 0.0
 var _camera_base: Vector2 = Vector2.ZERO
 var _shaking: bool = false
-## Efectos sintetizados provisionales (tools/generate_v019_sfx.py). No hay voz.
+## Efectos sintetizados provisionales. V0.1.13 añade pasos, esfuerzo y voces de criatura.
 const SFX_DIR: String = "res://assets/provisional/v019_sfx/"
+const SFX_DIR_V0113: String = "res://assets/v0113/sfx/"
 const SFX_PROVISIONAL: bool = true
-@export var sfx_volume_db: float = -8.0
+@export var sfx_volume_db: float = -3.0
+var play_log: PackedStringArray = PackedStringArray()
 ## Multiplicador global de la congelación de impacto.
 @export var hitstop_scale: float = 1.0
 var sfx_counts: Dictionary = {}
@@ -37,6 +39,8 @@ func _ready() -> void:
 func sfx_stream(id: String) -> AudioStream:
 	if not _sfx_cache.has(id):
 		var path: String = SFX_DIR + id + ".wav"
+		if not ResourceLoader.exists(path):
+			path = SFX_DIR_V0113 + id + ".wav"
 		_sfx_cache[id] = load(path) as AudioStream if ResourceLoader.exists(path) else null
 	return _sfx_cache[id]
 
@@ -47,6 +51,10 @@ func play_sfx(id: String, pitch_jitter: float = 0.06) -> void:
 		return
 	last_sfx = id
 	sfx_counts[id] = int(sfx_counts.get(id, 0)) + 1
+	play_log.append(id)
+	if play_log.size() > 80:
+		play_log.remove_at(0)
+	print("[Audio] sfx ", id, " count=", sfx_counts[id], " playing=", true)
 	var player: AudioStreamPlayer = _sfx_players[_sfx_next]
 	_sfx_next = (_sfx_next + 1) % _sfx_players.size()
 	player.stream = stream

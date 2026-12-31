@@ -1,8 +1,8 @@
-# Plan de pruebas — V0.1.12
+# Plan de pruebas — V0.1.13
 
 ## Objetivo
 
-Validar el hotfix V0.1.12: ciclo de carrera sin saltos de pose, apoyo de la bota, oleada guardada con clave antigua, F8 solo en desarrollo y zona 2 todavía planificada. La suite anterior sigue siendo obligatoria.
+Validar el hotfix V0.1.13: armas, Llama de 48×72, efectos y música, aviso del cristal, y los límites que siguen abiertos: carrera sin cruce, trajes no integrados y zona 2 planificada. La suite anterior, incluida V0.1.12, sigue siendo obligatoria.
 
 ## Entorno
 
@@ -26,6 +26,17 @@ Validar el hotfix V0.1.12: ciclo de carrera sin saltos de pose, apoyo de la bota
 12. Rendimiento aislado: `godot --path . res://tools/benchmark_v017.tscn -- --isolated-save`
 
 13. Traza de cámara: `godot --headless --path . --fixed-fps 60 res://tools/camera_probe_v0110.tscn -- csv=/ruta.csv cross=20 at=285`
+
+## Criterios de aceptación V0.1.13
+
+Cubiertos por `tests/hotfix_v0113_tests.gd`.
+
+- Hay cuatro armas y la espada actual conserva daño y alcance
+- La daga acorta el golpe ligero y la espada cadena llega más
+- La Llama mide 48×72 y su vida no baja
+- Cargan los efectos nuevos y las dos piezas de música
+- El aviso del cristal usa una capa propia y no se finge una zona 2
+- El cambio de arma queda guardado
 
 ## Criterios de aceptación V0.1.12
 

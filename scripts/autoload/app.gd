@@ -2,7 +2,7 @@ extends Node
 
 ## Punto de arranque de servicios. V0.1.2 registra combate evolucionado y habilidades.
 
-const GAME_VERSION: String = "0.1.12"
+const GAME_VERSION: String = "0.1.13"
 const GAME_TITLE: String = "Judgment of the Fallen Wings"
 const STUDIO_NAME: String = "Nexora Games"
 
@@ -21,6 +21,7 @@ func _ready() -> void:
 	_ensure_input_map()
 	print("[App] %s V%s (%s)" % [GAME_TITLE, GAME_VERSION, STUDIO_NAME])
 	print("[App] DEV_UNLOCK_ALL_ABILITIES=%s" % str(dev_unlock_all_abilities()))
+	print("[Audio] buses=", AudioServer.bus_count, " output_latency=", AudioServer.get_output_latency())
 
 
 ## F9 abre AnimationLab y F4 muestra las hitboxes de ALIA, solo en builds de desarrollo.
@@ -139,6 +140,7 @@ func _ensure_input_map() -> void:
 	_bind_keys("lab_enemy_next", [KEY_PERIOD])
 	_bind_keys("lab_spawn_encounter", [KEY_G])
 	_bind_keys("judgment_ability", [KEY_Q])
+	_bind_keys("weapon_cycle", [KEY_TAB])
 	_bind_joypad_button("jump", JOY_BUTTON_A)
 	_bind_joypad_button("glide", JOY_BUTTON_A)
 	_bind_joypad_button("attack_light", JOY_BUTTON_X)

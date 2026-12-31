@@ -358,6 +358,8 @@ func _try_jump() -> void:
 		if _move_state == MoveState.LAND:
 			_move_state = MoveState.AIR
 		jumped.emit(is_double)
+		if CombatFeedback != null:
+			CombatFeedback.play_sfx("alia_effort")
 
 
 func _try_dash() -> bool:
@@ -498,6 +500,8 @@ func _begin_land() -> void:
 	var threshold := movement_config.land_min_fall_speed if movement_config != null else 180.0
 	var recovery := movement_config.land_recovery_sec if movement_config != null else 0.1
 	landed.emit(_last_fall_speed)
+	if CombatFeedback != null and _last_fall_speed >= threshold:
+		CombatFeedback.play_sfx("alia_land", 0.04)
 	if _last_fall_speed >= threshold:
 		_land_timer = recovery
 		_move_state = MoveState.LAND
@@ -543,6 +547,9 @@ func _ensure_judgment_visual() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if reaction.is_knockdown():
 		return
+	if event.is_action_pressed("weapon_cycle") and AliaLoadout != null:
+		AliaLoadout.cycle_weapon()
+		return
 	if event.is_action_pressed("judgment_ability"):
 		# Q sigue siendo el Juicio cuando ese estado tiene habilidad. Si no, dispara la Llama.
 		var used_judgment: bool = JudgmentSystem != null and JudgmentSystem.try_route_ability(self)
@@ -566,6 +573,8 @@ func apply_knockback_from_hit(hitbox: HitboxComponent) -> void:
 func _on_damaged(amount: int, _team: StringName) -> void:
 	if amount <= 0:
 		return
+	if CombatFeedback != null:
+		CombatFeedback.play_sfx("alia_hurt", 0.04)
 	if _move_state == MoveState.DEAD:
 		# El golpe letal no sustituye la muerte por una reacción.
 		EventBus.player_damaged.emit(amount, 0)

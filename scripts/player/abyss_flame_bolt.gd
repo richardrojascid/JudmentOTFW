@@ -4,8 +4,9 @@ extends Area2D
 ## Proyectil de la Llama del Abismo. Avanza en suelo y en aire.
 ## El dibujo es una llama: lenguas, núcleo claro y cola ondulada.
 
-const TEX_W: int = 19
-const TEX_H: int = 30
+const TEX_W: int = 48
+const TEX_H: int = 72
+const TEXTURE_PATH: String = "res://assets/v0113/vfx/abyss_flame.png"
 
 var direction: float = 1.0
 var speed: float = 220.0
@@ -51,9 +52,9 @@ func _ready() -> void:
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	sprite.centered = true
 	sprite.z_index = 12
-	# Escala entera para que lenguas, núcleo y cola se lean en la vista normal.
-	sprite.scale = Vector2(2.0, 2.0)
-	sprite.position = Vector2(0, -20)
+	# La textura nueva es más alta. La escala deja un proyectil legible sin cambiar alcance ni daño.
+	sprite.scale = Vector2(1.0, 1.0)
+	sprite.position = Vector2(0, -22)
 	add_child(sprite)
 	_face_travel()
 
@@ -87,58 +88,17 @@ func _physics_process(delta: float) -> void:
 	queue_free()
 
 
-## Textura propia. Lenguas separadas, núcleo claro, base ancha y cola ondulada.
+## Textura propia: núcleo, lenguas, brasas y estela. El combate no cambia.
 static func flame_texture() -> ImageTexture:
-	var image := Image.create(TEX_W, TEX_H, false, Image.FORMAT_RGBA8)
-	image.fill(Color(0, 0, 0, 0))
-	# '.' vacío. k borde, r/o fuego, y/w núcleo. Cada fila tiene TEX_W caracteres.
-	# Tres lenguas separadas, núcleo vertical, base ancha y cola fina. No es un rombo ni un corazón.
-	var rows: PackedStringArray = PackedStringArray([
-		"...................",
-		"..........k........",
-		".........kok.......",
-		".........krok......",
-		"........krook......",
-		"...k....krook......",
-		"..kok...krook...k..",
-		"..krok..kroook.kok.",
-		"..krook.kroook.krok",
-		"...kook.krooookkook",
-		"...krookroooookook.",
-		"...kroooooooooork..",
-		"...kroooooyyyoork..",
-		"...krooooywwwyork..",
-		"...krooooywwwyork..",
-		"....krooooywyork...",
-		"....krooooyyyork...",
-		"....kroooooooork...",
-		".....kroooooork....",
-		".......krook.......",
-		"........krok.......",
-		".........krok......",
-		"..........krk......",
-		".........kok.......",
-		"........krk........",
-		"........kok........",
-		".........krk.......",
-		"..........kok......",
-		"...........kk......",
-		"...........k.......",
-	])
-	var palette := {
-		"k": Color(0.07, 0.02, 0.01, 1),
-		"r": Color(0.66, 0.11, 0.03, 1),
-		"o": Color(0.90, 0.31, 0.04, 1),
-		"y": Color(1.0, 0.66, 0.11, 1),
-		"w": Color(1.0, 0.98, 0.90, 1),
-	}
-	for y in TEX_H:
-		var row: String = rows[y]
-		for x in TEX_W:
-			var key: String = row.substr(x, 1)
-			if palette.has(key):
-				image.set_pixel(x, y, palette[key])
-	return ImageTexture.create_from_image(image)
+	if ResourceLoader.exists(TEXTURE_PATH):
+		var loaded := load(TEXTURE_PATH) as Texture2D
+		if loaded != null:
+			var image := loaded.get_image()
+			if image != null:
+				return ImageTexture.create_from_image(image)
+	var fallback := Image.create(TEX_W, TEX_H, false, Image.FORMAT_RGBA8)
+	fallback.fill(Color(0, 0, 0, 0))
+	return ImageTexture.create_from_image(fallback)
 
 
 func _on_hit(_hurtbox: HurtboxComponent) -> void:

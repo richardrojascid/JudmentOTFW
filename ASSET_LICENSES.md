@@ -27,6 +27,9 @@
 | `assets/combat_expressive_v0155/hud/alia_expression_reference.png` | Suministrado por el propietario en `JudgmentOfTheFallenWings_Combat_Expressive_HUD_V0.1.5.5.zip` | Recurso del propietario, sin licencia declarada en el paquete. Provisional | Cinco expresiones recortadas con `AtlasTexture`. Original intacto |
 | `assets/references/iria/**` | Carpeta de IRIA | N/A | `hermana de ALIA.png` y `Hermana de ALIA foto .png` no estaban en el zip |
 | `assets/provisional/v019_sfx/*.wav` | Sintetizados para este proyecto con `tools/generate_v019_sfx.py` | Original del proyecto | 15 efectos provisionales, sin voz |
+| `assets/v0113/sfx/*.wav` | Sintetizados para este proyecto con `tools/generate_v0113_assets.py` | Original del proyecto | Pasos, ataques, daño y esfuerzo provisionales |
+| `assets/v0113/music/*.wav` | Sintetizadas para este proyecto con `tools/generate_v0113_assets.py` | Original del proyecto | Costa y combate del Heraldo. Sin música ajena |
+| `assets/v0113/weapons/*.png` y `assets/v0113/vfx/abyss_flame.png` | Dibujados para este proyecto con `tools/generate_v0113_assets.py` | Original del proyecto | Iconos de arma y Llama. No sustituyen el atlas de ALIA |
 | `assets/characters/enemies/shaders/enemy_light.gdshader` | Creado para este proyecto | Original del proyecto | Iluminación de enemigos |
 | `assets/cinematic_coast_v016/backgrounds/coast_panorama.png` | Suministrado por el propietario en `JudgmentOfTheFallenWings_Cinematic_Coast_V0.1.6.zip` | Recurso del propietario, sin licencia declarada en el paquete. Provisional | Panorámica 1536×1024, no repetible. Original intacto |
 | `assets/cinematic_coast_v016/atlases/gothic_ruins.png` | Suministrado por el propietario en `JudgmentOfTheFallenWings_Cinematic_Coast_V0.1.6.zip` | Recurso del propietario, sin licencia declarada en el paquete. Provisional | Seis piezas de arquitectura recortadas con `AtlasTexture`. Original intacto |

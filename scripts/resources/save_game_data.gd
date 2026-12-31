@@ -3,7 +3,7 @@ extends Resource
 
 ## Contenedor versionado del guardado local. V0.0.2 añade posición de sala/sandbox.
 
-const CURRENT_VERSION: int = 7
+const CURRENT_VERSION: int = 8
 
 @export var version: int = CURRENT_VERSION
 @export var slot: int = 0
@@ -39,6 +39,7 @@ const CURRENT_VERSION: int = 7
 @export var judgment_condemned_souls: PackedStringArray = PackedStringArray()
 @export var judgment_absorbed_souls: PackedStringArray = PackedStringArray()
 @export var judgment_abilities: PackedStringArray = PackedStringArray()
+@export var equipped_weapon: String = "blade"
 
 
 func to_dictionary() -> Dictionary:
@@ -77,6 +78,7 @@ func to_dictionary() -> Dictionary:
 		"judgment_condemned_souls": Array(judgment_condemned_souls),
 		"judgment_absorbed_souls": Array(judgment_absorbed_souls),
 		"judgment_abilities": Array(judgment_abilities),
+		"equipped_weapon": equipped_weapon,
 	}
 
 
@@ -116,6 +118,7 @@ static func from_dictionary(data: Dictionary) -> SaveGameData:
 	save.judgment_condemned_souls = PackedStringArray(data.get("judgment_condemned_souls", []))
 	save.judgment_absorbed_souls = PackedStringArray(data.get("judgment_absorbed_souls", []))
 	save.judgment_abilities = PackedStringArray(data.get("judgment_abilities", []))
+	save.equipped_weapon = str(data.get("equipped_weapon", "blade"))
 	return save
 
 

@@ -66,6 +66,10 @@ Estado: **implementada; pendiente de confirmación del propietario.** Detalle en
 
 Estado: **implementada; pendiente de confirmación del propietario.** No se declara aprobada. Detalle en `docs/v0163-signature-pixel-art-report.md`. La zona 2 queda planificada en `docs/v017-ash-sanctuary-plan.md`.
 
+## V0.1.13 — Hotfix de armas, Llama, audio y acceso
+
+Estado: **implementada; pendiente de confirmación del propietario.** No se declara aprobada. La carrera sigue sin cruce, los trajes nuevos no están integrados y el Santuario sigue planificado. Detalle en `docs/v0113-hotfix-report.md`.
+
 ## V0.1.12 — Hotfix de carrera y acceso de prueba a la zona 2
 
 Estado: **implementada; pendiente de confirmación del propietario.** No se declara aprobada. El cruce de piernas espera poses nuevas. El Santuario sigue planificado. Detalle en `docs/hotfix-alia-run-zone2-report.md`.

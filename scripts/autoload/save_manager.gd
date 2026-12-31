@@ -88,6 +88,9 @@ func start_new_game(slot: int = 0) -> String:
 			return "error"
 	delete_save(slot)
 	_reload_services()
+	var loadout: Node = get_node_or_null("/root/AliaLoadout")
+	if loadout != null and loadout.has_method("reload_from_save"):
+		loadout.call("reload_from_save")
 	EventBus.save_written.emit(slot, CURRENT_VERSION)
 	return backup
 
@@ -221,6 +224,10 @@ func migrate(data: SaveGameData) -> SaveGameData:
 			if not data.crystal_collected:
 				data.crystal_pending = true
 		data.version = 7
+	if data.version < 8:
+		if data.equipped_weapon == "":
+			data.equipped_weapon = "blade"
+		data.version = 8
 	if data.version < CURRENT_VERSION:
 		data.version = CURRENT_VERSION
 	return data

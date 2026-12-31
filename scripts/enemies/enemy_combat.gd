@@ -32,6 +32,22 @@ var tentacles: Array = []
 var _hazards_prepared: bool = false
 
 
+func _attack_sfx() -> String:
+	if stats == null:
+		return "soldier_attack"
+	match stats.enemy_id:
+		"ruin_guardian":
+			return "guardian_attack"
+		"winged_devourer":
+			return "devourer_attack"
+		"abyss_herald":
+			return "herald_attack"
+		"wandering_soul":
+			return "soul_attack"
+		_:
+			return "soldier_attack"
+
+
 func setup(owner_body: CharacterBody2D, owner_stats: EnemyStats, owner_hitbox: HitboxComponent, owner_telegraph: ColorRect) -> void:
 	host = owner_body
 	stats = owner_stats
@@ -158,6 +174,8 @@ func start_attack(pattern: String, facing_sign: float) -> void:
 	facing = facing_sign if facing_sign != 0.0 else facing
 	hide_telegraph()
 	attack_started.emit(pattern)
+	if CombatFeedback != null and stats != null:
+		CombatFeedback.play_sfx(_attack_sfx())
 	if stats != null and stats.is_miniboss and BossPatternCatalog.is_boss_pattern(pattern):
 		_start_boss_attack(pattern)
 		return

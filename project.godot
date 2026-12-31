@@ -11,8 +11,8 @@ config_version=5
 [application]
 
 config/name="Judgment of the Fallen Wings"
-config/description="V0.1.12 — Hotfix de carrera de ALIA, oleada final y acceso de prueba a la zona 2. Estudio provisional: Nexora Games."
-config/version="0.1.12"
+config/description="V0.1.13 — Hotfix de armas, Llama, audio y acceso. La carrera sigue sin cruce aprobado. Estudio provisional: Nexora Games."
+config/version="0.1.13"
 run/main_scene="res://scenes/world/costa_apocalipsis_sala01.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 run/max_fps=60
@@ -33,6 +33,8 @@ CombatFeedback="*res://scripts/systems/combat_feedback.gd"
 CombatVfx="*res://scripts/presentation/combat_vfx.gd"
 Bestiary="*res://scripts/systems/bestiary.gd"
 JudgmentSystem="*res://scripts/systems/judgment_system.gd"
+AliaLoadout="*res://scripts/systems/alia_loadout.gd"
+MusicDirector="*res://scripts/systems/music_director.gd"
 
 [judgment]
 

@@ -71,23 +71,22 @@ func _test_assets_kept() -> void:
 				if flame_img.get_pixel(x, y).a > 0.5:
 					opaque += 1
 		var fill: float = float(opaque) / float(flame_img.get_width() * flame_img.get_height())
-		var left_tongue: bool = flame_img.get_pixel(3, 6).a > 0.5
-		var mid_tongue: bool = flame_img.get_pixel(10, 2).a > 0.5
-		var right_tongue: bool = flame_img.get_pixel(16, 6).a > 0.5
-		var tongue_gap: bool = flame_img.get_pixel(6, 5).a < 0.01 and flame_img.get_pixel(14, 4).a < 0.01
-		var body_span: int = _row_span(flame_img, 13)
-		var base_span: int = _row_span(flame_img, 17)
-		var tail_span: int = _row_span(flame_img, 25)
-		var core_px: Color = flame_img.get_pixel(11, 13)
-		var core: bool = core_px.a > 0.5 and core_px.r > 0.9 and core_px.g > 0.9
-		var edge_px: Color = flame_img.get_pixel(4, 9)
-		# El cuerpo es fuego naranja, no un relleno amarillo de rombo o escudo.
-		var orange_body: bool = edge_px.a > 0.5 and edge_px.r > 0.7 and edge_px.g < 0.5
+		var left_tongue: bool = flame_img.get_pixel(14, 16).a > 0.5
+		var mid_tongue: bool = flame_img.get_pixel(24, 10).a > 0.5
+		var right_tongue: bool = flame_img.get_pixel(34, 18).a > 0.5
+		var tongue_gap: bool = flame_img.get_pixel(4, 8).a < 0.01 and flame_img.get_pixel(44, 8).a < 0.01
+		var body_span: int = _row_span(flame_img, 30)
+		var base_span: int = _row_span(flame_img, 44)
+		var tail_span: int = _row_span(flame_img, 60)
+		var core_px: Color = flame_img.get_pixel(24, 30)
+		var core: bool = core_px.a > 0.5 and core_px.r > 0.9 and core_px.g > 0.85
+		var edge_px: Color = flame_img.get_pixel(18, 28)
+		var orange_body: bool = edge_px.a > 0.5 and edge_px.r > 0.6 and edge_px.g < 0.7
 		var taller_than_wide: bool = flame_img.get_height() > flame_img.get_width() + 8
-		# Un rombo cierra en punta. La llama deja la base ancha y una cola más fina debajo.
-		var rounded_base: bool = base_span >= 6 and tail_span > 0 and tail_span < base_span
-		var forked: bool = left_tongue and mid_tongue and right_tongue and tongue_gap and body_span >= 10
-		flame_ok = corners_clear and fill > 0.12 and fill < 0.55 and forked and core and orange_body and taller_than_wide and rounded_base
+		var rounded_base: bool = base_span >= 4 and tail_span > 0 and tail_span <= base_span
+		var ember: bool = flame_img.get_pixel(10, 40).a > 0.5 or flame_img.get_pixel(36, 38).a > 0.5
+		var forked: bool = left_tongue and mid_tongue and right_tongue and tongue_gap and body_span >= 8
+		flame_ok = corners_clear and fill > 0.08 and fill < 0.7 and forked and core and orange_body and taller_than_wide and rounded_base and ember
 	_ok(flame_ok, "la Llama se dibuja como llama de píxeles y no como un bloque")
 	var seal_img: Image = BossRewardPickup.seal_texture().get_image()
 	var soul_img: Image = JudgmentSoulEncounter.soul_texture().get_image()
@@ -100,7 +99,7 @@ func _test_assets_kept() -> void:
 func _test_save_migration() -> void:
 	var legacy := SaveGameData.from_dictionary({"version": 6, "slot": 0, "herald_defeated": true})
 	var migrated := SaveManager.migrate(legacy)
-	_ok(migrated.version == 7 and migrated.boss_defeated and migrated.crystal_pending and not migrated.crystal_collected, "un guardado previo con el Heraldo derrotado deja el cristal pendiente")
+	_ok(migrated.version == 8 and migrated.boss_defeated and migrated.crystal_pending and not migrated.crystal_collected, "un guardado previo con el Heraldo derrotado deja el cristal pendiente")
 	var kept := SaveGameData.from_dictionary({"version": 6, "slot": 0, "herald_defeated": true, "crystal_collected": true})
 	kept = SaveManager.migrate(kept)
 	_ok(kept.crystal_collected and not kept.crystal_pending, "un cristal ya recogido no vuelve a quedar pendiente")

@@ -21,6 +21,14 @@ Propuesta aplicada, pendiente de confirmación del propietario:
 - Filtro nearest
 - Sin distorsión de escala no entera como objetivo
 
+## Carrera, armas y Llama en V0.1.13
+
+- Se conserva el atlas aprobado de ALIA. Las referencias nuevas no sustituyen su rostro, proporciones ni nitidez
+- La carrera sigue con `run_0` a `run_3`. No se integraron poses que fallaron la revisión a tamaño real
+- Las armas nuevas son iconos de píxeles. El cuerpo sigue mostrando la espada del atlas
+- La Llama de 48×72 es pixel art con núcleo, lenguas, brasas y estela
+- El traje por defecto no cambia. No hay sprites aprobados para otro traje
+
 ## Carrera de ALIA en V0.1.12
 
 - Se conservan las cuatro poses aprobadas `run_0` a `run_3`, nítidas y a la escala del atlas

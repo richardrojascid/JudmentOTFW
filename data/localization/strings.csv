@@ -101,3 +101,9 @@ world.seal_needs_flame,The seal yields to the Abyss Flame (Q),El sello cede ante
 world.seal_open_planned,Seal open. The Ash Sanctuary is still planned.,Sello abierto. El Santuario de las Cenizas sigue planificado.
 world.zone2_test,Test session. The Ash Sanctuary is still planned. F8 restarts. F6 returns to the Coast.,Sesión de prueba. El Santuario de las Cenizas sigue planificado. F8 reinicia. F6 vuelve a la Costa.
 ability.abyss_flame,Abyss Flame,Llama del Abismo
+weapon.blade,Celestial blade,Espada celestial
+weapon.dagger,Quick dagger,Daga Rápida
+weapon.wing_slash,Cutting wing,Aletazo Cortante
+weapon.chain_sword,Chain sword,Espada Cadena
+settings.outfit_default,Outfit: approved ALIA. Other outfits are not integrated.,Traje: ALIA aprobada. Los otros trajes no están integrados.
+settings.weapon,Weapon,Arma

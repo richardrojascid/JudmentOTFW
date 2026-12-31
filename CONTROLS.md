@@ -1,4 +1,4 @@
-# Controles — Judgment of the Fallen Wings V0.1.12
+# Controles — Judgment of the Fallen Wings V0.1.13
 
 Todas las acciones pasan por `InputMap` y se registran en `App._ensure_input_map()`. Preparado para reasignación: cambiar las teclas de una acción no exige tocar el controlador.
 
@@ -29,6 +29,7 @@ Todas las acciones pasan por `InputMap` y se registran en `App._ensure_input_map
 | Bestiario | `bestiary_toggle` | B | — | Abre o cierra el bestiario en la Costa |
 | EnemyLab enemigo anterior / siguiente | `lab_enemy_prev` / `lab_enemy_next` | , / . | — | Solo EnemyLab |
 | Habilidad de Juicio | `judgment_ability` | Q | — | Sanación de Expiación o ataque especial de Condena. En Neutral, Q dispara la Llama del Abismo si ya se recogió el cristal |
+| Cambiar arma | `weapon_cycle` | Tab | — | Recorre espada celestial, Daga Rápida, Aletazo Cortante y Espada Cadena. También se elige en pausa |
 | EnemyLab encuentro | `lab_spawn_encounter` | G | — | Solo EnemyLab |
 | Hitboxes de ALIA | — | F4 | — | Solo desarrollo. Apagado por defecto |
 | Repetir combate del Heraldo | — | F10 | — | Solo desarrollo. Borra su derrota y lleva a ALIA a la arena |

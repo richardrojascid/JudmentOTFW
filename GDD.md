@@ -4,7 +4,7 @@
 
 - Nombre: Judgment of the Fallen Wings
 - Estudio provisional: Nexora Games
-- Versión documentada: V0.1.12 (pendiente de confirmación del propietario)
+- Versión documentada: V0.1.13 (pendiente de confirmación del propietario)
 - Género previsto: metroidvania / hack and slash
 - Tono: fantasía oscura
 
@@ -21,6 +21,14 @@ Juego comercial multiplataforma con identidad artística original. La referencia
 - Ambientación inicial: Costa del Apocalipsis.
 - Prioridad de jugabilidad 2D con profundidad visual 2.5D.
 - Idioma de implementación: GDScript tipado sobre Godot 4.x estable.
+
+## Alcance de V0.1.13 (implementado)
+
+- Cuatro armas jugables con cambio, alcance y daño distintos
+- Llama del Abismo más detallada, sin bajar el combate
+- Efectos de ALIA y criaturas, y música original de Costa y Heraldo
+- Aviso del cristal fuera del rótulo de la arena
+- La carrera sigue sin cruce de piernas, los trajes nuevos no están integrados y el Santuario sigue planificado
 
 ## Alcance de V0.1.12 (implementado)
 

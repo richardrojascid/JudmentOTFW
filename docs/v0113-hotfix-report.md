@@ -1,0 +1,100 @@
+# Hotfix V0.1.13 — carrera, zona 2, armas, Llama y audio
+
+Fecha: 2026-12-31. Base: `develop` en `73b6687` (V0.1.12). Versión **0.1.13 / V0.1.13**. **No se declara aprobada.**
+
+## Regla de oro
+
+Se conserva el atlas limpio aprobado de ALIA, su rostro, proporciones y nitidez. Las láminas nuevas del propietario se usaron solo como referencia de poses, ropa y armas. No se pegaron como sprites. No se usó `alia_turn_wings_atlas.png` ni `herald_motion_crystal_atlas.png`. No hay blur, halo blanco ni fondo gris en el arte jugable.
+
+## Carrera
+
+En `73b6687` el clip `run` sigue en `run_0`..`run_3`. Las cuatro poses son la misma zancada, con la misma pierna adelantada. La causa ya estaba vista en video de V0.1.12; no se volvió a grabar el antes.
+
+Se intentó dibujar la zancada opuesta y los intermedios con el diseño aprobado. Los intentos fallaron la revisión a tamaño real: cambiaban el traje, el fondo o las piernas, o no coincidían con el atlas. Esas poses no entraron al juego. No se espejó cada fotograma, no se estiró y no se copiaron las cuatro poses actuales para fingir el cruce.
+
+El ciclo de dos zancadas **no está corregido**. El video lento de esta versión no muestra contacto derecho, cruce y contacto izquierdo. Caminar, correr, frenar, girar y saltar siguen diferenciados por clips y cadencia, y el apoyo de la bota de V0.1.12 se conserva. La sincronía con la velocidad y el movimiento secundario no se reescribieron.
+
+Poses que siguen faltando, con el diseño aprobado:
+
+1. Contacto con el pie izquierdo adelantado.
+2. Absorción izquierda.
+3. Cruce del pie derecho hacia delante.
+4. Impulso izquierdo.
+5. Intermedios hasta 12–16 poses distintas por ciclo.
+6. Un ciclo propio de caminar, si se separa de la carrera.
+
+## Zona 1 y zona 2
+
+La suite volvió a comprobar la clave antigua `limited_wave_condemned_soldier_1540`, el cristal, la Llama y el sello. F8 sigue siendo una sesión de prueba aislada, solo en desarrollo. CombatLab conserva su F8. Fuera de desarrollo el filtro se apaga.
+
+Estado exacto de la zona 2: **planificada**. No hay escena, kit, parallax propio, enemigos, jefe, punto de control ni salida. El plan sigue en `docs/v017-ash-sanctuary-plan.md`. Detrás del sello abierto permanece `Zone2Guard`.
+
+| Componente | Estado |
+| --- | --- |
+| Escena jugable | No existe |
+| Suelo, plataformas, puente | No existen |
+| Parallax e iluminación propios | No existen |
+| Enemigos del santuario | No existen |
+| Jefe | No existe |
+| Punto de control | No existe |
+| Salida | No existe |
+| Cierre seguro tras el sello | `Zone2Guard` en la Costa |
+| Acceso de prueba | F8, solo desarrollo, sesión aislada junto al sello |
+
+No se construyó una entrada mínima. Un borrador geométrico de volcanes y plataformas no alcanza la nitidez de la Costa, y ese borrador no se integró. F8 no puede entrar a una zona que no existe: deja a ALIA junto al sello y el aviso dice que el Santuario sigue planificado.
+
+## Ropa
+
+El traje por defecto sigue siendo el atlas aprobado. La pausa muestra que los otros trajes no están integrados. Faltan juegos completos de sprites de ALIA, con la misma nitidez, para cada traje de la referencia. No se integró un traje roto.
+
+## Armas
+
+Hay cuatro armas jugables, con cambio por Tab o en pausa, guardado en `equipped_weapon` y lectura en el HUD:
+
+| Arma | Daño | Alcance del golpe ligero | Recuperación |
+| --- | --- | --- | --- |
+| Espada celestial | 1.00 | 1.00 | 1.00 |
+| Daga Rápida | 0.75 | 0.72 | 0.72 |
+| Aletazo Cortante | 0.90 | 0.90 | 1.00 |
+| Espada Cadena | 1.15 | 1.35 | 1.18 |
+
+Cada una tiene un icono de píxeles propio. El dibujo de ALIA conserva la espada del atlas aprobado: no hay poses nuevas por arma. No se añadieron biblias ni estados de la lámina.
+
+## Llama
+
+La Llama pasa de 19×30 a 48×72, con núcleo, lenguas, brasas y estela, filtro nearest y fondo transparente. La vida, la velocidad, el daño y la hitbox no bajan. La suite comprueba que sigue abriendo el sello.
+
+## Audio y música
+
+En V0.1.12 ya existían 15 efectos provisionales, pero los pasos no se reproducían y el ataque de ALIA no disparaba un silbido propio. El comentario de esos archivos decía que no había voz.
+
+V0.1.13 añade efectos originales para pasos, ataque, esfuerzo, daño y aterrizaje de ALIA, y ataques y daño de soldado, guardián, devorador, alma y Heraldo. Siguen los efectos provisionales anteriores. Hay dos piezas originales: `coast_apocalypse.wav` y `herald_danger.wav`. La música del Heraldo entra al activar la arena y vuelve la de la Costa al terminar o salir.
+
+Esta máquina no tiene tarjeta de sonido (`/dev/snd` ausente). Godot puede escribir a un sumidero nulo de PulseAudio. Un video mudo no demuestra que se oiga. La prueba de disparo queda en el log `[Audio]` y `[Music]`, y en la captura del monitor cuando el sumidero recibe muestras.
+
+## Texto del cristal
+
+El aviso al recoger el cristal ya no es una etiqueta del mundo sobre la arena. Va en una capa de pantalla, bajo el HUD, y oculta los rótulos de la arena mientras dura.
+
+## Suite
+
+`./tools/qa_all.sh` terminó con código 0 después de los cambios de esta versión.
+
+- Importación: OK
+- GDScript: 132 archivos, 0 fallos
+- Tests headless: 1380 pass, 0 fallos
+- Costa, TechnicalSandbox, GraphicsLab, CombatLab y EnemyLab: OK
+- Exportación de desarrollo: omitida, faltan plantillas oficiales
+
+## Videos
+
+Se graban desde Godot después del commit de implementación, para que el sello muestre ese commit y no `73b6687` ni `34a6cfc`. El detalle de cada video y de lo que dispara el audio se completa en la revisión de medios.
+
+## Límites
+
+- La carrera no tiene cruce de piernas.
+- La zona 2 sigue planificada.
+- No hay trajes alternativos jugables.
+- El cuerpo de ALIA no cambia de arma dibujada.
+- El audio es provisional y sintetizado. En esta VM no hay salida de altavoz física.
+- No se sincronizó la MSI.
