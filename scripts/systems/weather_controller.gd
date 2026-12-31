@@ -8,6 +8,7 @@ enum Mode { CLEAR, RAIN, FOG, ASH, SNOW, STORM, MAGIC }
 
 const PRESET_PATHS: Dictionary = {
 	"costa_storm": "res://data/weather/costa_storm_provisional.tres",
+	"costa_cinematic": "res://data/weather/costa_cinematic_v0110.tres",
 }
 
 @export var config: WeatherConfig
@@ -27,6 +28,8 @@ var _flash: float = 0.0
 var _lightning_timer: float = 2.4
 var _wind_phase: float = 0.0
 var _modulate: CanvasModulate
+## La Costa V0.1.10 dibuja su propia niebla y sus relámpagos por plano.
+var external_atmosphere: bool = false
 var _target_tint: Color = Color(0.68, 0.6, 0.72, 1.0)
 
 
@@ -140,7 +143,7 @@ func _set_flash_visual() -> void:
 	var mat := flash_rect.material as ShaderMaterial
 	if mat != null:
 		mat.set_shader_parameter("flash", _flash)
-	flash_rect.visible = _flash > 0.01 and SettingsManager.is_shaders_enabled()
+	flash_rect.visible = _flash > 0.01 and SettingsManager.is_shaders_enabled() and not external_atmosphere
 	flash_rect.color = Color(0.78, 0.82, 0.95, _flash * 0.22)
 
 
@@ -170,7 +173,7 @@ func _apply_config_immediate() -> void:
 	_set_particles(soul_particles, weather_on and particles_on and config.souls > 0.05, int(18 * config.souls * maxf(scale, 0.2)))
 	if fog_sprite != null:
 		var fog_on := weather_on and SettingsManager.is_fog_enabled() and config.fog > 0.05
-		fog_sprite.visible = fog_on
+		fog_sprite.visible = fog_on and not external_atmosphere
 		var mat := fog_sprite.material as ShaderMaterial
 		if mat != null:
 			var density := config.fog * SettingsManager.current_profile.fog_density if SettingsManager.current_profile != null else config.fog

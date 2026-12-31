@@ -20,13 +20,8 @@ SURFACES = {"walkway": (146, 8, 8), "ledge": (146, 8, 8), "dock": (148, 8, 8)}
 PARTS = {
     "walk_bay": ("terrain", [82, 126, 370, 166]),
     "walk_bay_b": ("terrain", [296, 126, 354, 166]),
-    "walk_cap_l": ("terrain", [6, 126, 90, 182]),
-    "walk_cap_r": ("terrain", [636, 126, 80, 182]),
-    "masonry": ("terrain", [96, 196, 190, 94]),
     "block": ("terrain", [1186, 222, 150, 84]),
-    "deck": ("terrain", [1268, 128, 420, 90]),
     "chain": ("terrain", [1288, 560, 22, 236]),
-    "cloth": ("terrain", [1466, 486, 198, 366]),
 }
 ANCHORS = {"lantern": [1407, 701], "stained_wall": [822, 250]}
 
@@ -90,8 +85,8 @@ def main():
             data["pieces"][name] = info
     for name, (key, r) in PARTS.items():
         info = {"atlas": key, "region": r, "pivot": [r[0], r[1]], "part": True}
-        if name.startswith("walk") or name == "deck":
-            info["surface"] = [r[0], 148 if name == "deck" else 146, r[2]]
+        if name.startswith("walk"):
+            info["surface"] = [r[0], 146, r[2]]
             info["pivot"] = [r[0], info["surface"][1]]
         data["pieces"][name] = info
     with open(os.path.join(ROOT, "data/presentation/v0110_coast_assets.json"), "w", encoding="utf-8") as f:

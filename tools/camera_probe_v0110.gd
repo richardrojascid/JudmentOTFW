@@ -1,7 +1,7 @@
 extends Node
 
 ## Recorre la Costa y registra la cámara cuadro a cuadro.
-## godot --headless --path . --fixed-fps 60 res://tools/camera_probe_v0110.tscn -- out=/ruta.csv [cross=N] [at=X]
+## godot --headless --path . --fixed-fps 60 res://tools/camera_probe_v0110.tscn -- csv=/ruta.csv [cross=N] [at=X]
 
 var out_path: String = "user://camera_probe.csv"
 var crossings: int = 0
@@ -17,7 +17,7 @@ var logging: bool = false
 
 func _ready() -> void:
 	for arg: String in OS.get_cmdline_user_args():
-		if arg.begins_with("out="):
+		if arg.begins_with("csv="):
 			out_path = arg.substr(4)
 		elif arg.begins_with("cross="):
 			crossings = int(arg.substr(6))

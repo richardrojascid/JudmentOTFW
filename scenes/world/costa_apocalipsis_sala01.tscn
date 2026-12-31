@@ -1,7 +1,7 @@
 [gd_scene load_steps=20 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/costa_apocalipsis_sala01.gd" id="1"]
-[ext_resource type="PackedScene" path="res://scenes/presentation/depth_stage.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/presentation/cinematic_coast_stage.tscn" id="2"]
 [ext_resource type="TileSet" path="res://assets/provisional/tiles/costa_tileset_provisional.tres" id="6"]
 [ext_resource type="PackedScene" path="res://scenes/player/alia_marker.tscn" id="7"]
 [ext_resource type="Script" path="res://scripts/camera/follow_camera.gd" id="8"]
@@ -36,10 +36,10 @@ script = ExtResource("1")
 [node name="DepthStage" parent="World" instance=ExtResource("2")]
 
 [node name="CanvasModulate" type="CanvasModulate" parent="World"]
-color = Color(0.62, 0.56, 0.7, 1)
+color = Color(0.64, 0.7, 0.84, 1)
 
 [node name="FillLight" type="DirectionalLight2D" parent="World"]
-color = Color(0.48, 0.44, 0.58, 1)
+color = Color(0.42, 0.5, 0.66, 1)
 energy = 0.34
 blend_mode = 0
 

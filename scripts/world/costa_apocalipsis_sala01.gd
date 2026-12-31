@@ -43,7 +43,9 @@ func _ready() -> void:
 		follow_camera.set_world_limits(0, 0, ROOM_WIDTH_TILES * 16, 360)
 		follow_camera.default_zoom = 1.0
 	if weather != null:
-		weather.apply_preset("costa_storm")
+		weather.external_atmosphere = true
+		weather.apply_preset("costa_cinematic")
+		_soften_weather()
 	if depth_stage != null:
 		depth_stage.playable_width = float(ROOM_WIDTH_TILES * 16)
 	_ensure_bestiary_overlay()
@@ -140,6 +142,8 @@ func _spawn_encounter_label(pos: Vector2, key: String) -> void:
 	label.position = pos
 	label.add_theme_font_size_override("font_size", 7)
 	label.add_theme_color_override("font_color", Color(0.9, 0.82, 0.62, 0.9))
+	label.add_theme_constant_override("outline_size", 3)
+	label.add_theme_color_override("font_outline_color", Color(0.03, 0.04, 0.08, 0.9))
 	label.text = LocalizationService.t(key)
 	world_root.add_child(label)
 
@@ -243,6 +247,10 @@ func _localize_ui() -> void:
 		title.text = LocalizationService.t("costa.room01.title")
 	if hint != null:
 		hint.text = LocalizationService.t("costa.v016.hint")
+	for label: Label in [title, hint]:
+		if label != null:
+			label.add_theme_constant_override("outline_size", 4)
+			label.add_theme_color_override("font_outline_color", Color(0.03, 0.04, 0.08, 0.9))
 
 
 func _process(delta: float) -> void:
@@ -258,7 +266,7 @@ func _process(delta: float) -> void:
 	if weather != null and not SettingsManager.is_postprocess_enabled():
 		pass
 	elif canvas_modulate != null and SettingsManager.is_postprocess_enabled():
-		canvas_modulate.color = canvas_modulate.color.lerp(Color(0.58, 0.52, 0.68, 1.0), delta * 0.4)
+		canvas_modulate.color = canvas_modulate.color.lerp(Color(0.64, 0.7, 0.84, 1.0), delta * 0.4)
 
 
 func _on_graphics_profile_changed(_profile_id: String) -> void:
@@ -306,3 +314,17 @@ func _on_arena_changed(active: bool) -> void:
 			follow_camera.play_boss_framing()
 		elif follow_camera.current_framing() == &"boss":
 			follow_camera.exit_framing()
+
+
+## Lluvia más fina y almas tenues para no competir con el escenario.
+func _soften_weather() -> void:
+	if weather.rain_particles != null:
+		weather.rain_particles.modulate = Color(0.8, 0.9, 1.0, 0.45)
+		weather.rain_particles.position.y = -200.0
+	if weather.ash_particles != null:
+		weather.ash_particles.modulate = Color(0.7, 0.75, 0.9, 0.35)
+	if weather.soul_particles != null:
+		weather.soul_particles.modulate = Color(1, 1, 1, 0.3)
+	for soul: Node in get_tree().get_nodes_in_group("suspended_souls"):
+		(soul as CanvasItem).modulate = Color(0.8, 0.9, 1.0, 0.35)
+		(soul as Node2D).scale = Vector2(0.7, 0.7)

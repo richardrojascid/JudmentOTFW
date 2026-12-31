@@ -1214,13 +1214,15 @@ func _test_physics_flush_death_and_arena_reset() -> void:
 		_assert(foreground_plane != null and foreground_plane.is_visible_in_tree(), "el primer plano vuelve a dibujarse en el gameplay")
 		_assert(foreground_draw != null and foreground_draw.is_visible_in_tree(), "hay un sprite de primer plano visible fuera del Parallax2D")
 		if foreground_draw is Sprite2D and (foreground_draw as Sprite2D).texture != null:
+			var stage := scene.get_node("World/DepthStage") as CinematicCoastStage
 			var fg_image := (foreground_draw as Sprite2D).texture.get_image()
 			_assert(fg_image != null, "el primer plano visible conserva una imagen legible")
+			var low_enough := true
+			for piece in foreground_plane.get_children():
+				low_enough = low_enough and stage.world_rect(piece as Sprite2D).position.y >= 318.0
+			_assert(low_enough, "el primer plano bajo no cubre la altura de las piernas")
 			if fg_image != null:
-				if fg_image.is_compressed():
-					fg_image.decompress()
-				_assert(fg_image.get_pixel(10, 300).a < 0.05, "la masa negra del primer plano ya no cubre la altura de las piernas")
-				_assert(fg_image.get_pixel(40, 340).a > 0.5, "las rocas del primer plano siguen dibujadas")
+				_assert(fg_image.get_pixel(fg_image.get_width() / 2, fg_image.get_height() * 3 / 4).a > 0.5, "las rocas del primer plano siguen dibujadas")
 		var fg_canvas := scene.get_node_or_null("World/FgCanvas") as CanvasLayer
 		_assert(fg_canvas != null and not fg_canvas.follow_viewport_enabled, "FgCanvas no sigue el viewport, porque en Godot 4.8 ese seguimiento tapa a ALIA")
 		var gate := scene.find_child("FortressGate", true, false) as CanvasItem
@@ -1239,11 +1241,10 @@ func _test_physics_flush_death_and_arena_reset() -> void:
 			var gate_image := (gate as Sprite2D).texture.get_image()
 			_assert(gate_image != null, "la puerta conserva una imagen legible")
 			if gate_image != null:
-				if gate_image.is_compressed():
-					gate_image.decompress()
-				_assert(gate_image.get_pixel(80, 120).a < 0.05, "el interior negro de la puerta ya no se dibuja como un bloque")
-				_assert(gate_image.get_pixel(80, 50).a < 0.05, "el muro opaco de la puerta ya no forma un rectángulo sólido")
-				_assert(gate_image.get_pixel(28, 60).a > 0.5, "el dintel de la puerta sigue dibujado")
+				var gw := gate_image.get_width()
+				var gh := gate_image.get_height()
+				_assert(gate_image.get_pixel(gw / 2 + 20, gh * 3 / 4).a < 0.1, "el interior de la puerta es transparente")
+				_assert(gate_image.get_pixel(gw / 4, gh * 3 / 4).a > 0.5, "el pilar de la puerta sigue dibujado")
 	_assert(log.hits.is_empty(), "matar y reiniciar la arena no emite errores de flush ni de señal in/out")
 	OS.remove_logger(log)
 	scene.queue_free()

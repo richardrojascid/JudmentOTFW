@@ -246,58 +246,6 @@
     354
    ]
   },
-  "walk_cap_l": {
-   "atlas": "terrain",
-   "region": [
-    6,
-    126,
-    90,
-    182
-   ],
-   "pivot": [
-    6,
-    146
-   ],
-   "part": true,
-   "surface": [
-    6,
-    146,
-    90
-   ]
-  },
-  "walk_cap_r": {
-   "atlas": "terrain",
-   "region": [
-    636,
-    126,
-    80,
-    182
-   ],
-   "pivot": [
-    636,
-    146
-   ],
-   "part": true,
-   "surface": [
-    636,
-    146,
-    80
-   ]
-  },
-  "masonry": {
-   "atlas": "terrain",
-   "region": [
-    96,
-    196,
-    190,
-    94
-   ],
-   "pivot": [
-    96,
-    196
-   ],
-   "part": true
-  },
   "block": {
    "atlas": "terrain",
    "region": [
@@ -312,25 +260,6 @@
    ],
    "part": true
   },
-  "deck": {
-   "atlas": "terrain",
-   "region": [
-    1268,
-    128,
-    420,
-    90
-   ],
-   "pivot": [
-    1268,
-    148
-   ],
-   "part": true,
-   "surface": [
-    1268,
-    148,
-    420
-   ]
-  },
   "chain": {
    "atlas": "terrain",
    "region": [
@@ -342,20 +271,6 @@
    "pivot": [
     1288,
     560
-   ],
-   "part": true
-  },
-  "cloth": {
-   "atlas": "terrain",
-   "region": [
-    1466,
-    486,
-    198,
-    366
-   ],
-   "pivot": [
-    1466,
-    486
    ],
    "part": true
   }
