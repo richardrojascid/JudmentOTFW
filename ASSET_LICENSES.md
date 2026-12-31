@@ -22,12 +22,17 @@
 | `assets/characters/alia/derived_v017/**` | Poses y máscaras derivadas del atlas V0.1.4 con `tools/build_v017_alia_layers.py` | Provisional generado | Brazo y espada girados en nueve poses y destellos suavizados en las dos copias sin estela. Originales intactos |
 | `assets/characters/alia/shaders/alia_body.gdshader` | Creado para este proyecto | Original del proyecto | Movimiento secundario provisional |
 | `assets/combat_hotfix_v0141/herald_of_the_abyss_idle.png` | Suministrado por el propietario en `JudgmentOfTheFallenWings_Combat_Hotfix_V0.1.4.1.zip` | Recurso del propietario, provisional | PNG RGBA 1536×1024. Pose única del Heraldo. El original se conserva. Alfa máximo 254 |
+| `assets/combat_expressive_v0155/sprites/ground_enemies_atlas.png` | Suministrado por el propietario en `JudgmentOfTheFallenWings_Combat_Expressive_HUD_V0.1.5.5.zip` | Recurso del propietario, sin licencia declarada en el paquete. Provisional | 16 poses del soldado y del guardián. Hoja de poses candidata, no animación final. Original intacto |
+| `assets/combat_expressive_v0155/sprites/herald_attacks_atlas.png` | Suministrado por el propietario en `JudgmentOfTheFallenWings_Combat_Expressive_HUD_V0.1.5.5.zip` | Recurso del propietario, sin licencia declarada en el paquete. Provisional | Dos poses del Heraldo, un tentáculo y una llamarada. Candidatos provisionales. Original intacto |
+| `assets/combat_expressive_v0155/hud/alia_expression_reference.png` | Suministrado por el propietario en `JudgmentOfTheFallenWings_Combat_Expressive_HUD_V0.1.5.5.zip` | Recurso del propietario, sin licencia declarada en el paquete. Provisional | Cinco expresiones recortadas con `AtlasTexture`. Original intacto |
 | `assets/references/iria/**` | Carpeta de IRIA | N/A | `hermana de ALIA.png` y `Hermana de ALIA foto .png` no estaban en el zip |
 | `icon.svg` | Creado para este proyecto | Original del proyecto | Icono provisional |
 | `assets/provisional/shaders/*` y `assets/provisional/v011/shaders/*` | Creados para este proyecto | Original del proyecto | Shaders de validación |
 | Tipografía por defecto de Godot | Motor | MIT / licencia del motor | No se añadieron fuentes externas |
 
 ## Terceros
+
+V0.1.9 incorpora el paquete V0.1.5.5 del propietario. El paquete no declara autoría ni licencia; confirmar derechos de uso comercial antes de publicar. Las sumas SHA-256 están en `data/presentation/v019_combat_assets.json`.
 
 V0.1.4.1 incorpora el PNG provisional del Heraldo suministrado por el propietario. V0.1.4 incorpora referencias de ALIA suministradas por el propietario y atlas provisionales generados. No se usaron imágenes extraídas de otros juegos. No se copió arte de *Blasphemous*, *Dead Cells*, *Nine Sols* ni de otras obras. Confirmar derechos de uso comercial de las referencias antes de publicar.
 

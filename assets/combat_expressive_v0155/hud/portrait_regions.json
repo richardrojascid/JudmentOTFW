@@ -1,0 +1,10 @@
+{
+  "source": "alia_expression_reference.png",
+  "source_size": [1280, 853],
+  "format": "x, y, width, height; candidate regions, inspect visually before integration",
+  "neutral": [14, 668, 128, 173],
+  "surprised": [155, 668, 128, 173],
+  "hurt_angry": [297, 668, 128, 173],
+  "attack_rage": [436, 668, 128, 173],
+  "victory_smile": [577, 668, 128, 173]
+}

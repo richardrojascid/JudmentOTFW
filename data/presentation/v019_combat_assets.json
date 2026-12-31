@@ -1,0 +1,332 @@
+{
+ "version": "0.1.9",
+ "package": "V0.1.5.5",
+ "provisional": true,
+ "provenance": "Suministrado por el propietario en JudgmentOfTheFallenWings_Combat_Expressive_HUD_V0.1.5.5.zip",
+ "license": "Recurso del propietario sin licencia declarada en el paquete. Confirmar derechos antes de publicar.",
+ "sha256": {
+  "sprites/ground_enemies_atlas.png": "a2d300de90f7c64ff4c66d9265ea6cf397112e0da5354489e179a484c5086f8f",
+  "sprites/herald_attacks_atlas.png": "9030839bdaf2620fefe2605332caaa4f8b90c949570b733bcf9e93d407f215cb",
+  "hud/alia_expression_reference.png": "6bbee617cef1b9adae5cdbf7bbaab2ba8d83b1e5e98d2347af771b280a54d18f",
+  "hud/portrait_regions.json": "2dd155dadf483db1ee7fec9bed02eeb14e9a6a602400c1eee3b43d85fa4ecba0"
+ },
+ "ground": {
+  "atlas": "res://assets/combat_expressive_v0155/sprites/ground_enemies_atlas.png",
+  "native_facing": -1,
+  "discarded": [],
+  "enemies": {
+   "condemned_soldier": {
+    "reference_height": 248,
+    "target_height": 50,
+    "stride": 34,
+    "weapon_tip": [
+     619,
+     416
+    ],
+    "frames": {
+     "walk_0": {
+      "region": [
+       40,
+       14,
+       241,
+       253
+      ],
+      "pivot": [
+       200,
+       265
+      ]
+     },
+     "walk_1": {
+      "region": [
+       376,
+       14,
+       224,
+       253
+      ],
+      "pivot": [
+       515,
+       265
+      ]
+     },
+     "walk_2": {
+      "region": [
+       693,
+       24,
+       237,
+       243
+      ],
+      "pivot": [
+       840,
+       265
+      ]
+     },
+     "walk_3": {
+      "region": [
+       1030,
+       17,
+       223,
+       250
+      ],
+      "pivot": [
+       1160,
+       265
+      ]
+     },
+     "idle": {
+      "region": [
+       40,
+       323,
+       241,
+       243
+      ],
+      "pivot": [
+       195,
+       564
+      ]
+     },
+     "windup": {
+      "region": [
+       393,
+       282,
+       188,
+       284
+      ],
+      "pivot": [
+       478,
+       564
+      ]
+     },
+     "strike": {
+      "region": [
+       617,
+       351,
+       351,
+       215
+      ],
+      "pivot": [
+       850,
+       564
+      ]
+     },
+     "recover": {
+      "region": [
+       1025,
+       324,
+       232,
+       242
+      ],
+      "pivot": [
+       1185,
+       564
+      ]
+     }
+    }
+   },
+   "ruin_guardian": {
+    "reference_height": 262,
+    "target_height": 62,
+    "stride": 30,
+    "weapon_tip": [
+     600,
+     1130
+    ],
+    "frames": {
+     "walk_0": {
+      "region": [
+       28,
+       606,
+       278,
+       264
+      ],
+      "pivot": [
+       200,
+       868
+      ]
+     },
+     "walk_1": {
+      "region": [
+       359,
+       600,
+       242,
+       272
+      ],
+      "pivot": [
+       515,
+       870
+      ]
+     },
+     "walk_2": {
+      "region": [
+       662,
+       608,
+       280,
+       262
+      ],
+      "pivot": [
+       835,
+       868
+      ]
+     },
+     "walk_3": {
+      "region": [
+       1012,
+       604,
+       250,
+       266
+      ],
+      "pivot": [
+       1185,
+       868
+      ]
+     },
+     "idle": {
+      "region": [
+       22,
+       925,
+       269,
+       246
+      ],
+      "pivot": [
+       195,
+       1169
+      ]
+     },
+     "windup": {
+      "region": [
+       361,
+       888,
+       230,
+       285
+      ],
+      "pivot": [
+       470,
+       1171
+      ]
+     },
+     "strike": {
+      "region": [
+       594,
+       949,
+       383,
+       224
+      ],
+      "pivot": [
+       845,
+       1171
+      ]
+     },
+     "recover": {
+      "region": [
+       1005,
+       928,
+       251,
+       240
+      ],
+      "pivot": [
+       1175,
+       1166
+      ]
+     }
+    }
+   }
+  }
+ },
+ "herald": {
+  "atlas": "res://assets/combat_expressive_v0155/sprites/herald_attacks_atlas.png",
+  "reference_height": 480,
+  "target_height": 176,
+  "poses": {
+   "fire_prep": {
+    "region": [
+     80,
+     6,
+     612,
+     488
+    ],
+    "pivot": [
+     370,
+     489
+    ],
+    "mouth": [
+     240,
+     150
+    ]
+   },
+   "offensive": {
+    "region": [
+     700,
+     58,
+     828,
+     436
+    ],
+    "pivot": [
+     1110,
+     487
+    ],
+    "mouth": [
+     935,
+     215
+    ]
+   }
+  },
+  "tentacle": {
+   "region": [
+    222,
+    518,
+    272,
+    494
+   ],
+   "pivot": [
+    370,
+    1009
+   ]
+  },
+  "flame": {
+   "region": [
+    736,
+    646,
+    748,
+    256
+   ],
+   "pivot": [
+    1473,
+    772
+   ]
+  }
+ },
+ "portraits": {
+  "atlas": "res://assets/combat_expressive_v0155/hud/alia_expression_reference.png",
+  "regions": {
+   "neutral": [
+    22,
+    684,
+    120,
+    120
+   ],
+   "surprised": [
+    164,
+    684,
+    120,
+    120
+   ],
+   "hurt_angry": [
+    305,
+    688,
+    120,
+    120
+   ],
+   "attack_rage": [
+    443,
+    690,
+    120,
+    120
+   ],
+   "victory_smile": [
+    581,
+    700,
+    120,
+    120
+   ]
+  }
+ }
+}
