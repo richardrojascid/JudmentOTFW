@@ -8,7 +8,7 @@ Estado: **implementada y jugable en lo que el arte aprobado permite. Pendiente d
 
 - Cámara continua de V0.1.10 extendida con exploración, aproximación, combate, victoria y retorno. El alejamiento dura unos 1.25 s. El combate no se cierra hasta que el encuadre de la arena está listo. Retroceder antes del umbral no bloquea.
 - Arena con suelo continuo y tres plataformas de piedra del kit de Costa: dos laterales y una central más alta. Se alcanzan con doble salto. El panorama de la arena es un fondo único, sin colisión y sin recortarse en planos falsos.
-- Punto de control antes de la arena. El último encuentro de soldados queda antes de ese tramo.
+- Punto de control antes de la arena. Hay un tramo breve sin enemigos normales antes del umbral. El combate bloqueado oculta a los soldados de la Costa y el encuentro anterior sigue en la sala; al retroceder vuelven a verse.
 - Heraldo: pausa de giro, salto con anticipación, arco, aterrizaje y onda, desvanecimiento y reaparición avisada 1.0 s antes. Fuego, tentáculos y arma se conservan. No hay daño por contacto.
 - ALIA: giro más corto (160 ms en reposo, 120 ms en carrera) sin bloquear el control. Planeo breve de 0.8 s que se recarga al aterrizar. J, L y K se conservan.
 - Cristal de fuego tras la derrota real. E lo recoge. Q dispara la Llama del Abismo si el Juicio no usa esa tecla. El sello derecho se abre y deja un cierre seguro porque la zona 2 sigue planificada.
@@ -48,9 +48,9 @@ Se conservan los cinco planos aprobados de V0.1.10: 0.10, 0.32, 0.62, 1.00 y 1.2
 
 ## Pruebas
 
-Suite headless: `passed=1314 failed=0`. `./tools/qa_all.sh` terminó con código 0 después del redibujo de la Llama. Incluye `tests/signature_v0111_tests.gd`: hashes del arte aprobado, migración de guardado, aproximación, 40 cruces, tres plataformas, cristal, Llama en suelo y aire, silueta de la Llama, sello, 10 inicios del Heraldo y muerte con reintento.
+Suite headless: `passed=1321 failed=0`. `./tools/qa_all.sh` terminó con código 0. Incluye `tests/signature_v0111_tests.gd`: hashes del arte aprobado, migración de guardado, aproximación, 40 cruces, tres plataformas, cristal, Llama en suelo y aire, silueta de la Llama, pergamino de la recompensa, alma de píxeles, sello de la puerta, soldados fuera de la arena, ventana sin aro, 10 inicios del Heraldo y muerte con reintento.
 
-La primera captura de la Llama mostró un rectángulo amarillo. Se revirtió ese dibujo y se sustituyó por una llama de píxeles con punta, núcleo y cola.
+La primera captura de la Llama mostró un rectángulo amarillo, y una revisión posterior todavía la leía como un rombo. El proyectil se redibujó como llama de píxeles con lenguas separadas, núcleo claro y cola. En la vista normal ya no es un bloque.
 
 Renderer de esta VM: OpenGL Compatibility, Mesa llvmpipe. Ventana 1920×1080, viewport 640×360. Medición sin límite de FPS, 4 s, commit `6117244`, versión 0.1.11:
 
@@ -69,11 +69,12 @@ Coste de CPU: física secundaria 34.2 µs por fotograma; giro y paso 9.0 µs. Es
 - Capas de parallax 0.02, 0.12, 0.30 y 0.65: faltan fuentes originales separadas.
 - Pose frontal dibujada del Heraldo y perfil izquierdo dibujado de ALIA.
 - Ciclos definitivos de salto y aleteo. El aleteo actual usa las poses ya aprobadas de doble salto y planeo.
-- El alma de Juicio sigue usando el marcador provisional anterior, con una cruz cian. La recompensa anterior «Sello del Abismo» sigue siendo un círculo. Ninguno se sustituyó, para no romper el Juicio ni la reliquia ya existente.
+- El alma de Juicio y la recompensa «Sello del Abismo» tienen un dibujo de píxeles provisional. El alma es una llama cian; la recompensa es un pergamino enrollado. El id del alma, el panel de Juicio y la persistencia de `herald_abyss_seal` no cambian. No son arte definitivo.
+- La ventana de vulnerabilidad muestra fisuras y brasas sobre la armadura del Heraldo. No usa un aro de depuración.
 - Zona 2, Santuario de las Cenizas: solo planificada en `docs/v017-ash-sanctuary-plan.md`.
 - Confirmación artística y de juego por Richard.
 - Medición de 60 FPS en el equipo del propietario.
 
 ## Capturas y videos
 
-Las capturas de referencia están en el almacén del proyecto con prefijo `v0111-baseline-`. Las tomas posteriores y los videos de entrada, arena, giro, aleteo, ataques, cristal y poder se copian junto a ellas con prefijo `v0111-`.
+Las capturas de referencia están en el almacén del proyecto con prefijo `v0111-baseline-`. Las tomas posteriores y los videos de entrada, arena, giro, aleteo, ataques, cristal y poder se copian junto a ellas con prefijo `v0111-`. Las tomas `v0111-after-flame`, `v0111-after-crystal`, `v0111-after-arena`, `v0111-after-alia_turn`, el recorte x3 de la Llama y los videos `v0111-poder.mp4` y `v0111-giro.mp4` se recapturan después de este cierre.

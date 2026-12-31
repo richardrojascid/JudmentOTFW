@@ -50,7 +50,10 @@ func _start() -> void:
 			_place(1600.0)
 		"arena":
 			_place(1788.0)
-		"giro", "aleteo", "ataques":
+		"giro":
+			# Empieza lejos del borde izquierdo para que el giro entero quede en cuadro.
+			_place(560.0)
+		"aleteo", "ataques":
 			_place(168.0)
 		"cristal", "poder":
 			_place(1820.0)
@@ -60,7 +63,9 @@ func _start() -> void:
 		arena.activate()
 	if _clip == "cristal" and arena != null:
 		arena.call("_restore_unclaimed_reward")
-	if _clip in ["giro", "aleteo", "ataques"]:
+	if _clip == "giro":
+		_hide_normal_enemies()
+	elif _clip in ["aleteo", "ataques"]:
 		_freeze_enemies()
 	for _i in 20:
 		await get_tree().physics_frame
@@ -80,6 +85,16 @@ func _freeze_enemies() -> void:
 		enemy.velocity = Vector2.ZERO
 
 
+func _hide_normal_enemies() -> void:
+	for node: Node in get_tree().get_nodes_in_group("enemies"):
+		var enemy := node as EnemyBase
+		if enemy == null or (enemy.stats != null and enemy.stats.is_miniboss):
+			continue
+		enemy.visible = false
+		enemy.set_physics_process(false)
+		enemy.velocity = Vector2.ZERO
+
+
 func _place(x: float) -> void:
 	if _alia == null:
 		return
@@ -95,7 +110,17 @@ func _physics_process(_delta: float) -> void:
 		"entrada":
 			_alia.scripted_axis = 1.0
 		"giro":
-			_alia.scripted_axis = -1.0 if _frame > 20 else 1.0
+			if _frame <= 16:
+				_alia.scripted_axis = 1.0
+			elif _frame <= 40:
+				_alia.scripted_axis = -1.0
+			else:
+				_alia.scripted_axis = 0.0
+			# No dejar que la carrera llegue al borde de la cámara.
+			if _alia.global_position.x < 430.0:
+				_alia.global_position.x = 430.0
+				_alia.velocity.x = 0.0
+				_alia.scripted_axis = 0.0
 		"aleteo":
 			if _frame == 8 or _frame == 22:
 				Input.action_press("jump")

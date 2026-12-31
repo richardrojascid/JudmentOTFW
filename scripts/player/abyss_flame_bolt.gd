@@ -1,11 +1,11 @@
 class_name AbyssFlameBolt
 extends Area2D
 
-## Proyectil horizontal de la Llama del Abismo. Avanza en suelo y en aire.
-## El dibujo es una llama de píxeles con punta, núcleo y cola. No es un bloque.
+## Proyectil de la Llama del Abismo. Avanza en suelo y en aire.
+## El dibujo es una llama: lenguas, núcleo claro y cola ondulada.
 
-const TEX_W: int = 28
-const TEX_H: int = 13
+const TEX_W: int = 19
+const TEX_H: int = 30
 
 var direction: float = 1.0
 var speed: float = 220.0
@@ -36,7 +36,7 @@ func _ready() -> void:
 	hitbox.active = true
 	var shape := CollisionShape2D.new()
 	var rect := RectangleShape2D.new()
-	rect.size = Vector2(18, 10)
+	rect.size = Vector2(12, 20)
 	shape.shape = rect
 	hitbox.add_child(shape)
 	add_child(hitbox)
@@ -49,12 +49,23 @@ func _ready() -> void:
 	sprite.texture = flame_texture()
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	sprite.centered = true
-	sprite.flip_h = direction < 0.0
 	sprite.z_index = 12
+	# Escala entera para que lenguas, núcleo y cola se lean en la vista normal.
+	sprite.scale = Vector2(2.0, 2.0)
+	sprite.position = Vector2(0, -20)
 	add_child(sprite)
+	_face_travel()
+
+
+func _face_travel() -> void:
+	var sprite := get_node_or_null("FlameSprite") as Sprite2D
+	if sprite != null:
+		# La lengua lateral mira al avance. Al ir a la izquierda se espeja.
+		sprite.flip_h = direction < 0.0
 
 
 func _physics_process(delta: float) -> void:
+	_face_travel()
 	global_position.x += direction * speed * delta
 	life -= delta
 	if life <= 0.0:
@@ -72,31 +83,50 @@ func _physics_process(delta: float) -> void:
 	queue_free()
 
 
-## Textura propia. Las esquinas quedan transparentes y la silueta se estrecha hacia la punta.
+## Textura propia. Lenguas separadas, núcleo claro, base ancha y cola ondulada.
 static func flame_texture() -> ImageTexture:
 	var image := Image.create(TEX_W, TEX_H, false, Image.FORMAT_RGBA8)
 	image.fill(Color(0, 0, 0, 0))
-	# Filas de la llama mirando a la derecha. '.' vacío, borde, cuerpo, núcleo.
+	# '.' vacío. k borde, r/o fuego, y/w núcleo. Cada fila tiene TEX_W caracteres.
+	# Tres lenguas separadas, núcleo vertical, base ancha y cola fina. No es un rombo ni un corazón.
 	var rows: PackedStringArray = PackedStringArray([
-		"............rr..............",
-		"..........rrooorr...........",
-		"........rrooyyyoorr.........",
-		"......rrooyyyyyyyoorr.......",
-		"....rrooyyyywwyyyyyoorr.....",
-		"..rrooyyyywwwwwwyyyyoorr....",
-		"rroooyyyywwwwwwwwyyyyooorr..",
-		"..rrooyyyywwwwwwyyyyoorr....",
-		"....rrooyyyywwyyyyyoorr.....",
-		"......rrooyyyyyyyoorr.......",
-		"........rrooyyyoorr.........",
-		"..........rrooorr...........",
-		"............rr..............",
+		"...................",
+		"..........k........",
+		".........kok.......",
+		".........krok......",
+		"........krook......",
+		"...k....krook......",
+		"..kok...krook...k..",
+		"..krok..kroook.kok.",
+		"..krook.kroook.krok",
+		"...kook.krooookkook",
+		"...krookroooookook.",
+		"...kroooooooooork..",
+		"...kroooooyyyoork..",
+		"...krooooywwwyork..",
+		"...krooooywwwyork..",
+		"....krooooywyork...",
+		"....krooooyyyork...",
+		"....kroooooooork...",
+		".....kroooooork....",
+		".......krook.......",
+		"........krok.......",
+		".........krok......",
+		"..........krk......",
+		".........kok.......",
+		"........krk........",
+		"........kok........",
+		".........krk.......",
+		"..........kok......",
+		"...........kk......",
+		"...........k.......",
 	])
 	var palette := {
-		"r": Color(0.55, 0.08, 0.04, 1),
-		"o": Color(0.95, 0.32, 0.06, 1),
-		"y": Color(1.0, 0.72, 0.18, 1),
-		"w": Color(1.0, 0.94, 0.62, 1),
+		"k": Color(0.07, 0.02, 0.01, 1),
+		"r": Color(0.66, 0.11, 0.03, 1),
+		"o": Color(0.90, 0.31, 0.04, 1),
+		"y": Color(1.0, 0.66, 0.11, 1),
+		"w": Color(1.0, 0.98, 0.90, 1),
 	}
 	for y in TEX_H:
 		var row: String = rows[y]

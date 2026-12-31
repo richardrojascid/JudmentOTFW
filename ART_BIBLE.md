@@ -26,6 +26,8 @@ Propuesta aplicada, pendiente de confirmación del propietario:
 - El panorama de la arena es un fondo único. El suelo y las tres plataformas usan piezas del kit de Costa
 - ALIA y el Heraldo conservan el arte aprobado. Los atlas candidatos no entran en juego
 - El cristal sale de la celda del atlas, con alpha
+- La Llama, el pergamino de la recompensa y el alma de Juicio son dibujos de píxeles provisionales. No sustituyen el arte aprobado
+- La ventana de vulnerabilidad se lee con fisuras y brasas sobre la armadura
 - La guía de trabajo está en `docs/art/signature-pixel-art.md` y no está aprobada por Richard
 
 ## Costa cinematográfica en V0.1.10

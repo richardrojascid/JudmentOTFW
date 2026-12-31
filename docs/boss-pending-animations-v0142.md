@@ -17,7 +17,7 @@ El combate de jefe de V0.1.4.2 usa la pose única ya existente y marcas provisio
 - Falta la pose o el ciclo de la ventana de vulnerabilidad.
 - Falta la presentación animada de entrada.
 - Falta la presentación animada de derrota.
-- Falta el icono definitivo del Sello del Abismo.
+- El Sello del Abismo tiene un pergamino de píxeles provisional en V0.1.11. Falta el icono definitivo.
 
 ## ALIA
 

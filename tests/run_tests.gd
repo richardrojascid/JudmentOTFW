@@ -1485,9 +1485,10 @@ func _test_judgment_v015() -> void:
 	_assert(scene.get_node_or_null("World/JudgmentSoulEncounter") != null, "después del Heraldo aparece el alma de la decisión")
 	var soul := scene.get_node_or_null("World/JudgmentSoulEncounter")
 	var orb := soul.get_node_or_null("SoulOrb") as Sprite2D if soul != null else null
-	_assert(orb != null and orb.texture != null, "el alma especial usa el orbe provisional")
+	_assert(orb != null and orb.texture != null, "el alma especial usa un dibujo de píxeles")
 	if orb != null and orb.texture != null:
-		_assert(String(orb.texture.resource_path).ends_with("soul_orb_provisional.png"), "el alma especial no se sustituye por un cuadrado")
+		var soul_img: Image = orb.texture.get_image()
+		_assert(soul_img != null and soul_img.get_pixel(0, 0).a < 0.01 and soul_img.get_width() < soul_img.get_height(), "el alma especial no se sustituye por un cuadrado")
 	scene.queue_free()
 	await get_tree().process_frame
 	var lab_packed: PackedScene = load("res://scenes/technical/judgment_lab.tscn")

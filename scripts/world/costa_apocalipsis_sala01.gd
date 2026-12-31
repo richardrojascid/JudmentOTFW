@@ -147,6 +147,7 @@ func _spawn_encounter_label(pos: Vector2, key: String) -> void:
 	label.add_theme_constant_override("outline_size", 3)
 	label.add_theme_color_override("font_outline_color", Color(0.03, 0.04, 0.08, 0.9))
 	label.text = LocalizationService.t(key)
+	label.add_to_group("arena_world_labels")
 	world_root.add_child(label)
 
 
@@ -305,7 +306,7 @@ func _spawn_judgment_soul_if_ready() -> void:
 	soul.soul_id = "costa_herald_soul"
 	if world_root != null:
 		world_root.add_child(soul)
-	soul.global_position = Vector2(1888, 292)
+	soul.global_position = Vector2(1984, 292)
 
 
 ## Durante el combate los rótulos del mundo no se cruzan sobre el Heraldo.

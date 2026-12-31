@@ -37,6 +37,9 @@ Cubiertos por `tests/signature_v0111_tests.gd`.
 - Cristal único, recogida con E, persistencia y Llama en suelo y aire
 - El sello se abre y deja un cierre seguro
 - 10 inicios del Heraldo con una sola instancia
+- La Llama, el pergamino de la recompensa y el alma de Juicio son dibujos de píxeles
+- El tramo de aproximación y el combate bloqueado no muestran soldados; el encuentro anterior no se borra
+- La ventana de vulnerabilidad no usa un aro de depuración
 - Reducir parallax no aplana los planos
 
 ## Criterios de aceptación V0.1.10

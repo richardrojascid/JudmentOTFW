@@ -32,9 +32,13 @@ var attempts: int = 0
 var _waiting_respawn: float = 0.0
 var _notice_shown: bool = false
 var _notice: Label
+## Enemigos normales apartados mientras el combate del Heraldo está bloqueado.
+var _held_enemies: Array[EnemyBase] = []
 ## Margen hacia dentro para que el muro no nazca encima de ALIA.
 const ENTRY_MARGIN: float = 12.0
 const SPAWN_KEY: String = "herald_arena"
+## Tramo quieto antes de la arena: los soldados no cruzan este límite.
+const QUIET_STRETCH_X: float = 1600.0
 
 
 func _ready() -> void:
@@ -62,6 +66,7 @@ func _physics_process(_delta: float) -> void:
 		if _banner_left <= 0.0 and _banner != null and not _defeat_showing:
 			_banner.visible = false
 	if _herald_already_defeated():
+		_release_normal_enemies()
 		status_reason = "derrotado en este guardado"
 		if _defeat_showing and _layer != null:
 			_layer.visible = true
@@ -105,6 +110,13 @@ func _physics_process(_delta: float) -> void:
 			_free_heralds()
 	_sync_bar_visibility(inside)
 	_refresh_bar()
+	# El tramo de aproximación y el recinto bloqueado quedan sin enemigos normales.
+	# El encuentro anterior sigue en la sala y reaparece al retroceder.
+	if (active and inside) or player.global_position.x >= approach_left:
+		_hold_normal_enemies()
+	else:
+		_release_normal_enemies()
+		_keep_quiet_stretch()
 
 
 func activate() -> void:
@@ -138,6 +150,7 @@ func activate() -> void:
 
 func deactivate() -> void:
 	active = false
+	_release_normal_enemies()
 	_set_walls(false)
 	if _layer != null and not _defeat_showing:
 		_layer.visible = false
@@ -313,6 +326,7 @@ func _on_herald_defeated(_pos: Vector2) -> void:
 	_herald_flag_loaded = true
 	_defeat_showing = true
 	active = false
+	_release_normal_enemies()
 	_set_walls(false)
 	if _layer != null:
 		_layer.visible = true
@@ -496,6 +510,80 @@ func arena_frame_rect() -> Rect2:
 	return Rect2(arena_left, 132.0, arena_right - arena_left, 208.0)
 
 
+## El combate bloqueado no mezcla soldados de la Costa. El encuentro anterior sigue en la sala.
+func _hold_normal_enemies() -> void:
+	for node: Node in get_tree().get_nodes_in_group("enemies"):
+		var enemy := node as EnemyBase
+		if enemy == null or enemy == herald or enemy.is_queued_for_deletion():
+			continue
+		if enemy.stats != null and enemy.stats.is_miniboss:
+			continue
+		if enemy.global_position.x > QUIET_STRETCH_X:
+			enemy.global_position.x = QUIET_STRETCH_X
+			enemy.velocity = Vector2.ZERO
+		if enemy not in _held_enemies:
+			_held_enemies.append(enemy)
+			enemy.set_meta("arena_hold_layer", enemy.collision_layer)
+			enemy.set_meta("arena_hold_mask", enemy.collision_mask)
+			enemy.set_meta("arena_hold_physics", enemy.is_physics_processing())
+			if enemy.attack_hitbox != null:
+				enemy.set_meta("arena_hold_hit", enemy.attack_hitbox.monitoring)
+		enemy.visible = false
+		enemy.velocity = Vector2.ZERO
+		enemy.set_physics_process(false)
+		enemy.collision_layer = 0
+		enemy.collision_mask = 0
+		if enemy.hurtbox != null:
+			enemy.hurtbox.set_deferred("monitorable", false)
+		if enemy.attack_hitbox != null:
+			enemy.attack_hitbox.set_deferred("monitoring", false)
+
+
+func _release_normal_enemies() -> void:
+	if _held_enemies.is_empty():
+		return
+	for enemy: EnemyBase in _held_enemies:
+		if enemy == null or not is_instance_valid(enemy) or enemy.is_queued_for_deletion():
+			continue
+		enemy.visible = true
+		if enemy.has_meta("arena_hold_layer"):
+			enemy.collision_layer = int(enemy.get_meta("arena_hold_layer"))
+			enemy.collision_mask = int(enemy.get_meta("arena_hold_mask"))
+			enemy.set_physics_process(bool(enemy.get_meta("arena_hold_physics")))
+			enemy.remove_meta("arena_hold_layer")
+			enemy.remove_meta("arena_hold_mask")
+			enemy.remove_meta("arena_hold_physics")
+		if enemy.hurtbox != null:
+			enemy.hurtbox.set_deferred("monitorable", true)
+		if enemy.attack_hitbox != null and enemy.has_meta("arena_hold_hit"):
+			enemy.attack_hitbox.set_deferred("monitoring", bool(enemy.get_meta("arena_hold_hit")))
+			enemy.remove_meta("arena_hold_hit")
+	_held_enemies.clear()
+
+
+## Antes de la arena, el último encuentro no entra en el tramo de aproximación.
+func _keep_quiet_stretch() -> void:
+	if _herald_already_defeated():
+		return
+	for node: Node in get_tree().get_nodes_in_group("enemies"):
+		var enemy := node as EnemyBase
+		if enemy == null or enemy == herald or enemy.is_queued_for_deletion():
+			continue
+		if enemy.stats != null and enemy.stats.is_miniboss:
+			continue
+		if enemy.global_position.x > QUIET_STRETCH_X:
+			enemy.global_position.x = QUIET_STRETCH_X
+			enemy.velocity.x = minf(enemy.velocity.x, 0.0)
+
+
+func held_normal_enemy_count() -> int:
+	var count: int = 0
+	for enemy: EnemyBase in _held_enemies:
+		if enemy != null and is_instance_valid(enemy) and not enemy.visible:
+			count += 1
+	return count
+
+
 func _mark_crystal_pending() -> void:
 	var save := SaveManager.read_save(0)
 	save.herald_defeated = true
@@ -534,5 +622,5 @@ func _restore_unclaimed_reward() -> void:
 	pickup.name = "BossRewardPickup"
 	pickup.reward_id = _profile.special_reward_id
 	pickup.name_key = _profile.reward_name_key
-	pickup.set_meta("spawn_pos", herald_position + Vector2(18, 0))
+	pickup.set_meta("spawn_pos", herald_position + Vector2(40, 0))
 	parent.add_child(pickup)

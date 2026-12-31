@@ -93,9 +93,8 @@ func _draw() -> void:
 	if _strike_left > 0.0:
 		_draw_strike(_strike_left / STRIKE_SEC, glow)
 	if vulnerability_open:
-		draw_arc(Vector2(0, -36), 34.0, PI * 0.15, PI * 0.85, 20, Color(0.45, 0.95, 1.0, 0.8), 2.0)
-		draw_arc(Vector2(0, -36), 34.0, PI * 1.15, PI * 1.85, 20, Color(0.45, 0.95, 1.0, 0.8), 2.0)
-		_label("ABIERTA", Color(0.75, 0.98, 1.0, 1))
+		_draw_open_guard(glow)
+		_label_at("ABIERTA", Color(0.75, 0.98, 1.0, 1), -196.0)
 		return
 	if not showing:
 		return
@@ -138,10 +137,50 @@ func _draw() -> void:
 	_label(label, color)
 
 
+## Fisuras y brasas sobre la armadura. No dibuja un aro ni un trazo de editor.
+func _draw_open_guard(glow: float) -> void:
+	var crack := Color(1.0, 0.58, 0.14, 0.98 * glow)
+	var core := Color(1.0, 0.94, 0.62, 0.98 * glow)
+	var shade := Color(0.06, 0.02, 0.02, 0.9 * glow)
+	var cracks: Array[PackedVector2Array] = [
+		PackedVector2Array([Vector2(-22, -108), Vector2(-16, -100), Vector2(-19, -92), Vector2(-13, -86)]),
+		PackedVector2Array([Vector2(20, -106), Vector2(14, -98), Vector2(18, -90), Vector2(12, -84)]),
+		PackedVector2Array([Vector2(-6, -118), Vector2(-1, -110), Vector2(4, -116), Vector2(2, -108)]),
+		PackedVector2Array([Vector2(-14, -78), Vector2(-8, -70), Vector2(-11, -62), Vector2(-5, -56)]),
+		PackedVector2Array([Vector2(12, -76), Vector2(7, -68), Vector2(11, -60), Vector2(5, -54)]),
+		PackedVector2Array([Vector2(-2, -92), Vector2(3, -84), Vector2(-1, -76)]),
+	]
+	for path: PackedVector2Array in cracks:
+		_draw_pixel_crack(path, shade, crack, core)
+	var sparks: Array[Vector2] = [
+		Vector2(-20, -102), Vector2(16, -100), Vector2(0, -114), Vector2(-10, -72), Vector2(9, -70), Vector2(1, -86),
+	]
+	for at: Vector2 in sparks:
+		draw_rect(Rect2((at + Vector2(1, 1)).round(), Vector2(2, 2)), shade)
+		draw_rect(Rect2(at.round(), Vector2(2, 2)), core)
+
+
+func _draw_pixel_crack(path: PackedVector2Array, shade: Color, crack: Color, core: Color) -> void:
+	for i in range(path.size() - 1):
+		var a: Vector2 = path[i]
+		var b: Vector2 = path[i + 1]
+		var steps: int = maxi(1, int(a.distance_to(b)))
+		for s in steps + 1:
+			var p: Vector2 = a.lerp(b, float(s) / float(steps))
+			draw_rect(Rect2((p + Vector2(1, 1)).round(), Vector2(2, 2)), shade)
+			draw_rect(Rect2(p.round(), Vector2(2, 2)), crack)
+			if s == steps / 2:
+				draw_rect(Rect2(p.round(), Vector2(2, 2)), core)
+
+
 func _label(text: String, color: Color) -> void:
+	_label_at(text, color, -150.0)
+
+
+func _label_at(text: String, color: Color, y: float) -> void:
 	var font: Font = ThemeDB.fallback_font
-	draw_string_outline(font, Vector2(-50, -150), text, HORIZONTAL_ALIGNMENT_CENTER, 100, 10, 4, Color(0.05, 0.02, 0.05, 0.9))
-	draw_string(font, Vector2(-50, -150), text, HORIZONTAL_ALIGNMENT_CENTER, 100, 10, color)
+	draw_string_outline(font, Vector2(-50, y), text, HORIZONTAL_ALIGNMENT_CENTER, 100, 10, 4, Color(0.05, 0.02, 0.05, 0.9))
+	draw_string(font, Vector2(-50, y), text, HORIZONTAL_ALIGNMENT_CENTER, 100, 10, color)
 
 
 func _draw_strike(a: float, glow: float) -> void:

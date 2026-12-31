@@ -25,7 +25,10 @@
 ## Completado en V0.1.11
 
 - Arena del Heraldo, cámara de aproximación y cristal de fuego
-- Llama del Abismo sin sustituir el Juicio
+- Llama del Abismo sin sustituir el Juicio, dibujada como fuego con lenguas, núcleo y cola
+- Recompensa y alma de la Costa en píxeles, sin romper el Juicio ni la persistencia de la reliquia
+- Tramo quieto antes de la arena y combate del Heraldo sin soldados de la Costa
+- Ventana de vulnerabilidad con fisuras y brasas, sin aro de depuración
 - Arte aprobado de ALIA y del Heraldo conservado
 - Detalle en `docs/v0163-signature-pixel-art-report.md`
 

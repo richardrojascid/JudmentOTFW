@@ -14,6 +14,7 @@ var _armed: bool = false
 var _scene: Node
 var _log: PackedStringArray = PackedStringArray()
 var _turning: bool = false
+var _arena_wait: int = 0
 
 
 func _ready() -> void:
@@ -53,8 +54,11 @@ func _place_shot() -> void:
 	var camera := _scene.get_node_or_null("World/FollowCamera") as FollowCamera
 	var target := Vector2(200, 304)
 	match _shot:
-		"alia_idle", "alia_turn":
+		"alia_idle":
 			target = Vector2(140, 304)
+		"alia_turn":
+			# Centro de la vista: el giro entero queda dentro del encuadre.
+			target = Vector2(520, 304)
 		"combat":
 			target = Vector2(248, 304)
 		"arena":
@@ -78,8 +82,12 @@ func _place_shot() -> void:
 		alia.velocity = Vector2.ZERO
 	if camera != null:
 		camera.snap_to_target()
+	if _shot == "alia_turn":
+		_hide_normal_enemies()
 	if _shot == "arena":
 		var arena := _scene.get_node_or_null("World/HeraldArena") as HeraldArena
+		if alia != null and alia.hurtbox != null:
+			alia.hurtbox.set_invulnerable(true)
 		if arena != null:
 			arena.activate()
 			for _wait in 90:
@@ -88,6 +96,11 @@ func _place_shot() -> void:
 					camera.step(1.0 / 60.0)
 			if arena.herald != null:
 				_log.append("herald_pos=%s" % str(arena.herald.global_position))
+				if arena.herald.combat != null and arena.herald.combat.telegraph_view != null:
+					arena.herald.combat.vulnerable = true
+					arena.herald.combat.telegraph_view.show_vulnerability()
+					await get_tree().physics_frame
+					_log.append("vulnerability_open=%s" % str(arena.herald.combat.telegraph_view.vulnerability_open))
 	if _shot == "approach":
 		var approach_cam := _scene.get_node_or_null("World/FollowCamera") as FollowCamera
 		if approach_cam != null:
@@ -112,16 +125,38 @@ func _place_shot() -> void:
 				if alia.energy != null:
 					alia.energy.current_energy = alia.energy.max_energy
 				flame.try_fire(alia)
-			# El proyectil dura menos que el asentamiento: se dispara al final.
-			_frames_left = 3
+			# Captura inmediata: el proyectil tiene que verse entero junto a ALIA.
+			_frames_left = 1
 			_log.append("flame_armed=true")
 	if _shot == "flame":
-		_frames_left = 2
+		_frames_left = 1
 	elif _shot == "alia_turn" and alia != null:
 		alia.set("_facing", 1.0)
+		# El rasterizador puede saltarse el giro de 160 ms en un solo fotograma.
+		# Se ralentiza el tiempo solo para esta captura y se pausa a mitad del giro.
+		Engine.time_scale = 0.15
 		Input.action_press("move_left")
 		_turning = true
-		_frames_left = 10
+		var turn_presentation := alia.get_node_or_null("AliaPresentation") as AliaPresentation
+		var caught_turn := false
+		for _wait_turn in 120:
+			await get_tree().process_frame
+			# El giro dura poco: se congela en cuanto pasa de la mitad y ALIA sigue centrada.
+			if alia.global_position.x < 480.0:
+				alia.global_position.x = 480.0
+				alia.velocity.x = 0.0
+			_follow_turn_camera()
+			if turn_presentation != null and turn_presentation.turn != null and turn_presentation.turn.is_turning() and turn_presentation.turn.progress >= 0.42:
+				caught_turn = true
+				break
+		Input.action_release("move_left")
+		alia.velocity = Vector2.ZERO
+		if alia.global_position.x < 480.0:
+			alia.global_position.x = 520.0
+		get_tree().paused = true
+		_follow_turn_camera()
+		_log.append("alia_turn_caught=%s" % str(caught_turn))
+		_frames_left = 1
 	elif _shot == "combat" and alia != null and alia.combat != null:
 		alia.combat.try_light_attack()
 		_frames_left = 8
@@ -140,15 +175,38 @@ func _process(_delta: float) -> void:
 		return
 	_frames_left -= 1
 	if _frames_left > 0:
+		if _shot == "arena":
+			_keep_vulnerability_visible()
+		if _shot == "alia_turn":
+			_follow_turn_camera()
+		return
+	if _shot == "arena" and _arena_shot_blocked() and _arena_wait < 90:
+		_arena_wait += 1
+		_keep_vulnerability_visible()
 		return
 	if _turning:
 		Input.action_release("move_left")
 		_turning = false
+		_follow_turn_camera()
+		var turning_alia := _scene.get_node_or_null("World/AliaMarker") as AliaMarker
+		if turning_alia != null:
+			var presentation := turning_alia.get_node_or_null("AliaPresentation") as AliaPresentation
+			var turn_state := ""
+			var turn_progress := -1.0
+			if presentation != null and presentation.turn != null:
+				turn_state = presentation.turn.state
+				turn_progress = presentation.turn.progress
+			var turning_now := false
+			if presentation != null and presentation.turn != null:
+				turning_now = presentation.turn.is_turning()
+			_log.append("alia_turn_facing=%s pos=%s turn=%s progress=%s turning=%s" % [str(turning_alia.get_facing_sign()), str(turning_alia.global_position), turn_state, str(turn_progress), str(turning_now)])
 	if _shot == "flame":
 		var bolts: Array[Node] = get_tree().get_nodes_in_group("abyss_flame")
 		_log.append("flame_bolts=%d" % bolts.size())
-		if not bolts.is_empty() and bolts[0] is Node2D:
-			_log.append("flame_pos=%s" % str((bolts[0] as Node2D).global_position))
+		if not bolts.is_empty() and bolts[0] is AbyssFlameBolt:
+			var bolt := bolts[0] as AbyssFlameBolt
+			var flame_sprite := bolt.get_node_or_null("FlameSprite") as Sprite2D
+			_log.append("flame_pos=%s dir=%s flip=%s" % [str(bolt.global_position), str(bolt.direction), str(flame_sprite.flip_h if flame_sprite != null else false)])
 	await RenderingServer.frame_post_draw
 	var image: Image = get_viewport().get_texture().get_image()
 	if image == null or _is_mostly_black(image):
@@ -196,6 +254,46 @@ func _save_alia_crop(image: Image) -> void:
 	var crop_path := _out_dir.path_join("%s-%s-alia-x3.png" % [_prefix, _shot])
 	scaled.save_png(crop_path)
 	_log.append("alia_crop=%s screen=%s" % [crop_path, str(screen)])
+
+
+func _hide_normal_enemies() -> void:
+	for node: Node in get_tree().get_nodes_in_group("enemies"):
+		var enemy := node as EnemyBase
+		if enemy == null or (enemy.stats != null and enemy.stats.is_miniboss):
+			continue
+		enemy.visible = false
+		enemy.set_physics_process(false)
+
+
+func _follow_turn_camera() -> void:
+	var camera := _scene.get_node_or_null("World/FollowCamera") as FollowCamera
+	if camera != null:
+		camera.snap_to_target()
+
+
+func _keep_vulnerability_visible() -> void:
+	var arena := _scene.get_node_or_null("World/HeraldArena") as HeraldArena
+	if arena == null or arena.herald == null or arena.herald.combat == null:
+		return
+	if arena.herald.combat.telegraph_view == null:
+		return
+	arena.herald.combat.vulnerable = true
+	arena.herald.combat.telegraph_view.show_vulnerability()
+
+
+func _arena_shot_blocked() -> bool:
+	# Espera a que el golpe y sus partículas no tapen a ALIA ni la señal de la ventana.
+	if get_tree().get_nodes_in_group("impact_feedback").size() > 0:
+		return true
+	var host := _scene.get_node_or_null("CombatVfxHost")
+	if host != null and host.get_child_count() > 0:
+		return true
+	var alia := _scene.get_node_or_null("World/AliaMarker") as AliaMarker
+	if alia != null:
+		var presentation := alia.get_node_or_null("AliaPresentation") as AliaPresentation
+		if presentation != null and presentation.visual_state() == "hurt":
+			return true
+	return false
 
 
 func _collect_runtime_notes() -> void:

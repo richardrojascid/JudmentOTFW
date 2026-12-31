@@ -13,6 +13,14 @@ Firma pixel art y cierre jugable de la Costa. Corresponde al paquete **V0.1.6.3*
 - Cristal de fuego, Llama del Abismo con silueta de llama y sello de la puerta derecha
 - Partículas cercanas y opción para reducir el parallax
 
+### Corregido
+
+- La Llama del Abismo se lee como fuego en la vista normal: lenguas, núcleo claro y cola, sin rombo ni bloque
+- La recompensa «Sello del Abismo» es un pergamino enrollado de píxeles; el alma de Juicio es una llama cian. El id, el Juicio y la persistencia de la reliquia no cambian
+- Tramo breve sin soldados antes de la arena. El combate bloqueado del Heraldo no mezcla esas amenazas. El encuentro anterior de la Costa sigue en la sala
+- La ventana de vulnerabilidad del Heraldo se lee como fisuras y brasas sobre la armadura, no como un aro de editor
+- La captura y el video del giro muestran a ALIA entera
+
 ### Conservado
 
 - Atlas aprobado de ALIA y Heraldo aprobado. Los atlas candidatos no los sustituyen

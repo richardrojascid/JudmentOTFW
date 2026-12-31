@@ -2,10 +2,12 @@ class_name JudgmentSoulEncounter
 extends Area2D
 
 ## Alma especial de la Costa. La decisión se abre al interactuar, no al matar enemigos.
+## El dibujo es un alma de píxeles. El id y el panel de Juicio no cambian.
 
 @export var soul_id: String = "costa_herald_soul"
 
-const ORB_PATH := "res://assets/provisional/sprites/soul_orb_provisional.png"
+const TEX_W: int = 15
+const TEX_H: int = 22
 
 var _player_near: bool = false
 var _label: Label
@@ -27,13 +29,13 @@ func _ready() -> void:
 	add_child(shape)
 	_orb = Sprite2D.new()
 	_orb.name = "SoulOrb"
-	_orb.texture = load(ORB_PATH) as Texture2D
+	_orb.texture = soul_texture()
 	_orb.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_orb.position = Vector2(0, -10)
+	_orb.position = Vector2(0, -14)
 	_orb.scale = Vector2(2.0, 2.0)
 	add_child(_orb)
 	_label = Label.new()
-	_label.position = Vector2(-40, -28)
+	_label.position = Vector2(-40, -52)
 	_label.add_theme_font_size_override("font_size", 8)
 	_label.text = LocalizationService.t("judgment.soul_hint")
 	_label.visible = false
@@ -42,19 +44,57 @@ func _ready() -> void:
 		queue_free()
 
 
+## Alma en forma de llama cian, con núcleo claro y cola curvada. No es una cruz ni un rombo.
+static func soul_texture() -> ImageTexture:
+	var image := Image.create(TEX_W, TEX_H, false, Image.FORMAT_RGBA8)
+	image.fill(Color(0, 0, 0, 0))
+	var rows: PackedStringArray = PackedStringArray([
+		"...............",
+		".......n.......",
+		"......nun......",
+		"......nugn.....",
+		"......nugwn....",
+		".....nugwwn....",
+		".....nugwwun...",
+		"..n..ngwwwun...",
+		".nun.ngwwwwn...",
+		"..ngnuwwwwwgn..",
+		"...nugwwwwun...",
+		"....nugwwgn....",
+		".....nuggn.....",
+		"......nun......",
+		".......nun.....",
+		"........nun....",
+		".........nun...",
+		"..........nn...",
+		".........nun...",
+		".........nn....",
+		"..........n....",
+		"...............",
+	])
+	var palette := {
+		"n": Color(0.05, 0.14, 0.25, 1),
+		"u": Color(0.28, 0.69, 0.84, 1),
+		"g": Color(0.55, 0.86, 0.94, 1),
+		"w": Color(0.86, 0.96, 1.0, 1),
+	}
+	for y in TEX_H:
+		var row: String = rows[y]
+		for x in TEX_W:
+			var key: String = row.substr(x, 1)
+			if palette.has(key):
+				image.set_pixel(x, y, palette[key])
+	return ImageTexture.create_from_image(image)
+
+
 func _physics_process(delta: float) -> void:
 	_pulse += delta
 	if _orb != null:
 		var glow := 0.85 + sin(_pulse * 3.0) * 0.15
 		_orb.modulate = Color(glow, glow, 1.0, 1.0)
-		_orb.scale = Vector2.ONE * (2.0 + sin(_pulse * 3.0) * 0.12)
-	queue_redraw()
+		_orb.scale = Vector2(2.0, 2.0)
 	if _player_near and Input.is_action_just_pressed("interact"):
 		_open_decision()
-
-
-func _draw() -> void:
-	draw_arc(Vector2(0, -10), 11.0, 0.0, TAU, 16, Color(0.95, 0.85, 0.55, 0.75), 1.5)
 
 
 func _on_body_entered(body: Node2D) -> void:
