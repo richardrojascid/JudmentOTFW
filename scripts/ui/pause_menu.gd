@@ -10,6 +10,7 @@ var numbers_toggle: CheckButton
 var motion_toggle: CheckButton
 var parallax_toggle: CheckButton
 var weapon_option: OptionButton
+var outfit_option: OptionButton
 var dev_panel: PanelContainer
 var replay_button: Button
 var new_game_button: Button
@@ -27,7 +28,7 @@ func _ready() -> void:
 	if App.dev_unlock_all_abilities():
 		_build_dev_panel.call_deferred()
 	visibility_changed.connect(_reset_confirm)
-	visibility_changed.connect(_refresh_weapon_option)
+	visibility_changed.connect(_refresh_loadout_options)
 
 
 ## Opciones de desarrollo en una columna aparte, para no desbordar el menú.
@@ -70,10 +71,13 @@ func _reset_confirm() -> void:
 		new_game_button.text = LocalizationService.t("dev.new_game")
 
 
-func _refresh_weapon_option() -> void:
-	if weapon_option == null or AliaLoadout == null or not visible:
+func _refresh_loadout_options() -> void:
+	if AliaLoadout == null or not visible:
 		return
-	weapon_option.select(maxi(AliaLoadout.WEAPONS.find(AliaLoadout.weapon_id), 0))
+	if weapon_option != null:
+		weapon_option.select(maxi(AliaLoadout.WEAPONS.find(AliaLoadout.weapon_id), 0))
+	if outfit_option != null:
+		outfit_option.select(maxi(AliaLoadout.OUTFITS.find(AliaLoadout.outfit_id), 0))
 
 
 func _on_replay_herald() -> void:
@@ -157,17 +161,18 @@ func _populate_options() -> void:
 			weapon_option.add_item(LocalizationService.t("weapon.%s" % id))
 		weapon_option.select(maxi(AliaLoadout.WEAPONS.find(AliaLoadout.weapon_id), 0))
 		weapon_option.item_selected.connect(func(index: int) -> void: AliaLoadout.set_weapon(AliaLoadout.WEAPONS[index]))
-		var outfit := Label.new()
-		outfit.name = "OutfitNote"
-		outfit.text = LocalizationService.t("settings.outfit_default")
-		outfit.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		outfit.add_theme_font_size_override("font_size", 10)
+		outfit_option = OptionButton.new()
+		outfit_option.name = "OutfitOption"
+		for id: String in AliaLoadout.OUTFITS:
+			outfit_option.add_item(LocalizationService.t("outfit.%s" % id))
+		outfit_option.select(maxi(AliaLoadout.OUTFITS.find(AliaLoadout.outfit_id), 0))
+		outfit_option.item_selected.connect(func(index: int) -> void: AliaLoadout.set_outfit(AliaLoadout.OUTFITS[index]))
 		var box: Control = locale_option.get_parent() as Control if locale_option != null else shake_toggle.get_parent() as Control
 		box.add_child(weapon_option)
-		box.add_child(outfit)
+		box.add_child(outfit_option)
 		if locale_option != null:
 			box.move_child(weapon_option, locale_option.get_index() + 1)
-			box.move_child(outfit, weapon_option.get_index() + 1)
+			box.move_child(outfit_option, weapon_option.get_index() + 1)
 		var panel: Control = $Panel
 		panel.anchor_top = 0.02
 		panel.anchor_bottom = 0.98

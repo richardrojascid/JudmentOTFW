@@ -54,7 +54,7 @@ func _ready() -> void:
 	sprite.z_index = 12
 	# La textura nueva es más alta. La escala deja un proyectil legible sin cambiar alcance ni daño.
 	sprite.scale = Vector2(1.0, 1.0)
-	sprite.position = Vector2(0, -22)
+	sprite.position = Vector2(0, -8)
 	add_child(sprite)
 	_face_travel()
 
@@ -62,8 +62,11 @@ func _ready() -> void:
 func _face_travel() -> void:
 	var sprite := get_node_or_null("FlameSprite") as Sprite2D
 	if sprite != null:
-		# La lengua lateral mira al avance. Al ir a la izquierda se espeja.
-		sprite.flip_h = direction < 0.0
+		# La textura nace vertical. Se gira para que las lenguas miren al avance
+		# y la cola quede atrás. Así no se lee como una barra vertical.
+		sprite.flip_h = false
+		sprite.rotation = PI * 0.5 if direction >= 0.0 else -PI * 0.5
+		sprite.position = Vector2(direction * 4.0, -8.0)
 
 
 func _physics_process(delta: float) -> void:

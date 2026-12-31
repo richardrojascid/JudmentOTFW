@@ -18,7 +18,7 @@ costa.v014.hint,V0.1.4 — visual recovery on the coast,V0.1.4 — recuperación
 costa.v0141.hint,V0.1.4.1 — combat hotfix on the coast,V0.1.4.1 — hotfix de combate en la costa
 costa.v0142.hint,V0.1.4.2 — boss combat on the coast,V0.1.4.2 — combate de jefe en la costa
 costa.v015.hint,V0.1.5 — judgment on the coast,V0.1.5 — Juicio en la costa
-costa.v016.hint,V0.1.13 — coast and Abyss Flame,V0.1.13 — costa y Llama del Abismo
+costa.v016.hint,V0.1.14 — coast and Abyss Flame,V0.1.14 — costa y Llama del Abismo
 judgment.neutral,Neutral,Neutral
 judgment.expiacion,Atonement,Expiación
 judgment.condena,Condemnation,Condena
@@ -106,4 +106,7 @@ weapon.dagger,Quick dagger,Daga Rápida
 weapon.wing_slash,Cutting wing,Aletazo Cortante
 weapon.chain_sword,Chain sword,Espada Cadena
 settings.outfit_default,Outfit: approved ALIA. Other outfits are not integrated.,Traje: ALIA aprobada. Los otros trajes no están integrados.
+settings.outfit,Outfit,Traje
+outfit.default,Approved ALIA,ALIA aprobada
+outfit.ritual,Ritual silver,Gala ritual
 settings.weapon,Weapon,Arma

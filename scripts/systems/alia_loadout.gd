@@ -1,16 +1,21 @@
 extends Node
 
-## Armas de ALIA. El traje jugable sigue siendo el atlas aprobado.
+## Armas y traje de ALIA. El atlas aprobado sigue siendo el traje por defecto.
 
 const WEAPON_BLADE := "blade"
 const WEAPON_DAGGER := "dagger"
 const WEAPON_WING := "wing_slash"
 const WEAPON_CHAIN := "chain_sword"
 const WEAPONS: Array[String] = [WEAPON_BLADE, WEAPON_DAGGER, WEAPON_WING, WEAPON_CHAIN]
+const OUTFIT_DEFAULT := "default"
+const OUTFIT_RITUAL := "ritual"
+const OUTFITS: Array[String] = [OUTFIT_DEFAULT, OUTFIT_RITUAL]
 
 signal weapon_changed(weapon_id: String)
+signal outfit_changed(outfit_id: String)
 
 var weapon_id: String = WEAPON_BLADE
+var outfit_id: String = OUTFIT_DEFAULT
 
 
 func _ready() -> void:
@@ -22,6 +27,7 @@ func reload_from_save() -> void:
 		return
 	var save := SaveManager.read_save(0)
 	set_weapon(save.equipped_weapon, false)
+	set_outfit(save.equipped_outfit, false)
 
 
 func set_weapon(next_id: String, persist: bool = true) -> void:
@@ -40,6 +46,21 @@ func set_weapon(next_id: String, persist: bool = true) -> void:
 func cycle_weapon() -> void:
 	var index := WEAPONS.find(weapon_id)
 	set_weapon(WEAPONS[(index + 1) % WEAPONS.size()])
+
+
+func set_outfit(next_id: String, persist: bool = true) -> void:
+	if next_id not in OUTFITS:
+		next_id = OUTFIT_DEFAULT
+	outfit_id = next_id
+	if persist and SaveManager != null:
+		var save := SaveManager.read_save(0)
+		save.equipped_outfit = outfit_id
+		SaveManager.write_save(save)
+	outfit_changed.emit(outfit_id)
+
+
+func outfit_name() -> String:
+	return LocalizationService.t("outfit.%s" % outfit_id)
 
 
 func damage_scale() -> float:

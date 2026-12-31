@@ -21,6 +21,7 @@ static var _quad: ImageTexture
 static var _shader: Shader
 
 var pose: String = ""
+var pose_stamp: String = ""
 var facing: float = 1.0
 var active: bool = false
 var head_offset: Vector2 = Vector2.ZERO
@@ -106,15 +107,24 @@ static func available() -> bool:
 
 
 ## Copia por pose con mipmaps. El PNG original no se toca.
+static func clear_texture_cache() -> void:
+	_textures.clear()
+	_classic.clear()
+
+
 static func pose_textures(pose_name: String) -> Array:
-	if _textures.has(pose_name):
-		return _textures[pose_name]
+	var cache_key := "%s:%s" % [AliaAnimationLibrary.loadout_stamp(), pose_name]
+	if _textures.has(cache_key):
+		return _textures[cache_key]
 	var info: Dictionary = entry(pose_name)
 	if info.is_empty():
 		return []
 	var image: Image
+	var variant: Texture2D = AliaAnimationLibrary.variant_texture(pose_name)
 	var clean: Texture2D = AliaAnimationLibrary.clean_texture(pose_name)
-	if clean != null:
+	if variant != null:
+		image = variant.get_image()
+	elif clean != null:
 		image = clean.get_image()
 	else:
 		if _atlas_image == null:
@@ -133,7 +143,7 @@ static func pose_textures(pose_name: String) -> Array:
 	image.fix_alpha_edges()
 	image.generate_mipmaps()
 	var pair: Array = [ImageTexture.create_from_image(image), load(str(info["mask"])), Vector2(image.get_size())]
-	_textures[pose_name] = pair
+	_textures[cache_key] = pair
 	return pair
 
 
@@ -142,8 +152,9 @@ static var _classic: Dictionary = {}
 
 ## Simula el muestreo clásico a 640x360 para comparar antes y después en la misma ventana.
 static func classic_texture(pose_name: String) -> Texture2D:
-	if _classic.has(pose_name):
-		return _classic[pose_name]
+	var cache_key := "%s:%s" % [AliaAnimationLibrary.loadout_stamp(), pose_name]
+	if _classic.has(cache_key):
+		return _classic[cache_key]
 	var pair: Array = pose_textures(pose_name)
 	if pair.is_empty():
 		return null
@@ -151,8 +162,8 @@ static func classic_texture(pose_name: String) -> Texture2D:
 	image.clear_mipmaps()
 	var s: float = VisualRecoveryCatalog.alia_scale()
 	image.resize(maxi(1, roundi(image.get_width() * s)), maxi(1, roundi(image.get_height() * s)), Image.INTERPOLATE_NEAREST)
-	_classic[pose_name] = ImageTexture.create_from_image(image)
-	return _classic[pose_name]
+	_classic[cache_key] = ImageTexture.create_from_image(image)
+	return _classic[cache_key]
 
 
 static func warm_up() -> void:
@@ -188,11 +199,13 @@ func set_active(value: bool) -> void:
 
 
 func show_pose(pose_name: String, side: float) -> void:
-	if pose_name != pose:
+	var stamp := "%s:%s" % [AliaAnimationLibrary.loadout_stamp(), pose_name]
+	if stamp != pose_stamp:
 		var pair: Array = pose_textures(pose_name)
 		if pair.is_empty():
 			return
 		pose = pose_name
+		pose_stamp = stamp
 		_size = pair[2]
 		var info: Dictionary = entry(pose_name)
 		_mat.set_shader_parameter("body_tex", pair[0])

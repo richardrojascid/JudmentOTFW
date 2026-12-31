@@ -228,6 +228,10 @@ func migrate(data: SaveGameData) -> SaveGameData:
 		if data.equipped_weapon == "":
 			data.equipped_weapon = "blade"
 		data.version = 8
+	if data.version < 9:
+		if data.equipped_outfit == "":
+			data.equipped_outfit = "default"
+		data.version = 9
 	if data.version < CURRENT_VERSION:
 		data.version = CURRENT_VERSION
 	return data

@@ -1,5 +1,25 @@
 # Changelog
 
+## V0.1.14 — 2026-12-31
+
+Hotfix de traje, armas dibujadas y Llama. **Pendiente de que el propietario la juegue.** No se declara aprobada.
+
+### Añadido
+
+- Traje ritual jugable, elegible en pausa, guardado y visible en partida. Conserva el rostro, el pelo, las alas y las botas del atlas aprobado
+- Daga, aletazo y espada cadena dibujados en la mano de ALIA. Tab y la pausa cambian el dibujo, no solo el nombre
+- Llama del Abismo con silueta irregular, orientada al avance. El alcance que abre el sello no baja
+
+### Conservado
+
+- Las cuatro poses aprobadas de carrera. La zancada opuesta no entró al juego porque los dibujos de prueba no pasaron la revisión
+- F8 de prueba aislada y el cierre `Zone2Guard`. El Santuario de las Cenizas sigue planificado
+
+### Pendiente
+
+- Poses aprobadas de la zancada opuesta, con contacto derecho, cruce y contacto izquierdo
+- Entrada jugable del Santuario cuando exista arte original a la nitidez de la Costa
+
 ## V0.1.13 — 2026-12-31
 
 Hotfix de armas, Llama, audio y acceso. **Pendiente de que el propietario la juegue.** No se declara aprobada.

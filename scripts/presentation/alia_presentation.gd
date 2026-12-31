@@ -200,6 +200,9 @@ func _setup_organic_animation() -> void:
 			AliaBodyRenderer.warm_up()
 	EventBus.graphics_profile_changed.connect(func(_id: String) -> void: refresh_quality())
 	EventBus.secondary_motion_changed.connect(func(_id: String) -> void: refresh_quality())
+	if AliaLoadout != null:
+		AliaLoadout.weapon_changed.connect(_on_loadout_changed)
+		AliaLoadout.outfit_changed.connect(_on_loadout_changed)
 	refresh_quality()
 	_alia = _owner as AliaMarker
 	if _alia == null:
@@ -226,6 +229,18 @@ func _on_reaction_phase(phase: String) -> void:
 		secondary.notify("land", 1.0)
 		CombatFeedback.play_sfx("knockdown")
 		CombatFeedback.request_camera_shake(2.0, 0.15)
+
+
+func _on_loadout_changed(_id: String) -> void:
+	AliaAnimationLibrary.clear_texture_cache()
+	AliaBodyRenderer.clear_texture_cache()
+	if body_renderer != null:
+		body_renderer.pose = ""
+		body_renderer.pose_stamp = ""
+	if body_sprite != null and _recovery and _recovery_atlas != null and _current_pose != "":
+		AliaAnimationLibrary.apply_pose(body_sprite, _recovery_atlas, _current_pose, _shown_facing())
+		if body_renderer != null and body_renderer.active:
+			body_renderer.show_pose(_current_pose, _shown_facing())
 
 
 func refresh_quality() -> void:

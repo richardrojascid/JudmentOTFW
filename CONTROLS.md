@@ -1,4 +1,4 @@
-# Controles — Judgment of the Fallen Wings V0.1.13
+# Controles — Judgment of the Fallen Wings V0.1.14
 
 Todas las acciones pasan por `InputMap` y se registran en `App._ensure_input_map()`. Preparado para reasignación: cambiar las teclas de una acción no exige tocar el controlador.
 

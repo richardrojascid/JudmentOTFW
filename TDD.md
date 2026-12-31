@@ -75,6 +75,13 @@ scripts/systems/             clima, combate, bestiario, stubs
 - Manifiesto de ALIA: `data/player/alia_animation_manifest.json`
 - Manifiesto de referencias: `assets/references/alia_iria_manifest.json`
 
+## Traje, armas dibujadas y Llama V0.1.14
+
+- `AliaLoadout` guarda también `equipped_outfit`. El guardado sube a la versión 9
+- Las poses de `assets/v0114/alia/<traje>/<arma>/` sustituyen el atlas cuando el traje o el arma no son los de defecto. El pivote y el tamaño de cada pose no cambian
+- `AbyssFlameBolt` gira la textura de 48×72 hacia el avance. Vida, velocidad y hitbox no cambian
+- La zona 2 sigue sin escena. F8 sigue siendo una sesión aislada
+
 ## Armas, Llama, audio y aviso V0.1.13
 
 - `AliaLoadout` guarda el arma y escala daño, alcance del golpe ligero y recuperación. La espada celestial deja los valores en 1

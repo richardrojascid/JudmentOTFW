@@ -21,6 +21,13 @@ Propuesta aplicada, pendiente de confirmación del propietario:
 - Filtro nearest
 - Sin distorsión de escala no entera como objetivo
 
+## Traje, armas y Llama en V0.1.14
+
+- El traje ritual recolorea abrigo y corpiño sobre las poses aprobadas. No pega láminas de referencia y conserva rostro, pelo, alas, botas y tamaño
+- Daga, aletazo y espada cadena se dibujan en la mano de ALIA. La espada celestial sigue siendo la del atlas
+- La Llama de 48×72 es una gota irregular con lenguas, núcleo y cola rota. En juego se gira hacia el avance
+- La carrera sigue con `run_0` a `run_3`. Los intentos de zancada opuesta no pasaron la revisión y no se integraron
+
 ## Carrera, armas y Llama en V0.1.13
 
 - Se conserva el atlas aprobado de ALIA. Las referencias nuevas no sustituyen su rostro, proporciones ni nitidez

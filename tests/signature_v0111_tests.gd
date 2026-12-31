@@ -99,7 +99,7 @@ func _test_assets_kept() -> void:
 func _test_save_migration() -> void:
 	var legacy := SaveGameData.from_dictionary({"version": 6, "slot": 0, "herald_defeated": true})
 	var migrated := SaveManager.migrate(legacy)
-	_ok(migrated.version == 8 and migrated.boss_defeated and migrated.crystal_pending and not migrated.crystal_collected, "un guardado previo con el Heraldo derrotado deja el cristal pendiente")
+	_ok(migrated.version == 9 and migrated.boss_defeated and migrated.crystal_pending and not migrated.crystal_collected, "un guardado previo con el Heraldo derrotado deja el cristal pendiente")
 	var kept := SaveGameData.from_dictionary({"version": 6, "slot": 0, "herald_defeated": true, "crystal_collected": true})
 	kept = SaveManager.migrate(kept)
 	_ok(kept.crystal_collected and not kept.crystal_pending, "un cristal ya recogido no vuelve a quedar pendiente")
@@ -255,7 +255,7 @@ func _test_crystal_and_flame() -> void:
 	for node: Node in _room.get_tree().get_nodes_in_group("abyss_flame"):
 		var bolt := node as AbyssFlameBolt
 		var sprite := bolt.get_node_or_null("FlameSprite") as Sprite2D if bolt != null else null
-		if bolt != null and sprite != null and sprite.flip_h == (bolt.direction < 0.0):
+		if bolt != null and sprite != null and sprite.flip_h == false and sprite.rotation * bolt.direction > 0.0:
 			aimed = true
 	await _tick(2)
 	_ok(fired and spawned >= 1 and aimed, "la Llama dispara en horizontal tras el desbloqueo")

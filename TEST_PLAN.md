@@ -1,8 +1,8 @@
-# Plan de pruebas — V0.1.13
+# Plan de pruebas — V0.1.14
 
 ## Objetivo
 
-Validar el hotfix V0.1.13: armas, Llama de 48×72, efectos y música, aviso del cristal, y los límites que siguen abiertos: carrera sin cruce, trajes no integrados y zona 2 planificada. La suite anterior, incluida V0.1.12, sigue siendo obligatoria.
+Validar el hotfix V0.1.14: traje ritual en pausa y en partida, arma dibujada en ALIA, Llama con silueta irregular, y los límites que siguen abiertos: carrera sin cruce y zona 2 planificada. La suite anterior, incluida V0.1.13, sigue siendo obligatoria.
 
 ## Entorno
 
@@ -26,6 +26,17 @@ Validar el hotfix V0.1.13: armas, Llama de 48×72, efectos y música, aviso del 
 12. Rendimiento aislado: `godot --path . res://tools/benchmark_v017.tscn -- --isolated-save`
 
 13. Traza de cámara: `godot --headless --path . --fixed-fps 60 res://tools/camera_probe_v0110.tscn -- csv=/ruta.csv cross=20 at=285`
+
+## Criterios de aceptación V0.1.14
+
+Cubiertos por `tests/hotfix_v0114_tests.gd`.
+
+- Hay un traje ritual además del atlas aprobado, y la pausa lo elige
+- Cambiar a daga, aletazo o espada cadena cambia la textura del cuerpo
+- El traje ritual cambia el dibujo en partida y queda guardado
+- La Llama sigue midiendo 48×72, su vida no baja y la silueta no es un rectángulo lleno
+- La carrera sigue con las cuatro poses aprobadas
+- No existe una escena que finja el Santuario
 
 ## Criterios de aceptación V0.1.13
 

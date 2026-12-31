@@ -77,6 +77,34 @@ const CLEAN_POSES: Dictionary = {
 static var _texture_cache: Dictionary = {}
 
 
+static func loadout_stamp() -> String:
+	var outfit := "default"
+	var weapon := "blade"
+	if AliaLoadout != null:
+		outfit = AliaLoadout.outfit_id
+		weapon = AliaLoadout.weapon_id
+	return "%s/%s" % [outfit, weapon]
+
+
+## Textura de la pose con el traje y el arma equipados. Null si se usa el atlas o la copia limpia.
+static func variant_texture(pose_name: String) -> Texture2D:
+	var outfit := "default"
+	var weapon := "blade"
+	if AliaLoadout != null:
+		outfit = AliaLoadout.outfit_id
+		weapon = AliaLoadout.weapon_id
+	if outfit == "default" and weapon == "blade":
+		return null
+	var path := "res://assets/v0114/alia/%s/%s/%s.png" % [outfit, weapon, pose_name]
+	if not ResourceLoader.exists(path):
+		return null
+	return load(path) as Texture2D
+
+
+static func clear_texture_cache() -> void:
+	_texture_cache.clear()
+
+
 static func pose_data(pose_name: String) -> Dictionary:
 	if CLEAN_POSES.has(pose_name):
 		return VisualRecoveryCatalog.alia_pose(str(CLEAN_POSES[pose_name][0]))
@@ -190,12 +218,15 @@ static func apply_pose(sprite: Sprite2D, atlas: Texture2D, pose_name: String, fa
 	var region: Array = pose.get("region", [])
 	if sprite == null or atlas == null or region.size() < 4:
 		return
-	var texture: Texture2D = _texture_cache.get(pose_name) as Texture2D
+	var cache_key := "%s:%s" % [loadout_stamp(), pose_name]
+	var texture: Texture2D = _texture_cache.get(cache_key) as Texture2D
 	if texture == null:
-		texture = clean_texture(pose_name)
+		texture = variant_texture(pose_name)
+		if texture == null:
+			texture = clean_texture(pose_name)
 		if texture == null:
 			texture = VisualRecoveryCatalog.make_atlas_texture(atlas, region)
-		_texture_cache[pose_name] = texture
+		_texture_cache[cache_key] = texture
 	var scale_value: float = VisualRecoveryCatalog.alia_scale()
 	var pivot: Array = pose.get("pivot", [float(region[0]) + float(region[2]) * 0.5, float(region[1]) + float(region[3])])
 	var offset_x: float = float(region[2]) * 0.5 - (float(pivot[0]) - float(region[0]))

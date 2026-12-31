@@ -66,6 +66,10 @@ Estado: **implementada; pendiente de confirmación del propietario.** Detalle en
 
 Estado: **implementada; pendiente de confirmación del propietario.** No se declara aprobada. Detalle en `docs/v0163-signature-pixel-art-report.md`. La zona 2 queda planificada en `docs/v017-ash-sanctuary-plan.md`.
 
+## V0.1.14 — Traje ritual, armas dibujadas y Llama
+
+Estado: **implementada; pendiente de confirmación del propietario.** No se declara aprobada. La carrera sigue sin cruce y el Santuario sigue planificado. Detalle en `docs/v0114-hotfix-report.md`.
+
 ## V0.1.13 — Hotfix de armas, Llama, audio y acceso
 
 Estado: **implementada; pendiente de confirmación del propietario.** No se declara aprobada. La carrera sigue sin cruce, los trajes nuevos no están integrados y el Santuario sigue planificado. Detalle en `docs/v0113-hotfix-report.md`.
