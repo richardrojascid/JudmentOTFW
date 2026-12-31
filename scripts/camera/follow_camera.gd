@@ -1,7 +1,7 @@
 class_name FollowCamera
 extends Camera2D
 
-## Cámara continua V0.1.10. Una sola cámara persistente con estado separado:
+## Cámara continua V0.1.11. Una sola cámara persistente con estado separado:
 ## objetivo, posición mostrada, anticipación, zona muerta, límites y sacudida.
 ## La sacudida vive solo en `offset` (CombatFeedback) y nunca altera el seguimiento.
 
@@ -36,6 +36,14 @@ const SUBSTEP: float = 1.0 / 240.0
 const TELEPORT_DISTANCE: float = 320.0
 const SECTOR_HYSTERESIS: float = 24.0
 const BOSS_ZOOM: float = 0.95
+## Estados de la cámara continua. El seguimiento no se reinicia al cambiar.
+const MODE_EXPLORE: StringName = &"exploration"
+const MODE_APPROACH: StringName = &"approach"
+const MODE_COMBAT: StringName = &"combat"
+const MODE_VICTORY: StringName = &"victory"
+const MODE_RETURN: StringName = &"return"
+const APPROACH_SEC: float = 1.25
+const RETURN_SEC: float = 1.05
 
 ## Estado separado.
 var target_position: Vector2 = Vector2.ZERO
@@ -71,6 +79,11 @@ var _framing_zoom: float = 1.0
 var _zoom_value: float = 1.0
 ## Compensa el retraso propio del resorte al avanzar.
 var _lead: float = 0.0
+var camera_mode: StringName = MODE_EXPLORE
+var arena_frame: Rect2 = Rect2(1760, 132, 256, 208)
+var _mode_weight: float = 0.0
+var _mode_goal: float = 0.0
+var _mode_rate: float = 1.0 / APPROACH_SEC
 
 
 func _ready() -> void:
@@ -137,6 +150,8 @@ func snap_to_target() -> void:
 		_publish()
 		return
 	snap_count += 1
+	_mode_weight = 0.0
+	camera_mode = MODE_EXPLORE
 	var pos: Vector2 = _target.global_position
 	_last_target = pos
 	_focus = pos
@@ -178,6 +193,7 @@ func step(delta: float) -> void:
 		if _framing_timer <= 0.0:
 			exit_framing()
 	_evaluate_sectors(pos.x, false)
+	_step_mode(delta)
 	_update_focus(pos)
 	_update_turn(delta)
 	_target_zoom = _desired_zoom()
@@ -276,6 +292,10 @@ func _desired_position() -> Vector2:
 	var weight: float = _focus_weight * (0.5 if motion_scale() == 0.0 else 1.0)
 	if weight > 0.0:
 		goal.x = lerpf(goal.x, _focus_pull.x, weight)
+	if _mode_weight > 0.0:
+		var framed: Vector2 = arena_frame.get_center()
+		goal.x = lerpf(goal.x, framed.x, _mode_weight)
+		goal.y = lerpf(goal.y, framed.y, _mode_weight * 0.65)
 	var bx: Vector2 = _center_bounds(active_limits, 0)
 	var by: Vector2 = _center_bounds(active_limits, 1)
 	goal = Vector2(clampf(goal.x, bx.x, bx.y), clampf(goal.y, by.x, by.y))
@@ -311,9 +331,78 @@ func _center_bounds(limits: Vector4, axis: int) -> Vector2:
 func _desired_zoom() -> float:
 	if not dynamic_zoom_enabled or motion_scale() == 0.0:
 		return default_zoom
+	var base: float = _zone_zoom if _zone_zoom > 0.0 else default_zoom
 	if _framing != &"follow":
-		return _framing_zoom
-	return _zone_zoom if _zone_zoom > 0.0 else default_zoom
+		base = _framing_zoom
+	if _mode_weight > 0.0:
+		return lerpf(base, arena_fit_zoom(), _mode_weight)
+	return base
+
+
+## Zoom que encuadra la arena según el aspecto real de la vista.
+func arena_fit_zoom() -> float:
+	var view: Vector2 = _view_size()
+	var need_w: float = arena_frame.size.x + 88.0
+	var need_h: float = arena_frame.size.y + 56.0
+	var fit: float = minf(view.x / maxf(need_w, 1.0), view.y / maxf(need_h, 1.0))
+	# Un alejamiento leve aunque la arena ya quepa, para leer suelo y plataformas.
+	return clampf(minf(fit, 0.92), 0.78, 1.0)
+
+
+func _step_mode(delta: float) -> void:
+	if camera_mode == MODE_APPROACH or camera_mode == MODE_COMBAT:
+		_mode_goal = 1.0
+		_mode_rate = 1.0 / APPROACH_SEC
+	elif camera_mode == MODE_VICTORY or camera_mode == MODE_RETURN:
+		_mode_goal = 0.0
+		_mode_rate = 1.0 / RETURN_SEC
+	else:
+		_mode_goal = 0.0
+		_mode_rate = 1.0 / RETURN_SEC
+	_mode_weight = move_toward(_mode_weight, _mode_goal, delta * _mode_rate)
+	if camera_mode == MODE_RETURN and _mode_weight <= 0.001:
+		camera_mode = MODE_EXPLORE
+	if camera_mode == MODE_VICTORY and _mode_weight <= 0.35:
+		camera_mode = MODE_RETURN
+
+
+func set_arena_frame(rect: Rect2) -> void:
+	arena_frame = rect
+
+
+func begin_approach() -> void:
+	if camera_mode == MODE_COMBAT:
+		return
+	camera_mode = MODE_APPROACH
+
+
+func begin_combat() -> void:
+	camera_mode = MODE_COMBAT
+	play_boss_framing()
+
+
+func begin_victory() -> void:
+	camera_mode = MODE_VICTORY
+	exit_framing()
+
+
+func begin_return() -> void:
+	if camera_mode == MODE_COMBAT:
+		return
+	camera_mode = MODE_RETURN
+	if current_framing() == &"boss":
+		exit_framing()
+
+
+func arena_framing_ready() -> bool:
+	if motion_scale() == 0.0:
+		return true
+	var target_zoom: float = arena_fit_zoom()
+	return _mode_weight >= 0.9 and absf(_zoom_value - target_zoom) <= 0.03
+
+
+func camera_mode_name() -> String:
+	return String(camera_mode)
 
 
 ## Mezcla los sectores según la posición global. No depende del sentido ni del historial.
@@ -415,6 +504,8 @@ func exit_framing() -> void:
 	_framing = &"follow"
 	_framing_held = false
 	_framing_timer = 0.0
+	if camera_mode == MODE_COMBAT:
+		camera_mode = MODE_VICTORY
 
 
 func play_entrance_framing() -> void:
@@ -422,7 +513,8 @@ func play_entrance_framing() -> void:
 
 
 func play_boss_framing() -> void:
-	enter_framing(&"boss", BOSS_ZOOM)
+	camera_mode = MODE_COMBAT
+	enter_framing(&"boss", arena_fit_zoom())
 
 
 func current_framing() -> StringName:
@@ -440,6 +532,8 @@ func debug_snapshot() -> Dictionary:
 		"limit_right": active_limits.z,
 		"sector": String(sector) if sector != &"" else "-",
 		"framing": String(_framing),
+		"mode": String(camera_mode),
+		"mode_weight": _mode_weight,
 		"shake": offset,
 	}
 

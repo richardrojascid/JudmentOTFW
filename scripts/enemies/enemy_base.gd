@@ -170,6 +170,10 @@ func _build_components() -> void:
 	if stats != null and stats.is_miniboss:
 		boss_profile = BossFightProfile.for_id(stats.enemy_id)
 		combat.boss_profile = boss_profile
+		var mobility := HeraldMobility.new()
+		mobility.name = "HeraldMobility"
+		add_child(mobility)
+		mobility.setup(self)
 		var view := BossTelegraphView.new()
 		view.name = "BossTelegraphView"
 		add_child(view)
@@ -390,7 +394,10 @@ func _physics_process(delta: float) -> void:
 		combat.facing = get_facing_sign()
 		combat.align_idle_hitbox(get_facing_sign())
 		combat.tick(delta)
-	if movement != null:
+	var mobility := get_node_or_null("HeraldMobility") as HeraldMobility
+	if mobility != null and mobility.busy():
+		velocity = Vector2.ZERO
+	elif movement != null:
 		movement.apply_knockback(delta)
 	move_and_slide()
 	if stats != null and stats.flying:
@@ -401,6 +408,8 @@ func _physics_process(delta: float) -> void:
 		animation.tick(get_facing_sign(), get_ai_state_name(), is_executable(), blocking, vulnerable, delta)
 	if hurtbox != null and stats != null and stats.frontal_guard > 0.0:
 		hurtbox.invulnerable = false
+	if mobility != null:
+		mobility.tick(delta)
 
 
 func _update_sleep() -> void:

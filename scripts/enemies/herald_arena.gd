@@ -9,6 +9,9 @@ signal arena_deactivated
 @export var herald_position: Vector2 = Vector2(1888, 304)
 @export var arena_left: float = 1760.0
 @export var arena_right: float = 2016.0
+## Inicio del alejamiento, antes del umbral. Permite retroceder.
+@export var approach_left: float = 1648.0
+@export var checkpoint_position: Vector2 = Vector2(1672, 312)
 
 var herald: EnemyBase
 var active: bool = false
@@ -85,9 +88,21 @@ func _physics_process(_delta: float) -> void:
 		else:
 			deactivate()
 	if not active:
+		_update_approach(player)
 		status_reason = "esperando entrada"
 		if player.global_position.x >= arena_left + ENTRY_MARGIN and player.global_position.x <= arena_right:
-			activate()
+			# El Heraldo aparece al entrar; los muros esperan a que el encuadre sea correcto.
+			if not has_herald():
+				_spawn_herald()
+			if _framing_ready():
+				activate()
+		elif player.global_position.x >= approach_left and player.global_position.x < arena_left + ENTRY_MARGIN:
+			status_reason = "aproximación"
+			# Antes del bloqueo se puede retroceder: el Heraldo aún no debe quedarse en la arena.
+			if has_herald():
+				_free_heralds()
+		elif has_herald() and player.global_position.x < arena_left:
+			_free_heralds()
 	_sync_bar_visibility(inside)
 	_refresh_bar()
 
@@ -113,6 +128,10 @@ func activate() -> void:
 	if _layer != null:
 		_layer.visible = _player_inside_arena()
 	_show_banner(LocalizationService.t(_profile.entrance_title_key), _profile.entrance_sec)
+	var camera := get_tree().get_first_node_in_group("follow_camera") as FollowCamera
+	if camera != null:
+		camera.set_arena_frame(Rect2(arena_left, 132.0, arena_right - arena_left, 208.0))
+		camera.begin_combat()
 	arena_activated.emit()
 	EventBus.herald_arena_changed.emit(true)
 
@@ -124,6 +143,12 @@ func deactivate() -> void:
 		_layer.visible = false
 	arena_deactivated.emit()
 	EventBus.herald_arena_changed.emit(false)
+	var camera := get_tree().get_first_node_in_group("follow_camera") as FollowCamera
+	if camera != null:
+		if camera.current_framing() == &"boss":
+			camera.exit_framing()
+		if not _herald_already_defeated():
+			camera.begin_return()
 
 
 func reset_arena() -> void:
@@ -296,6 +321,11 @@ func _on_herald_defeated(_pos: Vector2) -> void:
 	_show_banner(LocalizationService.t(_profile.defeat_title_key), _profile.defeat_sec)
 	arena_deactivated.emit()
 	EventBus.herald_arena_changed.emit(false)
+	var camera := get_tree().get_first_node_in_group("follow_camera") as FollowCamera
+	if camera != null:
+		camera.begin_victory()
+	_mark_crystal_pending()
+	call_deferred("_spawn_crystal_if_needed")
 	get_tree().create_timer(_profile.defeat_sec).timeout.connect(_finish_defeat_presentation, CONNECT_ONE_SHOT)
 
 
@@ -334,6 +364,9 @@ func _on_player_respawned() -> void:
 func dev_replay() -> void:
 	var save: SaveGameData = SaveManager.read_save(0)
 	save.herald_defeated = false
+	save.boss_defeated = save.crystal_collected
+	if not save.crystal_collected:
+		save.crystal_pending = false
 	var kept: PackedStringArray = PackedStringArray()
 	for key: String in save.defeated_spawn_keys:
 		if key != SPAWN_KEY:
@@ -347,6 +380,9 @@ func dev_replay() -> void:
 	for node: Node in get_tree().get_nodes_in_group("boss_reward"):
 		node.get_parent().remove_child(node)
 		node.queue_free()
+	var crystal: Node = get_parent().get_node_or_null("AbyssFireCrystal")
+	if crystal != null and not SaveManager.read_save(0).crystal_collected:
+		crystal.queue_free()
 	var soul: Node = get_parent().get_node_or_null("JudgmentSoulEncounter")
 	if soul != null:
 		get_parent().remove_child(soul)
@@ -434,7 +470,56 @@ func _show_banner(text: String, duration: float) -> void:
 		_layer.visible = true
 
 
+func _camera() -> FollowCamera:
+	return get_tree().get_first_node_in_group("follow_camera") as FollowCamera
+
+
+func _framing_ready() -> bool:
+	var camera := _camera()
+	if camera == null:
+		return true
+	return camera.arena_framing_ready()
+
+
+func _update_approach(player: Node2D) -> void:
+	var camera := _camera()
+	if camera == null or player == null:
+		return
+	camera.set_arena_frame(Rect2(arena_left, 132.0, arena_right - arena_left, 208.0))
+	if player.global_position.x >= approach_left and player.global_position.x <= arena_right:
+		camera.begin_approach()
+	elif player.global_position.x < approach_left - 24.0:
+		camera.begin_return()
+
+
+func arena_frame_rect() -> Rect2:
+	return Rect2(arena_left, 132.0, arena_right - arena_left, 208.0)
+
+
+func _mark_crystal_pending() -> void:
+	var save := SaveManager.read_save(0)
+	save.herald_defeated = true
+	save.boss_defeated = true
+	if not save.crystal_collected:
+		save.crystal_pending = true
+	SaveManager.write_save(save)
+
+
+func _spawn_crystal_if_needed() -> void:
+	var save := SaveManager.read_save(0)
+	if save.crystal_collected or not save.herald_defeated:
+		return
+	var parent := get_parent()
+	if parent == null or parent.get_node_or_null("AbyssFireCrystal") != null:
+		return
+	var crystal := AbyssFireCrystal.new()
+	crystal.name = "AbyssFireCrystal"
+	crystal.global_position = herald_position + Vector2(-36, 0)
+	parent.add_child(crystal)
+
+
 func _restore_unclaimed_reward() -> void:
+	_spawn_crystal_if_needed()
 	if not _herald_already_defeated():
 		return
 	var save := SaveManager.read_save(0)

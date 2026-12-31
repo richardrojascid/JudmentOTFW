@@ -42,8 +42,8 @@
       "kind": "wave",
       "persist_clear": true,
       "waves": [
-        [{"id": "condemned_soldier", "x": 1540, "y": 304}],
-        [{"id": "condemned_soldier", "x": 1580, "y": 304}, {"id": "wandering_soul", "x": 1620, "y": 190}]
+        [{"id": "condemned_soldier", "x": 1460, "y": 304, "zone_max_x": 1600}],
+        [{"id": "condemned_soldier", "x": 1500, "y": 304, "zone_max_x": 1600}, {"id": "wandering_soul", "x": 1540, "y": 190, "zone_max_x": 1600}]
       ]
     }
   ]

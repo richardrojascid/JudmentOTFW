@@ -84,9 +84,10 @@ func _paint_room_if_needed() -> void:
 	_paint_platform(52, 9, 3)
 	_paint_platform(70, 8, 4)
 	_paint_platform(96, 15, 6)
-	_paint_platform(106, 12, 5)
-	_paint_platform(114, 16, 7)
-	_paint_platform(122, 13, 4)
+	# Arena: dos plataformas laterales y una central más alta, alcanzables con doble salto.
+	_paint_platform(111, 16, 5)
+	_paint_platform(115, 15, 6)
+	_paint_platform(118, 16, 4)
 	for x in [0, 1, ROOM_WIDTH_TILES - 2, ROOM_WIDTH_TILES - 1, 88, 89]:
 		decor_layer.set_cell(Vector2i(x, FLOOR_ROW - 1), TILE_SOURCE_ID, ACCENT_ATLAS)
 	decor_layer.set_cell(Vector2i(90, FLOOR_ROW - 2), TILE_SOURCE_ID, ACCENT_ATLAS)
@@ -114,6 +115,7 @@ func _spawn_world_props() -> void:
 	_spawn_encounter_label(Vector2(1120, 120), "costa.encounter.down")
 	_spawn_encounter_label(Vector2(1380, 250), "costa.encounter.heavy")
 	_instance_scene("res://scenes/interactables/respawn_point.tscn", Vector2(96, 312))
+	_instance_scene("res://scenes/interactables/respawn_point.tscn", Vector2(1712, 312))
 	_instance_blocked_entrance(Vector2(ROOM_WIDTH_TILES * 16 - 32, 280))
 	_instance_herald_arena()
 
@@ -191,6 +193,7 @@ func _instance_blocked_entrance(pos: Vector2) -> void:
 func _instance_herald_arena() -> void:
 	herald_arena = HeraldArena.new()
 	herald_arena.name = "HeraldArena"
+	herald_arena.checkpoint_position = Vector2(1712, 312)
 	world_root.add_child(herald_arena)
 	var marker := Node2D.new()
 	marker.name = "BossZoneMarker"
@@ -311,9 +314,9 @@ func _on_arena_changed(active: bool) -> void:
 		(node as CanvasItem).visible = not active
 	if follow_camera != null:
 		if active:
-			follow_camera.play_boss_framing()
-		elif follow_camera.current_framing() == &"boss":
-			follow_camera.exit_framing()
+			follow_camera.begin_combat()
+		elif follow_camera.current_framing() == &"boss" or follow_camera.camera_mode == FollowCamera.MODE_COMBAT:
+			follow_camera.begin_victory()
 
 
 ## Lluvia más fina y almas tenues para no competir con el escenario.

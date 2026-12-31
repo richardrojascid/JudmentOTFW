@@ -1,9 +1,9 @@
 class_name CinematicCoastStage
 extends DepthStage
 
-## Costa cinematográfica V0.1.10 en cinco planos: cielo, arquitectura distante,
-## plano intermedio, plano jugable y primer plano. El desplazamiento de cada plano
-## sale siempre del mismo origen global, así que no se reinicia al cruzar sectores.
+## Costa cinematográfica V0.1.11. Conserva los cinco planos de V0.1.10 y añade
+## el panorama único de la arena y partículas cercanas. El desplazamiento de cada
+## plano sale siempre del mismo origen global, así que no se reinicia al cruzar sectores.
 
 const SHADERS: String = "res://assets/environment/coast/shaders/"
 const ORIGIN: Vector2 = Vector2(320, 180)
@@ -135,6 +135,7 @@ func _install_draw_canvases() -> void:
 	front_plane.z_index = 11
 	world.add_child(front_plane)
 	planes["FrontSilhouettes"] = {"node": front_plane, "factor": FRONT_FACTOR}
+	_build_near_particles(front)
 
 	_build_sky()
 	_build_distant()
@@ -167,7 +168,10 @@ func sync_planes() -> void:
 	var center: Vector2 = view.affine_inverse() * (get_viewport_rect().size * 0.5)
 	for key: String in planes:
 		var node: Node2D = planes[key]["node"]
-		node.position = Vector2(plane_offset(planes[key]["factor"], center.x), 0.0)
+		var factor: float = float(planes[key]["factor"])
+		if SettingsManager != null:
+			factor = SettingsManager.parallax_factor(factor)
+		node.position = Vector2(plane_offset(factor, center.x), 0.0)
 
 
 func _process(delta: float) -> void:
@@ -181,6 +185,14 @@ func _process(delta: float) -> void:
 		flash = float(_weather.get("_flash")) * SettingsManager.flash_scale()
 	var cx: float = _view_x()
 	_arena_mix = smoothstep(1350.0, 1700.0, cx)
+	var near_host: Node2D = planes.get("NearParticles", {}).get("node") as Node2D
+	if near_host != null and near_host.visible:
+		for child: Node in near_host.get_children():
+			var ember := child as Sprite2D
+			if ember == null:
+				continue
+			var base_y: float = float(ember.get_meta("base_y", ember.position.y))
+			ember.position.y = base_y + sin(_time * 1.7 + ember.position.x * 0.02) * 6.0
 	_assign_lights(cx)
 	var sky_tint: Vector3 = Vector3(0.8, 0.86, 0.98).lerp(Vector3(0.9, 0.66, 0.74), _arena_mix)
 	for mat: ShaderMaterial in _sky_materials:
@@ -420,6 +432,7 @@ func _build_mid() -> void:
 		if it[0] == "stained_wall":
 			_glow(mid_layer, _point_of(s, "light"), 60.0, Color(1.0, 0.6, 0.35, 0.3))
 	_fog(mid_layer, 250, 100, Color(0.36, 0.45, 0.6, 0.4), 9.0, 11.0)
+	_place_arena_panorama()
 
 
 func _build_sea() -> void:
@@ -568,6 +581,47 @@ static func tile_spans(layer: TileMapLayer) -> Array[Rect2]:
 	return out
 
 
+## Ilustración compuesta de la arena. Una sola copia, sin recorte en planos falsos y sin colisión.
+func _place_arena_panorama() -> void:
+	var path: String = "res://assets/herald_arena_v0161/backgrounds/herald_arena_panorama.png"
+	if distant_layer == null or not ResourceLoader.exists(path):
+		return
+	var sprite := Sprite2D.new()
+	sprite.name = "HeraldArenaPanorama"
+	sprite.texture = load(path) as Texture2D
+	sprite.centered = false
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	var height: float = 196.0
+	var scale_k: float = height / maxf(float(sprite.texture.get_height()), 1.0)
+	sprite.scale = Vector2(scale_k, scale_k)
+	var width: float = float(sprite.texture.get_width()) * scale_k
+	sprite.position = Vector2(_at(DISTANT_FACTOR, 1888.0, -width * 0.5), 118.0)
+	sprite.z_index = -2
+	sprite.modulate = Color(0.82, 0.78, 0.86, 0.92)
+	distant_layer.add_child(sprite)
+
+
+## Partículas cercanas propias, factor hasta 1.50. No son un plano pintado nuevo.
+func _build_near_particles(front: CanvasLayer) -> void:
+	var host := Node2D.new()
+	host.name = "NearParticles"
+	host.z_as_relative = false
+	host.z_index = 12
+	front.add_child(host)
+	planes["NearParticles"] = {"node": host, "factor": 1.5}
+	var spots: Array[float] = [240.0, 520.0, 860.0, 1180.0, 1510.0, 1760.0, 1920.0]
+	for i in spots.size():
+		var ember := Sprite2D.new()
+		ember.texture = _glow_texture
+		ember.material = _add_material
+		ember.centered = true
+		ember.scale = Vector2.ONE * 0.08
+		ember.modulate = Color(1.0, 0.55, 0.28, 0.55)
+		ember.position = Vector2(_at(1.5, spots[i], 0.0), 250.0 + float(i % 3) * 12.0)
+		ember.set_meta("base_y", ember.position.y)
+		host.add_child(ember)
+
+
 func _build_foreground() -> void:
 	var spots: Array = [[320, -200], [520, 80], [760, -40], [980, 120], [1200, 0], [1420, 100], [1640, -60], [1728, 230]]
 	for i in spots.size():
@@ -649,6 +703,9 @@ func _apply_profile() -> void:
 	for item: CanvasItem in _optional:
 		item.visible = level >= 1
 	front_plane.visible = level >= 1
+	var near: Node2D = planes.get("NearParticles", {}).get("node") as Node2D
+	if near != null:
+		near.visible = SettingsManager.is_particles_enabled() and level >= 1
 	vignette.visible = SettingsManager.is_postprocess_enabled()
 	for mat: ShaderMaterial in _sky_materials:
 		mat.set_shader_parameter("waves", 1.0 if shaders_on else 0.0)

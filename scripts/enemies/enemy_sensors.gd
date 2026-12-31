@@ -13,6 +13,7 @@ var at_ledge: bool = false
 var at_wall: bool = false
 var outside_zone: bool = false
 var zone_min_x: float = -INF
+var zone_max_x: float = INF
 
 
 func setup(owner_body: CharacterBody2D, owner_stats: EnemyStats, home_pos: Vector2) -> void:
@@ -35,6 +36,10 @@ func tick() -> void:
 	if target != null and absf(target.global_position.x - home.x) > limit + 24.0:
 		outside_zone = true
 	if target != null and target.global_position.x < zone_min_x:
+		outside_zone = true
+	if target != null and target.global_position.x > zone_max_x:
+		outside_zone = true
+	if host != null and host.global_position.x > zone_max_x:
 		outside_zone = true
 
 
