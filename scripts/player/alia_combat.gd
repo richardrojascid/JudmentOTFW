@@ -529,7 +529,7 @@ func _finish_attack() -> void:
 	_deactivate_all_hitboxes()
 	_reset_heavy_hitbox()
 	if finished != &"":
-		if combat_config != null and CombatFeedback != null:
+		if _hit_connected and combat_config != null and CombatFeedback != null:
 			CombatFeedback.request_camera_shake(combat_config.camera_shake_strength * 0.15, 0.08)
 		attack_finished.emit(finished)
 

@@ -900,9 +900,16 @@ func _sync_manual_light(facing: float, offset: Vector2) -> void:
 	light_slash.sync(str(step[0]), float(step[1]), facing)
 
 
+func _will_be_blocked(hurtbox: HurtboxComponent, hitbox: HitboxComponent) -> bool:
+	var enemy: EnemyBase = hurtbox.get_parent() as EnemyBase
+	return enemy != null and enemy.would_block(hitbox)
+
+
 func _on_light_hit(hurtbox: HurtboxComponent) -> void:
 	# El contraataque comparte hitbox y conserva su efecto genérico.
 	if light_slash == null or hurtbox == null or not is_visible_in_tree() or _heavy_combat.get_attack_kind() != &"light":
+		return
+	if _will_be_blocked(hurtbox, _heavy_combat.light_hitbox):
 		return
 	var index: int = _heavy_combat.get_combo_index()
 	if light_slash.hit != clampi(index, 1, 3):
@@ -959,6 +966,8 @@ func _sync_heavy_mask(facing: float) -> void:
 
 func _on_heavy_hit(hurtbox: HurtboxComponent) -> void:
 	if heavy_slash == null or hurtbox == null or not is_visible_in_tree():
+		return
+	if _will_be_blocked(hurtbox, _heavy_combat.heavy_hitbox):
 		return
 	# La señal llega antes de que la presentación vea el primer cuadro activo.
 	if _heavy_combat.get_attack_kind() == &"heavy":
@@ -1142,16 +1151,9 @@ func _on_attack_started(kind: StringName) -> void:
 		return
 	secondary.notify("attack")
 	_burst_feathers(3)
-	if CombatVfx != null:
-		var tint := Color(0.95, 0.85, 0.55, 0.8)
-		if appearance == Appearance.CONDENA:
-			tint = Color(0.7, 0.2, 0.28, 0.85)
-		elif appearance == Appearance.EXPIACION:
-			tint = Color(1.0, 0.92, 0.7, 0.85)
-		var origin := global_position + Vector2((18 if _recovery else 12) * _facing_sign(), -28 if _recovery else -16)
-		CombatVfx.spawn_impact(origin, tint)
-		if kind == &"down":
-			CombatVfx.spawn_down_wave(global_position)
+	# El impacto se dibuja solo cuando hay contacto real.
+	if CombatVfx != null and kind == &"down":
+		CombatVfx.spawn_down_wave(global_position)
 
 
 func _on_attack_finished(_kind: StringName) -> void:

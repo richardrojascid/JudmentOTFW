@@ -25,6 +25,7 @@ func _on_attack(pattern: String) -> void:
 	_strike_side = enemy.combat.facing
 	_strike_kind = pattern
 	strikes_shown += 1
+	CombatFeedback.play_sfx("boss_slam" if pattern == "slam" else "swing")
 
 
 func is_warning() -> bool:

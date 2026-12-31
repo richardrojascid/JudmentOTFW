@@ -24,6 +24,9 @@ var frame: int = 0
 var visual_height: float = 0.0
 var _stride: float = 32.0
 var _walked: float = 0.0
+var hit_flash: float = 0.0
+var _hit_dir: float = 1.0
+const HIT_FLASH_SEC: float = 0.14
 ## Pose actual del Heraldo: idle, fire_prep u offensive.
 var herald_pose: String = "idle"
 var _herald_time: float = 0.0
@@ -208,6 +211,18 @@ func tick(facing: float, state_name: String, executable: bool, blocking: bool, v
 		sprite.modulate = Color(1.15, 0.85, 0.55, 1)
 	if _herald_visual:
 		_tint_herald(state_name, delta)
+	if hit_flash > 0.0:
+		var k: float = hit_flash / HIT_FLASH_SEC
+		hit_flash = maxf(hit_flash - delta, 0.0)
+		# Tinte cálido moderado y sacudida breve; nunca un blanco opaco.
+		var warm: Color = Color(1.6, 1.25, 1.1, sprite.modulate.a)
+		sprite.modulate = sprite.modulate.lerp(warm, k * maxf(SettingsManager.flash_scale(), 0.3))
+		sprite.position.x += (1.5 if _herald_visual else 2.5) * k * _hit_dir
+
+
+func flash_hit(dir: float) -> void:
+	hit_flash = HIT_FLASH_SEC
+	_hit_dir = dir
 
 
 func _herald_pose_for(state_name: String) -> String:

@@ -6,6 +6,7 @@ extends Control
 @onready var flash_toggle: CheckButton = $Panel/VBox/FlashToggle
 @onready var shake_toggle: CheckButton = $Panel/VBox/ShakeToggle
 var secondary_option: OptionButton
+var numbers_toggle: CheckButton
 var dev_panel: PanelContainer
 var replay_button: Button
 var new_game_button: Button
@@ -115,6 +116,20 @@ func _populate_options() -> void:
 		secondary_option.item_selected.connect(func(index: int) -> void: SettingsManager.set_secondary_motion_level(SECONDARY_IDS[index]))
 		shake_toggle.get_parent().add_child(secondary_option)
 		shake_toggle.get_parent().move_child(secondary_option, shake_toggle.get_index() + 1)
+		numbers_toggle = CheckButton.new()
+		numbers_toggle.name = "DamageNumbersToggle"
+		numbers_toggle.text = LocalizationService.t("settings.damage_numbers")
+		numbers_toggle.button_pressed = SettingsManager.show_damage_numbers
+		numbers_toggle.toggled.connect(SettingsManager.set_show_damage_numbers)
+		shake_toggle.get_parent().add_child(numbers_toggle)
+		shake_toggle.get_parent().move_child(numbers_toggle, shake_toggle.get_index() + 1)
+		var panel: Control = $Panel
+		panel.anchor_top = 0.03
+		panel.anchor_bottom = 0.97
+		($Panel/VBox as Control).add_theme_constant_override("separation", 2)
+		for child: Node in $Panel/VBox.get_children():
+			if child is Button:
+				(child as Button).add_theme_font_size_override("font_size", 12)
 
 
 func _on_resume() -> void:

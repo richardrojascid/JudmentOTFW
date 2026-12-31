@@ -60,13 +60,24 @@ func _on_hit_received(hitbox: HitboxComponent) -> void:
 	if amount <= 0:
 		return
 	var parent := get_parent()
+	var target: Node2D = parent as Node2D
+	var at: Vector2 = hitbox.contact_point(_hurtbox) if _hurtbox != null else hitbox.global_position
+	var guarded: bool = parent != null and parent.has_method("is_guarding") and bool(parent.call("is_guarding"))
 	if parent != null and parent.has_method("modify_incoming_damage"):
 		amount = int(parent.call("modify_incoming_damage", amount, hitbox))
 	if amount <= 0:
 		if parent != null and parent.has_method("on_perfect_defense"):
 			parent.call("on_perfect_defense", hitbox)
+		if target != null:
+			EventBus.combat_impact.emit(target, hitbox, &"parried" if guarded else &"blocked", 0, at)
 		return
+	var before: int = _health.current_health
+	if parent != null and parent.has_method("note_hit_source"):
+		parent.call("note_hit_source", hitbox.team)
 	_health.apply_damage(amount)
+	var applied: int = before - _health.current_health
+	if target != null and applied > 0:
+		EventBus.combat_impact.emit(target, hitbox, &"blocked" if guarded else &"hit", applied, at)
 	current_hitbox = hitbox
 	damaged.emit(amount, hitbox.team)
 	current_hitbox = null

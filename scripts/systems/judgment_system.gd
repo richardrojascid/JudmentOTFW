@@ -169,6 +169,8 @@ func _strike_nearby(alia: Node) -> void:
 			continue
 		var health := enemy.get_node_or_null("HealthComponent") as HealthComponent
 		if health != null:
+			if enemy.has_method("note_hit_source"):
+				enemy.call("note_hit_source", &"player")
 			health.apply_damage(config.special_damage)
 
 

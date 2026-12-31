@@ -12,6 +12,7 @@ var current_profile: GraphicsProfile
 var current_profile_id: String = "medium"
 var reduce_flashes: bool = false
 var reduce_camera_shake: bool = false
+var show_damage_numbers: bool = true
 
 ## Preferencia del jugador para la física secundaria de ALIA.
 const SECONDARY_LEVELS: Dictionary = {"full": 1.0, "reduced": 0.5, "off": 0.0}
@@ -137,3 +138,7 @@ func vfx_scale() -> float:
 
 func flash_scale() -> float:
 	return 0.25 if reduce_flashes else 1.0
+
+
+func set_show_damage_numbers(value: bool) -> void:
+	show_damage_numbers = value

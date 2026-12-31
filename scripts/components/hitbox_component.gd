@@ -66,9 +66,27 @@ func _try_hit(area: Area2D) -> void:
 			return
 		_hit_ids[hurt_id] = true
 		if hurtbox.invulnerable:
+			if hurtbox.get_parent() is Node2D:
+				EventBus.combat_impact.emit(hurtbox.get_parent(), self, &"evaded", 0, contact_point(hurtbox))
 			return
 		hit_hurtbox.emit(hurtbox)
-		if CombatFeedback != null:
-			CombatFeedback.request_hitstop(hitstop_sec)
 		EventBus.combat_hit_landed.emit(hurtbox.global_position, team)
+		if hurtbox.hit_received.get_connections().is_empty() and CombatFeedback != null:
+			CombatFeedback.request_hitstop(hitstop_sec)
 		hurtbox.receive_hit(self)
+
+
+static func world_rect(area: Area2D) -> Rect2:
+	for child: Node in area.get_children():
+		var shape: CollisionShape2D = child as CollisionShape2D
+		if shape != null and shape.shape != null:
+			var r: Rect2 = shape.shape.get_rect()
+			return Rect2(shape.global_position + r.position, r.size)
+	return Rect2(area.global_position - Vector2(6, 6), Vector2(12, 12))
+
+
+## Centro de la intersección entre el golpe y el cuerpo alcanzado.
+func contact_point(hurtbox: HurtboxComponent) -> Vector2:
+	var body: Rect2 = world_rect(hurtbox)
+	var overlap: Rect2 = world_rect(self).intersection(body)
+	return overlap.get_center() if overlap.has_area() else body.get_center()

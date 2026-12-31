@@ -35,3 +35,7 @@ signal herald_phase_changed(phase: int)
 signal herald_defeated(world_pos: Vector2)
 signal herald_arena_changed(active: bool)
 signal bestiary_opened
+## Resultado real de un contacto. outcome: "hit", "blocked", "parried" o "evaded".
+signal combat_impact(target: Node2D, hitbox: HitboxComponent, outcome: StringName, amount: int, at: Vector2)
+## Enemigo eliminado por una acción de ALIA.
+signal enemy_killed_by_player(world_pos: Vector2, enemy_id: String)

@@ -505,6 +505,10 @@ func _update_idle_timer(delta: float) -> void:
 		_idle_timer = 0.0
 
 
+func is_guarding() -> bool:
+	return combat != null and combat.is_blocking()
+
+
 func modify_incoming_damage(amount: int, _hitbox: HitboxComponent) -> int:
 	var mitigated := amount
 	_blocked_hit = false

@@ -47,6 +47,7 @@ var _dead: bool = false
 var _configured: bool = false
 var _defeat_left: float = 0.0
 var boss_profile: BossFightProfile
+var _last_source: StringName = &""
 
 
 func _ready() -> void:
@@ -290,9 +291,21 @@ func _boss_holds_ground(hitbox: HitboxComponent) -> bool:
 	return false
 
 
+func note_hit_source(team: StringName) -> void:
+	_last_source = team
+	if animation != null and health != null and health.current_health > 0:
+		animation.flash_hit(-get_facing_sign())
+
+
+## Predice si el golpe será bloqueado por completo, sin aplicarlo.
+func would_block(hitbox: HitboxComponent) -> bool:
+	return combat != null and combat.blocking and _is_frontal(hitbox)
+
+
 func receive_execute(amount: int) -> void:
 	if health == null:
 		return
+	_last_source = &"player"
 	health.apply_damage(maxi(amount, health.current_health))
 
 
@@ -329,6 +342,7 @@ func on_perfect_defense(_hitbox: HitboxComponent) -> void:
 
 func reset_enemy() -> void:
 	_dead = false
+	_last_source = &""
 	stun_timer = 0.0
 	block_timer = 0.0
 	global_position = home_position
@@ -433,6 +447,8 @@ func _on_depleted() -> void:
 		if combat.telegraph_view != null:
 			combat.telegraph_view.hide_marks()
 	EventBus.enemy_vanished.emit(global_position)
+	if _last_source == &"player" and stats != null and not stats.is_dummy:
+		EventBus.enemy_killed_by_player.emit(global_position, enemy_id)
 	if rewards != null:
 		rewards.grant(global_position, get_parent())
 	_persist_defeat()

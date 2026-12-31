@@ -12,11 +12,16 @@ const PARRY_TEX := "res://assets/provisional/v012/particles/parry_flash_provisio
 
 var _host: Node2D
 var _claimed_hit: bool = false
+var _fx_host: Node2D
+## Registro de efectos emitidos, para depuración y pruebas.
+var impact_counts: Dictionary = {}
+var numbers_shown: Array[int] = []
+var last_impact_at: Vector2 = Vector2.ZERO
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	EventBus.combat_hit_landed.connect(_on_hit)
+	EventBus.combat_impact.connect(_on_impact)
 	EventBus.combat_blocked.connect(_on_block)
 	EventBus.combat_parried.connect(_on_parry)
 	EventBus.combat_countered.connect(_on_counter)
@@ -99,23 +104,100 @@ func claim_next_hit() -> void:
 	_claimed_hit = true
 
 
-func _on_hit(world_pos: Vector2, team: StringName) -> void:
-	if _claimed_hit:
-		_claimed_hit = false
-		return
-	if team == &"player":
-		spawn_impact(world_pos)
-		spawn_celestial(world_pos + Vector2(0, -6))
+func impact_count(kind: String) -> int:
+	return int(impact_counts.get(kind, 0))
+
+
+func reset_impact_log() -> void:
+	impact_counts.clear()
+	numbers_shown.clear()
+
+
+func _on_impact(target: Node2D, hitbox: HitboxComponent, outcome: StringName, amount: int, at: Vector2) -> void:
+	var claimed: bool = _claimed_hit
+	_claimed_hit = false
+	var by_player: bool = hitbox.team == &"player"
+	var dir: float = signf(hitbox.knockback_x) if hitbox.knockback_x != 0.0 else (1.0 if target.global_position.x >= hitbox.global_position.x else -1.0)
+	# El cuerpo físico es más bajo que el dibujo: el efecto sube a la altura del torso.
+	var point: Vector2 = Vector2(at.x, minf(at.y, target.global_position.y - 26.0))
+	last_impact_at = point
+	match outcome:
+		&"evaded":
+			var alia: AliaMarker = target as AliaMarker
+			if alia != null and alia.get_move_state_name() == "DASH":
+				_effect("evade", point, Color(0.7, 0.85, 1.0), dir)
+				CombatFeedback.play_sfx("evade")
+			return
+		&"parried":
+			return
+		&"blocked":
+			_effect("block", point, Color(0.65, 0.82, 1.0), -dir)
+			if by_player:
+				CombatFeedback.play_sfx("block")
+				CombatFeedback.request_hitstop(hitbox.hitstop_sec * 0.5)
+			elif amount > 0:
+				_number(amount, point, Color(0.7, 0.8, 0.95), dir, 1.0)
+			return
+	var heavy: bool = hitbox.knockdown or hitbox.attack_kind in [&"heavy", &"counter", &"down", &"execute"]
+	var strength: float = 1.4 if heavy else 1.0
+	if by_player:
+		_effect("hit", point, Color(1.0, 0.82, 0.5), dir, strength)
+		_number(amount, point + Vector2(0, -22), Color(1.0, 0.85, 0.45) if heavy else Color(1.0, 0.97, 0.9), dir, strength)
+		CombatFeedback.play_sfx("hit_heavy" if heavy else "hit_light")
+		if not claimed:
+			spawn_impact(point)
+			spawn_celestial(point + Vector2(0, -6))
 	else:
-		_burst(world_pos, Color(0.55, 0.18, 0.28, 1.0), 8, 0.24, DARK_TEX)
+		_effect("hurt", point, Color(1.0, 0.35, 0.35), dir, strength)
+		_number(amount, point + Vector2(0, -30), Color(1.0, 0.45, 0.45), dir, strength)
+		CombatFeedback.play_sfx("hurt")
+		CombatFeedback.request_camera_shake(3.0 if heavy else 1.5, 0.15)
+
+
+func _effect(kind: String, at: Vector2, color: Color, dir: float = 1.0, strength: float = 1.0) -> ImpactFeedback:
+	impact_counts[kind] = impact_count(kind) + 1
+	var host: Node2D = _ensure_host()
+	if host == null:
+		return null
+	if _fx_host == null or not is_instance_valid(_fx_host) or _fx_host.get_parent() != host.get_parent():
+		_fx_host = Node2D.new()
+		_fx_host.name = "ImpactFeedbackHost"
+		_fx_host.z_index = 20
+		host.get_parent().add_child(_fx_host)
+	if _fx_host.get_child_count() > 32:
+		return null
+	var fx: ImpactFeedback = ImpactFeedback.new()
+	fx.kind = kind
+	fx.color = color
+	fx.direction = dir
+	fx.strength = strength
+	fx.position = at
+	if kind == "number":
+		fx.life = 0.7
+	_fx_host.add_child(fx)
+	return fx
+
+
+func _number(amount: int, at: Vector2, color: Color, dir: float, strength: float) -> void:
+	if not SettingsManager.show_damage_numbers or amount <= 0:
+		return
+	numbers_shown.append(amount)
+	if numbers_shown.size() > 32:
+		numbers_shown.pop_front()
+	var fx: ImpactFeedback = _effect("number", at, color, dir, strength)
+	if fx != null:
+		fx.text = str(amount)
 
 
 func _on_block(world_pos: Vector2) -> void:
-	spawn_block(world_pos)
+	spawn_block(world_pos + Vector2(0, -24))
+	CombatFeedback.play_sfx("block")
 
 
 func _on_parry(world_pos: Vector2) -> void:
-	spawn_parry(world_pos)
+	spawn_parry(world_pos + Vector2(0, -24))
+	impact_counts["parry"] = impact_count("parry") + 1
+	CombatFeedback.play_sfx("parry", 0.0)
 
 
 func _on_counter(world_pos: Vector2) -> void:
@@ -123,7 +205,8 @@ func _on_counter(world_pos: Vector2) -> void:
 
 
 func _on_execute(world_pos: Vector2) -> void:
-	spawn_execute(world_pos)
+	spawn_execute(world_pos + Vector2(0, -24))
+	CombatFeedback.play_sfx("hit_heavy")
 
 
 func _on_down_slam(world_pos: Vector2) -> void:
@@ -133,11 +216,12 @@ func _on_down_slam(world_pos: Vector2) -> void:
 func _on_player_damaged(_amount: int, _health: int) -> void:
 	var player := get_tree().get_first_node_in_group("alia_marker") as Node2D
 	if player != null:
-		spawn_hurt(player.global_position + Vector2(0, -16))
+		spawn_hurt(player.global_position + Vector2(0, -26))
 
 
 func _on_enemy_vanished(world_pos: Vector2) -> void:
-	spawn_vanish(world_pos)
+	spawn_vanish(world_pos + Vector2(0, -20))
+	CombatFeedback.play_sfx("kill")
 
 
 func _on_soul_collected(_amount: int) -> void:
@@ -196,32 +280,13 @@ func _feathers(world_pos: Vector2, amount: int) -> void:
 
 
 func _shockwave(world_pos: Vector2, color: Color) -> void:
-	var host := _ensure_host()
-	if host == null:
-		return
-	var ring := ColorRect.new()
-	ring.color = color
-	ring.size = Vector2(8, 8)
-	ring.global_position = world_pos - ring.size * 0.5
-	host.add_child(ring)
-	var tween := ring.create_tween()
-	tween.tween_property(ring, "size", Vector2(28, 28), 0.18)
-	tween.parallel().tween_property(ring, "global_position", world_pos - Vector2(14, 14), 0.18)
-	tween.parallel().tween_property(ring, "modulate:a", 0.0, 0.18)
-	tween.tween_callback(ring.queue_free)
+	color.a *= maxf(SettingsManager.flash_scale(), 0.5)
+	_effect("ring", world_pos, color)
 
 
 func _flash(world_pos: Vector2, color: Color) -> void:
 	if SettingsManager.reduce_flashes:
 		return
-	var host := _ensure_host()
-	if host == null:
-		return
-	var flash := ColorRect.new()
-	flash.color = color
-	flash.size = Vector2(18, 18)
-	flash.global_position = world_pos - flash.size * 0.5
-	host.add_child(flash)
-	var tween := flash.create_tween()
-	tween.tween_property(flash, "modulate:a", 0.0, 0.12)
-	tween.tween_callback(flash.queue_free)
+	var fx: ImpactFeedback = _effect("flash", world_pos, color)
+	if fx != null:
+		fx.life = 0.12
