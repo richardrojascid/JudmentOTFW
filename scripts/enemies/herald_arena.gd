@@ -359,6 +359,7 @@ func dev_replay() -> void:
 		player.clear_reaction()
 		player.combat.reset_combat()
 		player.set("_facing", 1.0)
+		get_tree().call_group("follow_camera", "snap_to_target")
 	activate()
 
 

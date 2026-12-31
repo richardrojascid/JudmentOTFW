@@ -117,7 +117,7 @@ func _follow_view() -> void:
 	var cam := get_viewport().get_camera_2d()
 	if cam == null:
 		return
-	global_position = cam.global_position
+	global_position = cam.get_screen_center_position()
 
 
 func _update_lightning(delta: float) -> void:

@@ -37,6 +37,9 @@ func _append_arena_status() -> void:
 	var arena: HeraldArena = get_tree().get_first_node_in_group("herald_arena") as HeraldArena
 	if arena != null:
 		fps_label.text += "\n" + arena.debug_status()
+		var cam: FollowCamera = get_viewport().get_camera_2d() as FollowCamera
+		if cam != null:
+			fps_label.text += "\nCám: %.0f,%.0f z%.2f %s %s" % [cam.shown_position.x, cam.shown_position.y, cam.zoom.x, cam.sector, cam.current_framing()]
 
 
 func _process(_delta: float) -> void:

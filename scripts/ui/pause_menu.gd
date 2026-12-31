@@ -7,6 +7,7 @@ extends Control
 @onready var shake_toggle: CheckButton = $Panel/VBox/ShakeToggle
 var secondary_option: OptionButton
 var numbers_toggle: CheckButton
+var motion_toggle: CheckButton
 var dev_panel: PanelContainer
 var replay_button: Button
 var new_game_button: Button
@@ -127,6 +128,13 @@ func _populate_options() -> void:
 		numbers_toggle.toggled.connect(SettingsManager.set_show_damage_numbers)
 		shake_toggle.get_parent().add_child(numbers_toggle)
 		shake_toggle.get_parent().move_child(numbers_toggle, shake_toggle.get_index() + 1)
+		motion_toggle = CheckButton.new()
+		motion_toggle.name = "CameraMotionToggle"
+		motion_toggle.text = LocalizationService.t("settings.reduce_camera_motion")
+		motion_toggle.button_pressed = SettingsManager.reduce_camera_motion
+		motion_toggle.toggled.connect(SettingsManager.set_reduce_camera_motion)
+		shake_toggle.get_parent().add_child(motion_toggle)
+		shake_toggle.get_parent().move_child(motion_toggle, shake_toggle.get_index() + 1)
 		var panel: Control = $Panel
 		panel.anchor_top = 0.03
 		panel.anchor_bottom = 0.97

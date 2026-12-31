@@ -19,14 +19,14 @@
 [ext_resource type="Texture2D" path="res://assets/provisional/v011/props/dark_vegetation_provisional.png" id="22"]
 [ext_resource type="Texture2D" path="res://assets/provisional/v011/props/fortress_gate_provisional.png" id="23"]
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_spawn_zone"]
-size = Vector2(280, 360)
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_SpawnZone"]
+size = Vector2(690, 360)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_wide_zone"]
-size = Vector2(1200, 360)
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_WideZone"]
+size = Vector2(1270, 360)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_boss_zone"]
-size = Vector2(420, 360)
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_BossZoneCam"]
+size = Vector2(840, 360)
 
 [node name="CostaApocalipsisSala01" type="Node2D"]
 script = ExtResource("1")
@@ -115,56 +115,50 @@ position = Vector2(528, 196)
 [node name="CameraZones" type="Node2D" parent="World"]
 
 [node name="SpawnZone" type="Area2D" parent="World/CameraZones"]
-position = Vector2(140, 180)
+position = Vector2(-55.0, 180)
 collision_layer = 0
-collision_mask = 2
+collision_mask = 0
 script = ExtResource("16")
 camera_path = NodePath("../../FollowCamera")
-limit_right = 360
-limit_bottom = 360
-look_ahead_scale = 0.5
-follow_smoothing = 10.0
+look_ahead_scale = 0.7
+follow_smoothing = 8.0
 framing = &"entrance"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/CameraZones/SpawnZone"]
-shape = SubResource("RectangleShape2D_spawn_zone")
+shape = SubResource("RectangleShape2D_SpawnZone")
 
 [node name="WideZone" type="Area2D" parent="World/CameraZones"]
-position = Vector2(900, 180)
+position = Vector2(925.0, 180)
 collision_layer = 0
-collision_mask = 2
+collision_mask = 0
 script = ExtResource("16")
 camera_path = NodePath("../../FollowCamera")
-limit_right = 1680
-limit_bottom = 360
 look_ahead_scale = 1.1
-follow_smoothing = 7.0
+follow_smoothing = 7.5
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/CameraZones/WideZone"]
-shape = SubResource("RectangleShape2D_wide_zone")
+shape = SubResource("RectangleShape2D_WideZone")
 
 [node name="BossZoneCam" type="Area2D" parent="World/CameraZones"]
-position = Vector2(1840, 180)
+position = Vector2(1980.0, 180)
 collision_layer = 0
-collision_mask = 2
+collision_mask = 0
 script = ExtResource("16")
 camera_path = NodePath("../../FollowCamera")
-limit_left = 1480
-limit_right = 2048
-limit_bottom = 360
 look_ahead_scale = 0.7
-follow_smoothing = 6.0
-zone_zoom = 0.94
-framing = &"boss"
+follow_smoothing = 7.0
+blend_width = 280.0
+focus_x = 1760.0
+focus_weight = 0.35
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/CameraZones/BossZoneCam"]
-shape = SubResource("RectangleShape2D_boss_zone")
+shape = SubResource("RectangleShape2D_BossZoneCam")
 
 [node name="FollowCamera" type="Camera2D" parent="World"]
 position = Vector2(80, 280)
 script = ExtResource("8")
 target_path = NodePath("../AliaMarker")
-look_ahead_distance = 40.0
+look_ahead_distance = 32.0
 world_limit_right = 2048
 world_limit_bottom = 360
 

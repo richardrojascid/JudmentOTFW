@@ -93,3 +93,4 @@ dev.replay_herald,Dev: fight the Herald again (F10),Desarrollo: repetir combate 
 dev.new_game,Dev: new game,Desarrollo: partida nueva
 dev.new_game_confirm,Confirm: start over (a backup is kept),Confirmar: empezar de cero (se guarda copia)
 settings.damage_numbers,Damage numbers,Números de daño
+settings.reduce_camera_motion,Reduce camera motion,Reducir movimiento de cámara

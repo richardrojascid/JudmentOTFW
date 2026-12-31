@@ -77,9 +77,15 @@ func _load_position_if_matching() -> void:
 	var loaded := Vector2(save.player_position_x, save.player_position_y)
 	if SaveGameData.is_playable_position(loaded, _scene_path):
 		_player.global_position = loaded
+		_snap_camera()
 		return
 	var fallback := SaveGameData.fallback_position(save, _scene_path)
 	_player.global_position = fallback
 	save.player_position_x = fallback.x
 	save.player_position_y = fallback.y
 	SaveManager.write_save(save)
+	_snap_camera()
+
+
+func _snap_camera() -> void:
+	get_tree().call_group("follow_camera", "snap_to_target")

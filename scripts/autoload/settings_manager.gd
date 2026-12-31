@@ -12,6 +12,8 @@ var current_profile: GraphicsProfile
 var current_profile_id: String = "medium"
 var reduce_flashes: bool = false
 var reduce_camera_shake: bool = false
+## Quita anticipación y zoom narrativo de la cámara.
+var reduce_camera_motion: bool = false
 var show_damage_numbers: bool = true
 
 ## Preferencia del jugador para la física secundaria de ALIA.
@@ -142,3 +144,7 @@ func flash_scale() -> float:
 
 func set_show_damage_numbers(value: bool) -> void:
 	show_damage_numbers = value
+
+
+func set_reduce_camera_motion(value: bool) -> void:
+	reduce_camera_motion = value

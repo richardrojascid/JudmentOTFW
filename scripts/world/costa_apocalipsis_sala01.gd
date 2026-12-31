@@ -40,7 +40,7 @@ func _ready() -> void:
 	EventBus.relic_collected.connect(_on_relic_collected)
 	EventBus.herald_arena_changed.connect(_on_arena_changed)
 	if follow_camera != null:
-		follow_camera.world_limit_right = ROOM_WIDTH_TILES * 16
+		follow_camera.set_world_limits(0, 0, ROOM_WIDTH_TILES * 16, 360)
 		follow_camera.default_zoom = 1.0
 	if weather != null:
 		weather.apply_preset("costa_storm")
@@ -289,3 +289,8 @@ func _spawn_judgment_soul_if_ready() -> void:
 func _on_arena_changed(active: bool) -> void:
 	for node: Node in get_tree().get_nodes_in_group("arena_world_labels"):
 		(node as CanvasItem).visible = not active
+	if follow_camera != null:
+		if active:
+			follow_camera.play_boss_framing()
+		elif follow_camera.current_framing() == &"boss":
+			follow_camera.exit_framing()
