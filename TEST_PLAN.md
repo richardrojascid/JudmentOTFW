@@ -36,6 +36,7 @@ Cubiertos por `tests/signature_v0111_tests.gd`.
 - Tres plataformas de la arena alcanzables con doble salto
 - Cristal único, recogida con E, persistencia y Llama en suelo y aire
 - El sello se abre y deja un cierre seguro
+- Un disparo desde la posición del cristal recogido y otro desde el suelo de la arena abren el sello
 - 10 inicios del Heraldo con una sola instancia
 - La Llama, el pergamino de la recompensa y el alma de Juicio son dibujos de píxeles
 - El tramo de aproximación y el combate bloqueado no muestran soldados; el encuentro anterior no se borra

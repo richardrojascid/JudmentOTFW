@@ -11,7 +11,7 @@ Estado: **implementada y jugable en lo que el arte aprobado permite. Pendiente d
 - Punto de control antes de la arena. Hay un tramo breve sin enemigos normales antes del umbral. El combate bloqueado oculta a los soldados de la Costa y el encuentro anterior sigue en la sala; al retroceder vuelven a verse.
 - Heraldo: pausa de giro, salto con anticipación, arco, aterrizaje y onda, desvanecimiento y reaparición avisada 1.0 s antes. Fuego, tentáculos y arma se conservan. No hay daño por contacto.
 - ALIA: giro más corto (160 ms en reposo, 120 ms en carrera) sin bloquear el control. Planeo breve de 0.8 s que se recarga al aterrizar. J, L y K se conservan.
-- Cristal de fuego tras la derrota real. E lo recoge. Q dispara la Llama del Abismo si el Juicio no usa esa tecla. El sello derecho se abre y deja un cierre seguro porque la zona 2 sigue planificada.
+- Cristal de fuego tras la derrota real. E lo recoge. Q dispara la Llama del Abismo si el Juicio no usa esa tecla. El sello derecho se abre y deja un cierre seguro porque la zona 2 sigue planificada. Un disparo desde el cristal (x=1852) y otro desde el suelo izquierdo de la arena (x=1760) abren el sello. La Llama no se detiene en los acentos de DecorLayer. El aviso del sello se ancla a la izquierda de la puerta para que el texto entero quepa en el encuadre.
 - Opción para reducir el parallax. Sacudida y destellos ya tenían alternativa.
 
 ## Decisiones de arte
@@ -48,7 +48,7 @@ Se conservan los cinco planos aprobados de V0.1.10: 0.10, 0.32, 0.62, 1.00 y 1.2
 
 ## Pruebas
 
-Suite headless: `passed=1321 failed=0`. `./tools/qa_all.sh` terminó con código 0. Incluye `tests/signature_v0111_tests.gd`: hashes del arte aprobado, migración de guardado, aproximación, 40 cruces, tres plataformas, cristal, Llama en suelo y aire, silueta de la Llama, pergamino de la recompensa, alma de píxeles, sello de la puerta, soldados fuera de la arena, ventana sin aro, 10 inicios del Heraldo y muerte con reintento.
+Suite headless: `passed=1325 failed=0`. `./tools/qa_all.sh` terminó con código 0. Incluye `tests/signature_v0111_tests.gd`: hashes del arte aprobado, migración de guardado, aproximación, 40 cruces, tres plataformas, cristal, Llama en suelo y aire, silueta de la Llama, pergamino de la recompensa, alma de píxeles, sello de la puerta desde 48 px, desde el cristal y desde el suelo de la arena, soldados fuera de la arena, ventana sin aro, 10 inicios del Heraldo y muerte con reintento.
 
 La primera captura de la Llama mostró un rectángulo amarillo, y una revisión posterior todavía la leía como un rombo. El proyectil se redibujó como llama de píxeles con lenguas separadas, núcleo claro y cola. En la vista normal ya no es un bloque.
 
@@ -77,4 +77,4 @@ Coste de CPU: física secundaria 34.2 µs por fotograma; giro y paso 9.0 µs. Es
 
 ## Capturas y videos
 
-Las capturas de referencia están en el almacén del proyecto con prefijo `v0111-baseline-`. Las tomas posteriores y los videos de entrada, arena, giro, aleteo, ataques, cristal y poder se copian junto a ellas con prefijo `v0111-`. Las tomas `v0111-after-flame`, `v0111-after-crystal`, `v0111-after-arena`, `v0111-after-alia_turn`, el recorte x3 de la Llama y los videos `v0111-poder.mp4` y `v0111-giro.mp4` se recapturan después de este cierre.
+Las capturas de referencia están en el almacén del proyecto con prefijo `v0111-baseline-`. Las tomas posteriores y los videos de entrada, arena, giro, aleteo, ataques, cristal y poder se copian junto a ellas con prefijo `v0111-`. Las tomas `v0111-after-flame`, `v0111-after-crystal`, `v0111-after-arena`, `v0111-after-alia_turn`, el recorte x3 de la Llama y los videos `v0111-poder.mp4` y `v0111-giro.mp4` se recapturan después de este cierre. El video `v0111-poder.mp4` se vuelve a grabar para mostrar el disparo desde el cristal, el impacto y el aviso de sello abierto entero.

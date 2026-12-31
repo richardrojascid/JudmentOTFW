@@ -10,7 +10,8 @@ const TEX_H: int = 30
 var direction: float = 1.0
 var speed: float = 220.0
 var damage: int = 10
-var life: float = 0.85
+## Alcance: desde el suelo izquierdo de la arena (x≈1760) hasta el sello (x=2016), con margen.
+var life: float = 1.25
 var hitbox: HitboxComponent
 
 
@@ -79,6 +80,9 @@ func _physics_process(delta: float) -> void:
 	var collider: Object = hit.get("collider")
 	# El sello es sólido, pero la Llama tiene que alcanzarlo para abrirlo.
 	if collider != null and collider.is_in_group("fire_seal"):
+		return
+	# Los acentos de DecorLayer no son un muro. El de x=1984 corta un disparo a la altura del pecho.
+	if collider is TileMapLayer and (collider as TileMapLayer).name == "DecorLayer":
 		return
 	queue_free()
 

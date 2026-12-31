@@ -321,6 +321,42 @@ func _test_seal() -> void:
 	await _tick(2)
 	_ok(_room.get_node_or_null("World/Zone2Guard") != null, "abrir el sello deja un cierre seguro porque la zona 2 sigue planificada")
 	await _close()
+	# El cristal aparece en x=1852. Un disparo desde ahí tiene que abrir el sello.
+	await _assert_seal_opens_from(1852.0, "un disparo desde la posición del cristal recogido abre el sello")
+	# Suelo izquierdo de la arena, el alcance más largo de un disparo a pie.
+	await _assert_seal_opens_from(1760.0, "un disparo desde el suelo de la arena abre el sello")
+
+
+func _assert_seal_opens_from(origin_x: float, message: String) -> void:
+	SaveManager.delete_save(0)
+	await _open()
+	var save := SaveManager.read_save(0)
+	save.herald_defeated = true
+	save.boss_defeated = true
+	save.crystal_collected = true
+	save.ability_unlocked = true
+	save.crystal_pending = false
+	save.seal_opened = false
+	SaveManager.write_save(save)
+	_tough()
+	_keep_only(null)
+	var seal := _room.get_node_or_null("World/BlockedEntrance") as BlockedEntrance
+	_ok(seal != null and not seal.opened, "el sello sigue cerrado antes del disparo desde x=%.0f" % origin_x)
+	_put(origin_x, 318.0)
+	_alia_ref.set("_facing", 1.0)
+	await _tick(4)
+	var flame := _alia_ref.get_node_or_null("AbyssFlame") as AbyssFlame
+	if _alia_ref.energy != null:
+		_alia_ref.energy.current_energy = _alia_ref.energy.max_energy
+	flame.cooldown_left = 0.0
+	flame.try_fire(_alia_ref)
+	for _i in 90:
+		await _tick()
+		if seal.opened:
+			break
+	save = SaveManager.read_save(0)
+	_ok(seal != null and seal.opened and save.seal_opened, message)
+	await _close()
 
 
 func _test_arena_keeps_soldiers_out() -> void:

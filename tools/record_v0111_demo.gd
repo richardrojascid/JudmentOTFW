@@ -26,6 +26,9 @@ func _ready() -> void:
 		push_error("Clip desconocido")
 		get_tree().quit(1)
 		return
+	if _clip == "poder":
+		# El disparo, el vuelo, el impacto y el sello abierto tienen que caber en el clip.
+		_limit = 150
 	if _clip == "cristal" or _clip == "poder":
 		var save := SaveManager.read_save(0)
 		save.herald_defeated = true
@@ -33,6 +36,7 @@ func _ready() -> void:
 		save.crystal_pending = _clip == "cristal"
 		save.crystal_collected = _clip == "poder"
 		save.ability_unlocked = _clip == "poder"
+		save.seal_opened = false
 		SaveManager.write_save(save)
 	_scene = (load("res://scenes/world/costa_apocalipsis_sala01.tscn") as PackedScene).instantiate()
 	add_child(_scene)
@@ -55,8 +59,11 @@ func _start() -> void:
 			_place(560.0)
 		"aleteo", "ataques":
 			_place(168.0)
-		"cristal", "poder":
+		"cristal":
 			_place(1820.0)
+		"poder":
+			# Dispara desde donde aparece el cristal, con ALIA y el sello en el mismo encuadre.
+			_place(1852.0)
 	if camera != null:
 		camera.snap_to_target()
 	if _clip == "arena" and arena != null:
@@ -145,7 +152,9 @@ func _physics_process(_delta: float) -> void:
 				elif _frame % 12 == 2:
 					Input.action_release("interact")
 		"poder":
-			if _frame == 16:
+			_alia.scripted_axis = 0.0
+			_alia.set("_facing", 1.0)
+			if _frame == 24:
 				var flame := _alia.get_node_or_null("AbyssFlame") as AbyssFlame
 				if flame != null:
 					if _alia.energy != null:

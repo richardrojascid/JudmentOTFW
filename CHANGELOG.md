@@ -20,6 +20,8 @@ Firma pixel art y cierre jugable de la Costa. Corresponde al paquete **V0.1.6.3*
 - Tramo breve sin soldados antes de la arena. El combate bloqueado del Heraldo no mezcla esas amenazas. El encuentro anterior de la Costa sigue en la sala
 - La ventana de vulnerabilidad del Heraldo se lee como fisuras y brasas sobre la armadura, no como un aro de editor
 - La captura y el video del giro muestran a ALIA entera
+- La Llama atraviesa los acentos de DecorLayer, dura lo bastante para llegar al sello desde el cristal y desde el suelo de la arena, y el aviso del sello cabe entero en el encuadre
+- El video del poder muestra el disparo, el impacto y el sello abierto
 
 ### Conservado
 

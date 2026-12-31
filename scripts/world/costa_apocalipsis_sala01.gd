@@ -184,8 +184,16 @@ func _instance_blocked_entrance(pos: Vector2) -> void:
 	body.add_child(gap)
 	var label := Label.new()
 	label.name = "HintLabel"
-	label.position = Vector2(-40, -72)
+	# El sello queda junto al borde derecho. El aviso se ancla a la izquierda de la puerta para que el texto entero quepa.
+	label.position = Vector2(-168, -108)
+	label.custom_minimum_size = Vector2(156, 44)
+	label.size = Vector2(156, 48)
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	label.add_theme_font_size_override("font_size", 7)
+	label.add_theme_constant_override("outline_size", 3)
+	label.add_theme_color_override("font_outline_color", Color(0.03, 0.04, 0.08, 0.92))
+	label.add_theme_color_override("font_color", Color(0.95, 0.86, 0.62, 1))
 	body.add_child(label)
 	label.add_to_group("arena_world_labels")
 	world_root.add_child(body)

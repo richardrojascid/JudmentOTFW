@@ -29,6 +29,7 @@
 - Recompensa y alma de la Costa en píxeles, sin romper el Juicio ni la persistencia de la reliquia
 - Tramo quieto antes de la arena y combate del Heraldo sin soldados de la Costa
 - Ventana de vulnerabilidad con fisuras y brasas, sin aro de depuración
+- La Llama abre el sello desde el cristal y desde el suelo de la arena; el aviso cabe en pantalla
 - Arte aprobado de ALIA y del Heraldo conservado
 - Detalle en `docs/v0163-signature-pixel-art-report.md`
 
