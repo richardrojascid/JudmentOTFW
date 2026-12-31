@@ -76,7 +76,7 @@ Esta máquina no tiene tarjeta de sonido (`/dev/snd` ausente). Godot puede escri
 
 ## Texto del cristal
 
-El aviso al recoger el cristal ya no es una etiqueta del mundo sobre la arena. Tanto «Recoge el cristal» como el desbloqueo van en una capa de pantalla, bajo el HUD, y ocultan los rótulos de la arena y «Punto de respawn» mientras duran.
+El aviso al recoger el cristal ya no es una etiqueta del mundo sobre la arena. Tanto «Recoge el cristal» como el desbloqueo van en una capa de pantalla, bajo el HUD. En el video, «Punto de respawn» y el sello siguen legibles mientras aparece el aviso.
 
 ## Suite
 
@@ -92,7 +92,22 @@ La medición del apoyo espera a que la carrera entre en régimen y solo compara 
 
 ## Videos
 
-Se graban desde Godot después del commit, para que el sello muestre ese commit y no `73b6687` ni `34a6cfc`. El detalle de cada video y de lo que dispara el audio se completa en la revisión de medios.
+Grabados en Godot con el sello `V0.1.13 | rama=develop | commit=a2b572d`. No usan `73b6687` ni `34a6cfc`.
+
+| Video | Qué se ve | Qué dispara el log |
+| --- | --- | --- |
+| Carrera derecha e izquierda, normal y lenta | ALIA corre a ambos lados. El video lento no muestra contacto derecho, cruce y contacto izquierdo: la misma pierna sigue adelantada | `alia_step` y música de la Costa |
+| Caminar, correr, girar y saltar | Caminata, carrera, giro y salto en la Costa | `alia_step`, `alia_effort`, `alia_land`, `alia_swing` |
+| Cambio de arma | Tab cambia el nombre del arma; la pausa muestra Espada celestial | `weapon_swap`, `alia_swing` |
+| Cambio de ropa | La pausa dice que el traje aprobado es el único integrado | Música de la Costa. No hay cambio de traje |
+| Llama | Proyectil de 48×72 con núcleo, lenguas y estela | `fire_breath` |
+| Heraldo y cristal | Cae el Heraldo, aparece el cristal, E lo recoge, la Llama se desbloquea, el sello se abre y el aviso dice que el Santuario sigue planificado | `herald_hurt` 9 veces, `herald_attack`, música de jefe al entrar y de Costa al salir, `fire_breath` |
+| F8 | Sesión de prueba junto al sello y vuelta a la Costa con F6 | El log dice que el guardado real queda intacto |
+| Audio de enemigos | Combate en la Costa contra soldados, guardián, devorador y almas | `soldier_attack`, `soldier_hurt`, `guardian_attack`, `guardian_hurt`, `devourer_attack`, `devourer_hurt`, `soul_attack`, `alia_hurt` |
+
+Un video con pista de audio no basta. Cada toma escribió `[Music] coast` y el WAV del monitor de PulseAudio tiene RMS mayor que 2900. Las tomas de combate, carrera, armas y Llama también escribieron `[Audio] sfx ... playing=true`. La toma de ropa solo dispara la música, porque no hay cambio de traje. Esta VM no tiene `/dev/snd`: no hay altavoz físico que escuchar. La suite se volvió a ejecutar después de las grabaciones: 1388 pass, 0 fallos.
+
+Hoja de contacto: las cuatro poses aprobadas, numeradas, con región y pivote. No hay poses nuevas.
 
 ## Límites
 
