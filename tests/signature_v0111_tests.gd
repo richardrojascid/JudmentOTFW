@@ -41,6 +41,19 @@ func _test_assets_kept() -> void:
 	_ok(move != null and move.glide_max_duration >= 0.6 and move.glide_max_duration <= 1.0, "el planeo breve dura entre 0.6 y 1.0 s")
 	_ok(FileAccess.get_sha256("res://assets/herald_arena_v0161/sprites/alia_turn_wings_atlas.png") == "61bdf152657a6f11d4c3336722dca5ad015dc53a925814b8343901700869d5bf", "el atlas candidato de ALIA no se reescribe")
 	_ok(not FileAccess.get_file_as_string("res://scripts/presentation/animation/alia_animation_library.gd").contains("alia_turn_wings_atlas"), "las poses con halo no sustituyen el atlas aprobado")
+	var flame_tex: ImageTexture = AbyssFlameBolt.flame_texture()
+	var flame_img: Image = flame_tex.get_image() if flame_tex != null else null
+	var flame_ok: bool = flame_img != null and flame_img.get_width() == AbyssFlameBolt.TEX_W and flame_img.get_height() == AbyssFlameBolt.TEX_H
+	if flame_ok:
+		var corners_clear: bool = flame_img.get_pixel(0, 0).a < 0.01 and flame_img.get_pixel(AbyssFlameBolt.TEX_W - 1, 0).a < 0.01 and flame_img.get_pixel(0, AbyssFlameBolt.TEX_H - 1).a < 0.01 and flame_img.get_pixel(AbyssFlameBolt.TEX_W - 1, AbyssFlameBolt.TEX_H - 1).a < 0.01
+		var opaque: int = 0
+		for y in flame_img.get_height():
+			for x in flame_img.get_width():
+				if flame_img.get_pixel(x, y).a > 0.5:
+					opaque += 1
+		var fill: float = float(opaque) / float(flame_img.get_width() * flame_img.get_height())
+		flame_ok = corners_clear and fill > 0.25 and fill < 0.72
+	_ok(flame_ok, "la Llama se dibuja como llama de píxeles y no como un bloque")
 
 
 func _test_save_migration() -> void:
