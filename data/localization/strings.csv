@@ -18,7 +18,7 @@ costa.v014.hint,V0.1.4 — visual recovery on the coast,V0.1.4 — recuperación
 costa.v0141.hint,V0.1.4.1 — combat hotfix on the coast,V0.1.4.1 — hotfix de combate en la costa
 costa.v0142.hint,V0.1.4.2 — boss combat on the coast,V0.1.4.2 — combate de jefe en la costa
 costa.v015.hint,V0.1.5 — judgment on the coast,V0.1.5 — Juicio en la costa
-costa.v016.hint,V0.1.11 — coast and Abyss Flame,V0.1.11 — costa y Llama del Abismo
+costa.v016.hint,V0.1.12 — coast and Abyss Flame,V0.1.12 — costa y Llama del Abismo
 judgment.neutral,Neutral,Neutral
 judgment.expiacion,Atonement,Expiación
 judgment.condena,Condemnation,Condena
@@ -99,4 +99,5 @@ crystal.prompt,E take the crystal,E recoger el cristal
 crystal.unlocked,Abyss Flame unlocked. Q fires it when Judgment is idle.,Llama del Abismo desbloqueada. Q la dispara si el Juicio no usa esa tecla.
 world.seal_needs_flame,The seal yields to the Abyss Flame (Q),El sello cede ante la Llama del Abismo (Q)
 world.seal_open_planned,Seal open. The Ash Sanctuary is still planned.,Sello abierto. El Santuario de las Cenizas sigue planificado.
+world.zone2_test,Test session. The Ash Sanctuary is still planned. F8 restarts. F6 returns to the Coast.,Sesión de prueba. El Santuario de las Cenizas sigue planificado. F8 reinicia. F6 vuelve a la Costa.
 ability.abyss_flame,Abyss Flame,Llama del Abismo

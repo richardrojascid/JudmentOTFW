@@ -21,6 +21,12 @@ Propuesta aplicada, pendiente de confirmación del propietario:
 - Filtro nearest
 - Sin distorsión de escala no entera como objetivo
 
+## Carrera de ALIA en V0.1.12
+
+- Se conservan las cuatro poses aprobadas `run_0` a `run_3`, nítidas y a la escala del atlas
+- Esas cuatro poses son una sola zancada. No se espejan ni se inventan fotogramas para fingir el cruce
+- Faltan la zancada opuesta y las poses intermedias de un ciclo de 12 a 16 dibujos
+
 ## Arena y cristal en V0.1.11
 
 - El panorama de la arena es un fondo único. El suelo y las tres plataformas usan piezas del kit de Costa

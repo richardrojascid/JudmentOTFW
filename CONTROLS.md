@@ -1,4 +1,4 @@
-# Controles — Judgment of the Fallen Wings V0.1.11
+# Controles — Judgment of the Fallen Wings V0.1.12
 
 Todas las acciones pasan por `InputMap` y se registran en `App._ensure_input_map()`. Preparado para reasignación: cambiar las teclas de una acción no exige tocar el controlador.
 
@@ -33,6 +33,8 @@ Todas las acciones pasan por `InputMap` y se registran en `App._ensure_input_map
 | Hitboxes de ALIA | — | F4 | — | Solo desarrollo. Apagado por defecto |
 | Repetir combate del Heraldo | — | F10 | — | Solo desarrollo. Borra su derrota y lleva a ALIA a la arena |
 | EnemyLab desde CombatLab | — | F8 | — | Cambia a EnemyLab |
+| Sesión de prueba de la zona 2 | — | F8 | — | Solo desarrollo, fuera de los laboratorios. Aísla el guardado. F8 reinicia y F6 vuelve |
+| Volver de la sesión de prueba | — | F6 | — | Solo mientras la sesión de prueba está activa |
 
 
 ## AnimationLab

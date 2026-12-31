@@ -2,8 +2,9 @@
 
 ## Versión
 
-- Versión en desarrollo: **V0.1.11** (paquete V0.1.6.3)
-- Estado: **cierre jugable de la Costa y la arena implementado, con arte aprobado conservado y piezas pendientes. No se declara aprobada.**
+- Versión en desarrollo: **V0.1.12** (hotfix de carrera de ALIA y acceso de prueba a la zona 2)
+- Estado: **apoyo de la carrera y reaparición de la oleada corregidos. El cruce de piernas y el Santuario siguen pendientes de arte. No se declara aprobada.**
+- V0.1.11: cierre jugable de la Costa y la arena implementado. **No se declara aprobada.**
 - V0.1.10: cámara continua y Costa cinematográfica implementadas. **No se declara aprobada.**
 - V0.1.9: combate expresivo, Heraldo y HUD implementados, con arte y sonido provisionales. **No se declara aprobada.**
 - V0.1.8: giro y física secundaria de ALIA implementados, con representación provisional y partes pendientes de arte. **No se declara aprobada.**
@@ -21,6 +22,15 @@
 - V0.1.0: implementada; el propietario la abrió en su PC. **No se declara aprobada en este documento.**
 - V0.0.1: aprobada (2026-12-29)
 - V0.0.2: sustituida por V0.1.0 en `develop`
+
+## Completado en V0.1.12
+
+- Diagnóstico de la carrera: `run_0` a `run_3` son fases de una sola zancada, con la misma pierna adelantada
+- Compensación de apoyo para que la bota no patine durante cada pose
+- La clave guardada `limited_wave_condemned_soldier_1540` cuenta como derrota del soldado que ahora nace en x=1460
+- F8 de desarrollo abre una sesión aislada y avisa que el Santuario sigue planificado
+- F6 vuelve a la partida real sin escribir la posición de la sesión de prueba
+- Detalle en `docs/hotfix-alia-run-zone2-report.md`
 
 ## Completado en V0.1.11
 
@@ -140,7 +150,8 @@ ALIA, combate, Energía Celestial, Costa 2.5D, clima, parallax, luces, laborator
 - Poses definitivas de reacción de ALIA, ciclos de enemigos y del Heraldo, y sonido final
 - Fondos vecinos y más variedad de piezas para la Costa; medición de rendimiento en el equipo del propietario
 - Capas de parallax 0.02, 0.12, 0.30 y 0.65, poses dibujadas que faltan y zona 2 planificada
-- Confirmación del propietario de V0.1.11, V0.1.10, V0.1.9, V0.1.8, V0.1.7, V0.1.6.2, V0.1.6.1, V0.1.6, V0.1.5, V0.1.4.2, V0.1.4.1, V0.1.4, V0.1.3, V0.1.2, V0.1.1 y V0.1.0
+- Confirmación del propietario de V0.1.12, V0.1.11, V0.1.10, V0.1.9, V0.1.8, V0.1.7, V0.1.6.2, V0.1.6.1, V0.1.6, V0.1.5, V0.1.4.2, V0.1.4.1, V0.1.4, V0.1.3, V0.1.2, V0.1.1 y V0.1.0
+- Poses de la zancada opuesta de ALIA y ciclo de 12 a 16 fotogramas
 - Referencias de la hermana de ALIA: ausentes del paquete V0.1.4
 - Animación del Heraldo, maniquí y retratos de bestiario
 - Arte y animación finales (los atlas V0.1.4 son provisionales)

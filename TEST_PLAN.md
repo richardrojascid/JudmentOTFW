@@ -1,8 +1,8 @@
-# Plan de pruebas — V0.1.11
+# Plan de pruebas — V0.1.12
 
 ## Objetivo
 
-Validar el hotfix de combate: Heraldo visible, enemigos que dañan, derrotas persistentes, ataque K ascendente, y que V0.1.4 y V0.1.3 no regresionan.
+Validar el hotfix V0.1.12: ciclo de carrera sin saltos de pose, apoyo de la bota, oleada guardada con clave antigua, F8 solo en desarrollo y zona 2 todavía planificada. La suite anterior sigue siendo obligatoria.
 
 ## Entorno
 
@@ -26,6 +26,17 @@ Validar el hotfix de combate: Heraldo visible, enemigos que dañan, derrotas per
 12. Rendimiento aislado: `godot --path . res://tools/benchmark_v017.tscn -- --isolated-save`
 
 13. Traza de cámara: `godot --headless --path . --fixed-fps 60 res://tools/camera_probe_v0110.tscn -- csv=/ruta.csv cross=20 at=285`
+
+## Criterios de aceptación V0.1.12
+
+Cubiertos por `tests/hotfix_v0112_tests.gd`.
+
+- El ciclo de carrera recorre `run_0` a `run_3` sin saltar poses a 60 fps
+- Durante el apoyo, el sprite no acompaña todo el avance del cuerpo
+- La clave antigua de la oleada impide reaparecer al soldado y no se reescribe
+- No existe una escena de Santuario fingida
+- F8 queda detrás del filtro de desarrollo y no sustituye el F8 de CombatLab
+- Al salir con F6, la sala de prueba no escribe su posición en la partida real
 
 ## Criterios de aceptación V0.1.11
 

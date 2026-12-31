@@ -66,6 +66,10 @@ Estado: **implementada; pendiente de confirmación del propietario.** Detalle en
 
 Estado: **implementada; pendiente de confirmación del propietario.** No se declara aprobada. Detalle en `docs/v0163-signature-pixel-art-report.md`. La zona 2 queda planificada en `docs/v017-ash-sanctuary-plan.md`.
 
+## V0.1.12 — Hotfix de carrera y acceso de prueba a la zona 2
+
+Estado: **implementada; pendiente de confirmación del propietario.** No se declara aprobada. El cruce de piernas espera poses nuevas. El Santuario sigue planificado. Detalle en `docs/hotfix-alia-run-zone2-report.md`.
+
 ## V0.2.x y posteriores
 
 Sin planificar en detalle hasta validar V0.1.x en el PC del propietario y definir mapa, Juicio y catálogo de reliquias.

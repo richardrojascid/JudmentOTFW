@@ -54,6 +54,8 @@ func _ready() -> void:
 	if EventBus != null and not EventBus.herald_defeated.is_connected(_on_herald_defeated_for_judgment):
 		EventBus.herald_defeated.connect(_on_herald_defeated_for_judgment)
 	call_deferred("_spawn_judgment_soul_if_ready")
+	if App.zone2_test_active:
+		call_deferred("_show_zone2_test_hint")
 
 
 func _ensure_tileset() -> void:
@@ -250,6 +252,26 @@ func _apply_graphics_profile() -> void:
 			fill_light.shadow_enabled = true
 		else:
 			fill_light.shadow_enabled = false
+
+
+func _show_zone2_test_hint() -> void:
+	if get_node_or_null("UI/Zone2TestHint") != null:
+		return
+	var hint := Label.new()
+	hint.name = "Zone2TestHint"
+	hint.text = LocalizationService.t("world.zone2_test")
+	hint.position = Vector2(70, 42)
+	hint.size = Vector2(500, 28)
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hint.add_theme_font_size_override("font_size", 8)
+	hint.add_theme_color_override("font_color", Color(1.0, 0.86, 0.55, 1.0))
+	hint.add_theme_color_override("font_outline_color", Color(0.04, 0.02, 0.05, 1.0))
+	hint.add_theme_constant_override("outline_size", 4)
+	var ui := get_node_or_null("UI")
+	if ui != null:
+		ui.add_child(hint)
+	else:
+		add_child(hint)
 
 
 func _localize_ui() -> void:

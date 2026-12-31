@@ -75,6 +75,14 @@ scripts/systems/             clima, combate, bestiario, stubs
 - Manifiesto de ALIA: `data/player/alia_animation_manifest.json`
 - Manifiesto de referencias: `assets/references/alia_iria_manifest.json`
 
+## Carrera, oleada y F8 V0.1.12
+
+- `AliaPresentation` retrasa el sprite durante el apoyo de caminar y correr, sin mover la física
+- `EncounterDirector` reconoce las claves antiguas de la oleada final sin reescribir el guardado
+- `App` abre F8 solo si `dev_unlock_all_abilities()` y deja CombatLab con su propio F8. Al volver con F6, la sala de prueba no guarda su posición en el archivo real
+- La zona 2 no tiene escena. `Zone2Guard` sigue cerrando el sello abierto
+- Detalle en `docs/hotfix-alia-run-zone2-report.md`
+
 ## Cámara, arena y Llama V0.1.11
 
 - `FollowCamera` añade exploración, aproximación, combate, victoria y retorno sin sustituir el seguimiento continuo

@@ -61,9 +61,28 @@ func record_defeat(spawn_key: String) -> void:
 	SaveManager.write_save(save)
 
 
+## Claves antiguas de la oleada final. El soldado pasó de x=1540 a x=1460 y el
+## alma de x=1620 a x=1540; una partida guardada conserva la clave anterior.
+const LEGACY_SPAWN_KEYS: Dictionary = {
+	"limited_wave_condemned_soldier_1460": "limited_wave_condemned_soldier_1540",
+	"limited_wave_condemned_soldier_1500": "limited_wave_condemned_soldier_1580",
+	"limited_wave_wandering_soul_1540": "limited_wave_wandering_soul_1620",
+}
+
+
 func is_defeated(spawn_key: String) -> bool:
 	if spawn_key == "":
 		return false
+	if _key_marked_defeated(spawn_key):
+		return true
+	var legacy: String = str(LEGACY_SPAWN_KEYS.get(spawn_key, ""))
+	if legacy != "" and _key_marked_defeated(legacy):
+		_defeated_keys[spawn_key] = true
+		return true
+	return false
+
+
+func _key_marked_defeated(spawn_key: String) -> bool:
 	if _defeated_keys.has(spawn_key):
 		return true
 	if SaveManager.read_save(0).defeated_spawn_keys.has(spawn_key):

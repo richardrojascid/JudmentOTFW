@@ -1,5 +1,32 @@
 # Changelog
 
+## V0.1.12 — 2026-12-31
+
+Hotfix de carrera de ALIA, reaparición de la oleada final y acceso de prueba a la zona 2. **Pendiente de que el propietario la juegue.** No se declara aprobada.
+
+### Corregido
+
+- La bota de apoyo deja de acompañar todo el avance del cuerpo mientras dura una pose de caminar o correr. El ciclo sigue gobernado por la distancia real y no se reinicia cada fotograma
+- Una partida que derrotó al soldado de la oleada final cuando nacía en x=1540 ya no lo reaparece en x=1460. La clave antigua permanece en el guardado
+- Al salir de la sesión F8 con F6, la sala de prueba ya no escribe su posición en la partida real
+
+### Añadido
+
+- F8, solo en desarrollo, abre una sesión de prueba aislada junto al sello. El Santuario sigue planificado: el aviso lo dice y F6 vuelve a la Costa. CombatLab conserva F8 para EnemyLab
+
+### Conservado
+
+- Las cuatro poses aprobadas de carrera. No hay cruce real de piernas porque el atlas no tiene la zancada opuesta
+- Cámara continua, parallax, aleteo, ataques J/L/K, Heraldo, cristal, Llama del Abismo y perfiles de calidad
+- El muro invisible Zone2Guard detrás del sello abierto
+
+### Pendiente
+
+- Ciclo de dos zancadas con 12 a 16 poses distintas: contacto, absorción, cruce e impulso de cada pierna
+- Santuario de las Cenizas: sin escena, kit, enemigos ni jefe
+
+Detalle en `docs/hotfix-alia-run-zone2-report.md`.
+
 ## V0.1.11 — 2026-12-31
 
 Firma pixel art y cierre jugable de la Costa. Corresponde al paquete **V0.1.6.3**. **Pendiente de que el propietario la juegue.** No se declara aprobada.

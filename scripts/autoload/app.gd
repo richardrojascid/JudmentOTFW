@@ -2,13 +2,17 @@ extends Node
 
 ## Punto de arranque de servicios. V0.1.2 registra combate evolucionado y habilidades.
 
-const GAME_VERSION: String = "0.1.11"
+const GAME_VERSION: String = "0.1.12"
 const GAME_TITLE: String = "Judgment of the Fallen Wings"
 const STUDIO_NAME: String = "Nexora Games"
 
 ## Flag de desarrollo: en builds de depuración todas las habilidades están disponibles.
 ## En exportación comercial, poner a false para respetar el desbloqueo progresivo.
 const DEV_UNLOCK_ALL_ABILITIES: bool = true
+
+## Sesión aislada de F8. No escribe la partida real.
+var zone2_test_active: bool = false
+var _zone2_return_scene: String = "res://scenes/world/costa_apocalipsis_sala01.tscn"
 
 
 func _ready() -> void:
@@ -26,6 +30,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		if dev_unlock_all_abilities():
 			HitboxDebugView.set_global(not HitboxDebugView.enabled_globally, get_tree())
 		return
+	if key != null and key.pressed and not key.echo and key.physical_keycode == KEY_F8:
+		if _handle_zone2_test_key():
+			return
+	if key != null and key.pressed and not key.echo and key.physical_keycode == KEY_F6 and zone2_test_active:
+		_leave_zone2_test()
+		return
 	if key == null or not key.pressed or key.echo or key.physical_keycode != KEY_F9:
 		return
 	if not dev_unlock_all_abilities():
@@ -34,6 +44,70 @@ func _unhandled_input(event: InputEvent) -> void:
 	if current != null and current.scene_file_path == AnimationLab.SCENE_PATH:
 		return
 	SceneRouter.change_scene(AnimationLab.SCENE_PATH)
+
+
+## F8 abre una sesión de prueba aislada. CombatLab conserva F8 para EnemyLab.
+func _handle_zone2_test_key() -> bool:
+	if not dev_unlock_all_abilities():
+		return false
+	var current: Node = get_tree().current_scene
+	if current != null and current.scene_file_path.ends_with("combat_lab.tscn"):
+		return false
+	if current != null and current.scene_file_path.begins_with("res://scenes/technical/"):
+		return false
+	if zone2_test_active:
+		_begin_zone2_test(true)
+		return true
+	_begin_zone2_test(false)
+	return true
+
+
+func _begin_zone2_test(restart: bool) -> void:
+	if not dev_unlock_all_abilities():
+		return
+	if not restart:
+		var current: Node = get_tree().current_scene
+		if current != null and current.scene_file_path != "":
+			_zone2_return_scene = current.scene_file_path
+		SaveManager.isolate()
+	zone2_test_active = true
+	var save := SaveGameData.new()
+	save.slot = 0
+	save.herald_defeated = true
+	save.boss_defeated = true
+	save.crystal_collected = true
+	save.ability_unlocked = true
+	save.crystal_pending = false
+	save.seal_opened = false
+	save.last_scene_path = "res://scenes/world/costa_apocalipsis_sala01.tscn"
+	save.player_position_x = 1888.0
+	save.player_position_y = 318.0
+	SaveManager.write_save(save)
+	SceneRouter.change_scene("res://scenes/world/costa_apocalipsis_sala01.tscn")
+	print("[App] sesión de prueba F8: Santuario planificado, guardado real intacto")
+
+
+func _leave_zone2_test() -> void:
+	if not zone2_test_active or not dev_unlock_all_abilities():
+		return
+	# La sala de prueba guarda al salir del árbol. Si el aislamiento termina antes,
+	# esa escritura pondría en la partida real la posición de la sesión de F8.
+	_suspend_room_save()
+	zone2_test_active = false
+	SaveManager.end_isolation()
+	var dest: String = _zone2_return_scene
+	if dest == "":
+		dest = "res://scenes/world/costa_apocalipsis_sala01.tscn"
+	SceneRouter.change_scene(dest)
+	print("[App] fin de la sesión de prueba F8")
+
+
+func _suspend_room_save() -> void:
+	var tree := get_tree()
+	if tree == null:
+		return
+	for node: Node in tree.get_nodes_in_group("room_save_controller"):
+		node.set("saving_enabled", false)
 
 
 func dev_unlock_all_abilities() -> bool:

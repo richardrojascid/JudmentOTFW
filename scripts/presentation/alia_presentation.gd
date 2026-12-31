@@ -84,6 +84,10 @@ var turn: AliaTurnController = AliaTurnController.new()
 var gait: AliaGait = AliaGait.new()
 var _turn_known: bool = false
 var _anchor_key: String = ""
+## Compensa el avance del cuerpo mientras una pose de apoyo sigue en pantalla.
+var _plant_pose: String = ""
+var _plant_origin_x: float = 0.0
+const PLANT_LIMIT: float = 28.0
 const COMBAT_CLIPS: PackedStringArray = ["light_1", "light_2", "light_3", "heavy", "air", "down", "block", "parry", "counter", "execute", "transform"]
 const REACTION_CLIPS: PackedStringArray = ["knockback", "knockdown_fall", "knockdown", "getup"]
 const IDLE_BREAKERS: PackedStringArray = ["move_left", "move_right", "move_down", "jump", "attack_light", "attack_heavy", "dash", "block", "execute", "interact", "judgment_ability"]
@@ -311,6 +315,20 @@ func locomotion_phase() -> String:
 
 func current_clip() -> String:
 	return _clip
+
+
+## Desplaza el sprite contra el avance para que la bota de apoyo no patine.
+func _support_plant() -> float:
+	if _manual_clip != "" or _owner == null or _clip not in ["walk", "run"]:
+		_plant_pose = ""
+		return 0.0
+	var pose: String = AliaAnimationLibrary.pose_at(_clip, gait.frame())
+	if pose != _plant_pose:
+		_plant_pose = pose
+		_plant_origin_x = _owner.global_position.x
+		return 0.0
+	var shift: float = _plant_origin_x - _owner.global_position.x
+	return clampf(shift, -PLANT_LIMIT, PLANT_LIMIT)
 
 
 func current_frame() -> int:
@@ -655,6 +673,7 @@ func _render_clip(delta: float) -> void:
 		secondary.gait_phase = -1.0
 	_apply_turn_motion()
 	secondary.update(delta, velocity, _clip)
+	offset.x += _support_plant()
 	rig.update(shown, offset, secondary)
 	rig.update_hands(turn, offset, secondary)
 	if body_sprite == null or not _recovery or _recovery_atlas == null:
