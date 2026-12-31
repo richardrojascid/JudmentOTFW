@@ -1,4 +1,4 @@
-# Plan de pruebas — V0.1.9
+# Plan de pruebas — V0.1.10
 
 ## Objetivo
 
@@ -24,6 +24,24 @@ Validar el hotfix de combate: Heraldo visible, enemigos que dañan, derrotas per
 11. Captura: `godot --path . --scene res://tools/capture_v014.tscn -- --out-dir=ruta --shot=idle`
 
 12. Rendimiento aislado: `godot --path . res://tools/benchmark_v017.tscn -- --isolated-save`
+
+13. Traza de cámara: `godot --headless --path . --fixed-fps 60 res://tools/camera_probe_v0110.tscn -- csv=/ruta.csv cross=20 at=285`
+
+## Criterios de aceptación V0.1.10
+
+Cubiertos por `tests/cinematic_coast_v0110_tests.gd`.
+
+- 20 cruces por sentido en x=285 y 5 en x=1505 y x=1625, caminando, corriendo, saltando y con dash; como máximo 7.5 px por cuadro
+- Una sola cámara, sin reinicio de suavizado ni redisparo al oscilar en la frontera
+- Misma trayectoria a 30, 60 y 144 fps; anticipación, zona muerta, sacudida y encuadre de jefe separados
+- Opción de accesibilidad de la cámara
+- Recuperación al salir del mapa y puerta derecha cerrada
+- Originales intactos, doce piezas en uso, cinco planos y fondo que cubre toda la vista
+- Colisiones iguales a V0.1.9 y superficies alineadas
+- Primer plano que se desvanece y perfiles Bajo, Medio y Alto
+- Alcance de J y de la ejecución en la Costa
+
+Manual: F5, ir y volver varias veces alrededor del primer soldado y antes de la arena, combatir y pulsar F10.
 
 ## Criterios de aceptación V0.1.9
 

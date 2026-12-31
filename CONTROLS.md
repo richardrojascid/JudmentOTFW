@@ -1,4 +1,4 @@
-# Controles — Judgment of the Fallen Wings V0.1.9
+# Controles — Judgment of the Fallen Wings V0.1.10
 
 Todas las acciones pasan por `InputMap` y se registran en `App._ensure_input_map()`. Preparado para reasignación: cambiar las teclas de una acción no exige tocar el controlador.
 
@@ -87,6 +87,8 @@ Dash ofensivo: L + J a la vez, si hay energía.
 En builds de depuración, `judgment/dev_unlock_all_abilities=true` y `App.DEV_UNLOCK_ALL_ABILITIES` dejan todas las habilidades disponibles para probar. En una exportación comercial hay que desactivar ese flag para respetar el desbloqueo progresivo.
 
 En desarrollo, el menú de pausa ofrece repetir el combate del Heraldo (también F10) y empezar una partida nueva. La segunda opción pide confirmación y guarda una copia. F3 muestra el estado del Heraldo.
+
+"Reducir movimiento de cámara", en el menú de pausa, quita la anticipación y el zoom del combate con el jefe. F3 muestra posición, zoom y sector de la cámara.
 
 "Números de daño", en el menú de pausa, muestra u oculta las cifras de cada impacto.
 

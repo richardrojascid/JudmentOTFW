@@ -1,5 +1,31 @@
 # Changelog
 
+## V0.1.10 — 2026-12-31
+
+Costa cinematográfica y cámara continua. Corresponde al paquete **V0.1.6**. **Pendiente de que el propietario la juegue.** No se declara aprobada.
+
+### Corregido
+
+- La cámara saltaba entre 107 y 187 px al cruzar x≈285, x≈1505 y x≈1625, porque cada zona imponía sus límites de golpe
+- El clima seguía una posición distinta de la vista real
+- Salir del mapa no devolvía a ALIA a un punto seguro
+- Había un hueco bajo la puerta derecha
+
+### Añadido
+
+- Cámara única con suavizado independiente de los FPS, anticipación amortiguada y sectores mezclados
+- Opción "Reducir movimiento de cámara" en el menú de pausa
+- Costa en cinco planos con la panorámica y los dos atlas del paquete V0.1.6
+- Niebla por profundidad, oleaje, faroles cálidos y primer plano que se desvanece sobre ALIA y los enemigos
+- Sonda de cámara `tools/camera_probe_v0110.tscn`
+
+### Cambiado
+
+- El zoom de juego es fijo; solo se abre suavemente durante el combate con el Heraldo
+- Luz ambiental fría y lluvia más tenue en la Costa
+
+Detalle en `docs/cinematic-coast-v0110.md`.
+
 ## V0.1.9 — 2026-12-31
 
 Combate expresivo, Heraldo y HUD. Corresponde al paquete **V0.1.5.5**. **Pendiente de que el propietario la juegue.** No se declara aprobada.

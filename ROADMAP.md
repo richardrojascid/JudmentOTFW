@@ -58,6 +58,10 @@ Estado: **implementada; pendiente de confirmación del propietario.** Las vistas
 
 Estado: **implementada; pendiente de confirmación del propietario.** Detalle en `docs/combat-expressive-v019.md`. En paralelo se pueden producir ciclos de enemigos y del Heraldo, reacciones de ALIA, capas del torso, retratos y sonido definitivos.
 
+## V0.1.10 — Costa cinematográfica y cámara continua (paquete V0.1.6)
+
+Estado: **implementada; pendiente de confirmación del propietario.** Detalle en `docs/cinematic-coast-v0110.md`.
+
 ## V0.2.x y posteriores
 
 Sin planificar en detalle hasta validar V0.1.x en el PC del propietario y definir mapa, Juicio y catálogo de reliquias.

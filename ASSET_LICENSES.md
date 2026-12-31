@@ -28,11 +28,17 @@
 | `assets/references/iria/**` | Carpeta de IRIA | N/A | `hermana de ALIA.png` y `Hermana de ALIA foto .png` no estaban en el zip |
 | `assets/provisional/v019_sfx/*.wav` | Sintetizados para este proyecto con `tools/generate_v019_sfx.py` | Original del proyecto | 15 efectos provisionales, sin voz |
 | `assets/characters/enemies/shaders/enemy_light.gdshader` | Creado para este proyecto | Original del proyecto | Iluminación de enemigos |
+| `assets/cinematic_coast_v016/backgrounds/coast_panorama.png` | Suministrado por el propietario en `JudgmentOfTheFallenWings_Cinematic_Coast_V0.1.6.zip` | Recurso del propietario, sin licencia declarada en el paquete. Provisional | Panorámica 1536×1024, no repetible. Original intacto |
+| `assets/cinematic_coast_v016/atlases/gothic_ruins.png` | Suministrado por el propietario en `JudgmentOfTheFallenWings_Cinematic_Coast_V0.1.6.zip` | Recurso del propietario, sin licencia declarada en el paquete. Provisional | Seis piezas de arquitectura recortadas con `AtlasTexture`. Original intacto |
+| `assets/cinematic_coast_v016/atlases/platforms_foreground.png` | Suministrado por el propietario en `JudgmentOfTheFallenWings_Cinematic_Coast_V0.1.6.zip` | Recurso del propietario, sin licencia declarada en el paquete. Provisional | Seis piezas de terreno y primer plano recortadas con `AtlasTexture`. Original intacto |
+| `assets/environment/coast/shaders/*` | Creados para este proyecto | Original del proyecto | Bruma, niebla, oleaje, luz y viñeta de la Costa |
 | `icon.svg` | Creado para este proyecto | Original del proyecto | Icono provisional |
 | `assets/provisional/shaders/*` y `assets/provisional/v011/shaders/*` | Creados para este proyecto | Original del proyecto | Shaders de validación |
 | Tipografía por defecto de Godot | Motor | MIT / licencia del motor | No se añadieron fuentes externas |
 
 ## Terceros
+
+V0.1.10 incorpora el paquete V0.1.6 del propietario. El paquete no declara autoría ni licencia; confirmar derechos de uso comercial antes de publicar. Las sumas SHA-256 están en `data/presentation/v0110_coast_assets.json`.
 
 V0.1.9 incorpora el paquete V0.1.5.5 del propietario. El paquete no declara autoría ni licencia; confirmar derechos de uso comercial antes de publicar. Las sumas SHA-256 están en `data/presentation/v019_combat_assets.json`.
 

@@ -71,7 +71,7 @@ Todo se ajusta en `data/bosses/abyss_herald_fight.tres`. Fase 2: tres tentáculo
 ## Límites conocidos
 
 - Si el Heraldo está acorralado y ALIA pegada a él, sustituye el fuego por otro ataque.
-- Fuera de la arena, salir del mapa con doble salto desde la plataforma derecha no recupera a ALIA, y hay un hueco bajo la puerta derecha. Ambos vienen de versiones anteriores.
+- Fuera de la arena, salir del mapa con doble salto desde la plataforma derecha no recupera a ALIA, y hay un hueco bajo la puerta derecha. Ambos vienen de versiones anteriores. Corregidos en V0.1.10.
 
 ## Arte pendiente
 

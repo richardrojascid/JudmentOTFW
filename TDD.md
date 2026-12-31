@@ -75,6 +75,14 @@ scripts/systems/             clima, combate, bestiario, stubs
 - Manifiesto de ALIA: `data/player/alia_animation_manifest.json`
 - Manifiesto de referencias: `assets/references/alia_iria_manifest.json`
 
+## Cámara y Costa V0.1.10
+
+- `FollowCamera`: estado separado y resorte crítico en subpasos de 1/240 s, en el paso de física posterior a ALIA
+- `CameraZone`: sectores mezclados por posición global, con histéresis para el nombre del sector
+- `CinematicCoastStage` extiende `DepthStage`; los laboratorios conservan el escenario anterior
+- `CoastAssetCatalog`: regiones de `data/presentation/v0110_coast_assets.json`
+- Detalle en `docs/cinematic-coast-v0110.md`
+
 ## Combate V0.1.9
 
 - `CombatAssetCatalog`: regiones de `data/presentation/v019_combat_assets.json`

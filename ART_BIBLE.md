@@ -21,6 +21,18 @@ Propuesta aplicada, pendiente de confirmación del propietario:
 - Filtro nearest
 - Sin distorsión de escala no entera como objetivo
 
+## Costa cinematográfica en V0.1.10
+
+- Cinco planos: cielo y horizonte (0.10), arquitectura distante (0.32), plano intermedio (0.62), plano jugable (1.0) y primer plano (1.12–1.25)
+- Cuanto más lejos, menos saturación y contraste y más bruma azul
+- Ambiente frío azul y acentos cálidos en faroles y vitrales; la arena vira a rojo apagado
+- Las superficies pisables son lo más claro y nítido del escenario y llevan un borde de luz
+- Recorrido: muelle y naufragios, pasarela de piedra, ruinas góticas y arena bajo un gran arco
+- La panorámica no se repite en bucle ni se estira. Sus extremos se prolongan con tramos reflejados de la misma imagen
+- Filtrado lineal con mipmaps y realce suave, igual que los enemigos de V0.1.9
+- El primer plano delantero se vuelve translúcido sobre ALIA, enemigos y peligros
+- Arte provisional del paquete V0.1.6. *Blasphemous* y *The Last Night* solo como referencia de calidad
+
 ## Presentación de ALIA en V0.1.8
 
 - Realce suave del detalle interior, limitado al 8 % por canal
@@ -75,6 +87,7 @@ V0.0.1 usa CanvasModulate oscuro, una luz direccional de relleno y una luz puntu
 
 ## Pendiente de aprobación
 
+- Composición y paleta de la Costa V0.1.10
 - Resolución final si 640×360 no se confirma
 - Paleta definitiva
 - Escala de pixel de personajes y tiles
