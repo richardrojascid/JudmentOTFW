@@ -293,6 +293,8 @@ func _boss_holds_ground(hitbox: HitboxComponent) -> bool:
 
 func note_hit_source(team: StringName) -> void:
 	_last_source = team
+	# La autoría solo vale para el golpe en curso.
+	set_deferred("_last_source", &"")
 	if animation != null and health != null and health.current_health > 0:
 		animation.flash_hit(-get_facing_sign())
 

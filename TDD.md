@@ -25,6 +25,8 @@ assets/provisional/v012/     marcadores provisionales V0.1.2
 assets/provisional/v013/     marcadores provisionales V0.1.3
 assets/references/           manifiesto de referencias ALIA/IRIA (originales ausentes)
 assets/characters/alia/      carpetas de producción, derivados provisionales y shader de V0.1.7–V0.1.8
+assets/combat_expressive_v0155/ paquete V0.1.5.5 integrado en V0.1.9
+assets/provisional/v019_sfx/ sonidos sintetizados provisionales
 data/player/                 movimiento, combate, energía, habilidades, manifiesto
 data/enemies/                EnemyStats por arquetipo
 data/encounters/             catálogo de encuentros de la Costa
@@ -72,6 +74,14 @@ scripts/systems/             clima, combate, bestiario, stubs
 - `CombatVfx`: impactos, parry, ejecución, onda descendente; tope de ráfagas activas
 - Manifiesto de ALIA: `data/player/alia_animation_manifest.json`
 - Manifiesto de referencias: `assets/references/alia_iria_manifest.json`
+
+## Combate V0.1.9
+
+- `CombatAssetCatalog`: regiones de `data/presentation/v019_combat_assets.json`
+- `BossFireBreath`, `BossTentacle` y parámetros en `BossFightProfile`
+- `AliaHitReaction`, `EventBus.combat_impact` e `ImpactFeedback`
+- `AliaExpressionController`, `AliaPortrait` y `EnemyLighting`
+- Detalle en `docs/combat-expressive-v019.md`
 
 ## Animación de ALIA V0.1.8
 

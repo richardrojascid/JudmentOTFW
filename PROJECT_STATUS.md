@@ -2,8 +2,9 @@
 
 ## Versión
 
-- Versión en desarrollo: **V0.1.8**
-- Estado: **giro y física secundaria de ALIA implementados, con representación provisional y partes pendientes de arte; pendiente de que el propietario la juegue. No se declara aprobada.**
+- Versión en desarrollo: **V0.1.9** (paquete V0.1.5.5)
+- Estado: **combate expresivo, Heraldo y HUD implementados, con arte y sonido provisionales; pendiente de que el propietario la juegue. No se declara aprobada.**
+- V0.1.8: giro y física secundaria de ALIA implementados, con representación provisional y partes pendientes de arte. **No se declara aprobada.**
 - V0.1.7: consolidación de combate y animación implementada. **No se declara aprobada.**
 - V0.1.6.2: corrección del ataque ligero J implementada. **No se declara aprobada.**
 - V0.1.6.1: corrección de la estela del ataque K implementada. **No se declara aprobada.**
@@ -18,6 +19,13 @@
 - V0.1.0: implementada; el propietario la abrió en su PC. **No se declara aprobada en este documento.**
 - V0.0.1: aprobada (2026-12-29)
 - V0.0.2: sustituida por V0.1.0 en `develop`
+
+## Completado en V0.1.9
+
+- Enemigos que dañan con su arma o ataque anunciado
+- Aparición y reintento fiables del Heraldo, fuego y tentáculos
+- Reacciones de ALIA, feedback de impacto, HUD expresivo e iluminación de enemigos
+- Estado por bloque en `docs/combat-expressive-v019.md`
 
 ## Completado en V0.1.8
 
@@ -109,7 +117,8 @@ ALIA, combate, Energía Celestial, Costa 2.5D, clima, parallax, luces, laborator
 
 - Arte por capas y fotogramas definitivos de ALIA
 - Voz japonesa, poderes aéreos completos y deterioro visual definitivo
-- Confirmación del propietario de V0.1.8, V0.1.7, V0.1.6.2, V0.1.6.1, V0.1.6, V0.1.5, V0.1.4.2, V0.1.4.1, V0.1.4, V0.1.3, V0.1.2, V0.1.1 y V0.1.0
+- Poses definitivas de reacción de ALIA, ciclos de enemigos y del Heraldo, y sonido final
+- Confirmación del propietario de V0.1.9, V0.1.8, V0.1.7, V0.1.6.2, V0.1.6.1, V0.1.6, V0.1.5, V0.1.4.2, V0.1.4.1, V0.1.4, V0.1.3, V0.1.2, V0.1.1 y V0.1.0
 - Referencias de la hermana de ALIA: ausentes del paquete V0.1.4
 - Animación del Heraldo, maniquí y retratos de bestiario
 - Arte y animación finales (los atlas V0.1.4 son provisionales)

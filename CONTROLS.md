@@ -1,4 +1,4 @@
-# Controles — Judgment of the Fallen Wings V0.1.8
+# Controles — Judgment of the Fallen Wings V0.1.9
 
 Todas las acciones pasan por `InputMap` y se registran en `App._ensure_input_map()`. Preparado para reasignación: cambiar las teclas de una acción no exige tocar el controlador.
 
@@ -31,6 +31,7 @@ Todas las acciones pasan por `InputMap` y se registran en `App._ensure_input_map
 | Habilidad de Juicio | `judgment_ability` | Q | — | Sanación de Expiación o ataque especial de Condena |
 | EnemyLab encuentro | `lab_spawn_encounter` | G | — | Solo EnemyLab |
 | Hitboxes de ALIA | — | F4 | — | Solo desarrollo. Apagado por defecto |
+| Repetir combate del Heraldo | — | F10 | — | Solo desarrollo. Borra su derrota y lleva a ALIA a la arena |
 | EnemyLab desde CombatLab | — | F8 | — | Cambia a EnemyLab |
 
 
@@ -84,6 +85,10 @@ Dash ofensivo: L + J a la vez, si hay energía.
 ## Desarrollo
 
 En builds de depuración, `judgment/dev_unlock_all_abilities=true` y `App.DEV_UNLOCK_ALL_ABILITIES` dejan todas las habilidades disponibles para probar. En una exportación comercial hay que desactivar ese flag para respetar el desbloqueo progresivo.
+
+En desarrollo, el menú de pausa ofrece repetir el combate del Heraldo (también F10) y empezar una partida nueva. La segunda opción pide confirmación y guarda una copia. F3 muestra el estado del Heraldo.
+
+"Números de daño", en el menú de pausa, muestra u oculta las cifras de cada impacto.
 
 ## Movimiento secundario
 

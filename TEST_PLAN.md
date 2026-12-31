@@ -1,4 +1,4 @@
-# Plan de pruebas — V0.1.8
+# Plan de pruebas — V0.1.9
 
 ## Objetivo
 
@@ -24,6 +24,22 @@ Validar el hotfix de combate: Heraldo visible, enemigos que dañan, derrotas per
 11. Captura: `godot --path . --scene res://tools/capture_v014.tscn -- --out-dir=ruta --shot=idle`
 
 12. Rendimiento aislado: `godot --path . res://tools/benchmark_v017.tscn -- --isolated-save`
+
+## Criterios de aceptación V0.1.9
+
+Cubiertos por `tests/combat_expressive_v019_tests.gd`. La suite escribe en una carpeta temporal propia.
+
+- Originales del paquete V0.1.5.5 intactos
+- Cada ataque enemigo causa daño real en ambos sentidos; el contacto no daña
+- El combo de J conecta desde la distancia de ataque del soldado
+- 12 ciclos de aparición y reintento del Heraldo, derrota persistente y partida nueva
+- Los cinco ataques del Heraldo dañan en ambas fases; fuego y tentáculos se pueden esquivar
+- Reacción ligera, derribo completo, retorno del control, defensas y golpe letal
+- Vida antes y después de J1, J2, J3 y K; sin efectos al fallar
+- Cinco expresiones, prioridad y depuración fuera del HUD
+- Luz de enemigos lejos de ALIA
+
+Manual: F5, combatir a soldados y guardián, F10 para ir al Heraldo, dejarse golpear, morir y volver a entrar.
 
 ## Criterios de aceptación V0.1.8
 

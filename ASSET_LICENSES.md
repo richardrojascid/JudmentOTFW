@@ -26,6 +26,8 @@
 | `assets/combat_expressive_v0155/sprites/herald_attacks_atlas.png` | Suministrado por el propietario en `JudgmentOfTheFallenWings_Combat_Expressive_HUD_V0.1.5.5.zip` | Recurso del propietario, sin licencia declarada en el paquete. Provisional | Dos poses del Heraldo, un tentáculo y una llamarada. Candidatos provisionales. Original intacto |
 | `assets/combat_expressive_v0155/hud/alia_expression_reference.png` | Suministrado por el propietario en `JudgmentOfTheFallenWings_Combat_Expressive_HUD_V0.1.5.5.zip` | Recurso del propietario, sin licencia declarada en el paquete. Provisional | Cinco expresiones recortadas con `AtlasTexture`. Original intacto |
 | `assets/references/iria/**` | Carpeta de IRIA | N/A | `hermana de ALIA.png` y `Hermana de ALIA foto .png` no estaban en el zip |
+| `assets/provisional/v019_sfx/*.wav` | Sintetizados para este proyecto con `tools/generate_v019_sfx.py` | Original del proyecto | 15 efectos provisionales, sin voz |
+| `assets/characters/enemies/shaders/enemy_light.gdshader` | Creado para este proyecto | Original del proyecto | Iluminación de enemigos |
 | `icon.svg` | Creado para este proyecto | Original del proyecto | Icono provisional |
 | `assets/provisional/shaders/*` y `assets/provisional/v011/shaders/*` | Creados para este proyecto | Original del proyecto | Shaders de validación |
 | Tipografía por defecto de Godot | Motor | MIT / licencia del motor | No se añadieron fuentes externas |

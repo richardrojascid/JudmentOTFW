@@ -35,6 +35,10 @@ func _build_dev_panel() -> void:
 		return
 	dev_panel = PanelContainer.new()
 	dev_panel.name = "DevPanel"
+	var main: Control = get_node_or_null("Panel") as Control
+	if main != null:
+		main.anchor_left = 0.2
+		main.anchor_right = 0.64
 	dev_panel.anchor_left = 0.73
 	dev_panel.anchor_right = 0.99
 	dev_panel.anchor_top = 0.3

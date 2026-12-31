@@ -1,5 +1,33 @@
 # Changelog
 
+## V0.1.9 — 2026-12-31
+
+Combate expresivo, Heraldo y HUD. Corresponde al paquete **V0.1.5.5**. **Pendiente de que el propietario la juegue.** No se declara aprobada.
+
+### Añadido
+
+- Hojas de poses provisionales para soldado y guardián, dos poses del Heraldo, tentáculo y llamarada
+- Aliento de fuego y tentáculos del Heraldo con aviso visible y sonoro
+- Reacciones de ALIA: golpe ligero, derribo, caída y levantarse (poses provisionales)
+- Impacto visual y sonoro solo con daño real, números de daño opcionales y 15 sonidos sintetizados provisionales
+- Retrato de ALIA con cinco expresiones en el HUD
+- Iluminación mínima y borde de luz para enemigos
+- F10 y opciones de desarrollo en pausa para repetir el combate del Heraldo o empezar de nuevo
+
+### Corregido
+
+- El Heraldo desaparecía tras morir ALIA en la arena
+- Un parry permitía ejecutar al Heraldo; los laboratorios y la suite podían escribir en el guardado
+- Los enemigos se metían dentro de ALIA mientras esperaban
+- La invulnerabilidad tras un golpe se anulaba y el empuje se acumulaba
+
+### Cambiado
+
+- El soldado ataca a 35 px con 0.5 s de aviso; la caja de J y el alcance de ejecución se amplían para acompañarlo
+- Las marcas del Heraldo coinciden con su daño; el texto de depuración pasa abajo a la derecha
+
+Detalle en `docs/combat-expressive-v019.md`.
+
 ## V0.1.8 — 2026-12-30
 
 Giro corporal y física secundaria de ALIA. **Pendiente de que el propietario la juegue.** No se declara aprobada.

@@ -54,6 +54,10 @@ Estado: **implementada; pendiente de confirmación del propietario.** Cubre de f
 
 Estado: **implementada; pendiente de confirmación del propietario.** Las vistas de giro y las capas separadas esperan arte. Detalle en `docs/turn-physics-v018-alia.md`.
 
+## V0.1.9 — Combate expresivo (paquete V0.1.5.5)
+
+Estado: **implementada; pendiente de confirmación del propietario.** Detalle en `docs/combat-expressive-v019.md`. En paralelo se pueden producir ciclos de enemigos y del Heraldo, reacciones de ALIA, capas del torso, retratos y sonido definitivos.
+
 ## V0.2.x y posteriores
 
 Sin planificar en detalle hasta validar V0.1.x en el PC del propietario y definir mapa, Juicio y catálogo de reliquias.
