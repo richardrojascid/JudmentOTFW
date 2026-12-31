@@ -30,6 +30,7 @@
 - La clave guardada `limited_wave_condemned_soldier_1540` cuenta como derrota del soldado que ahora nace en x=1460
 - F8 de desarrollo abre una sesión aislada y avisa que el Santuario sigue planificado
 - F6 vuelve a la partida real sin escribir la posición de la sesión de prueba
+- Commit de implementación: `9412173`
 - Detalle en `docs/hotfix-alia-run-zone2-report.md`
 
 ## Completado en V0.1.11

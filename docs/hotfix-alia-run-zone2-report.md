@@ -1,6 +1,6 @@
 # Hotfix V0.1.12 — carrera de ALIA y acceso a la zona 2
 
-Fecha: 2026-12-31. Base: `develop` en `34a6cfc` (V0.1.11). Esta entrega sube a **0.1.12 / V0.1.12**. **No se declara aprobada.**
+Fecha: 2026-12-31. Base: `develop` en `34a6cfc` (V0.1.11). Commit de implementación: `9412173`. Versión **0.1.12 / V0.1.12**. **No se declara aprobada.**
 
 ## Causa real de la carrera
 
