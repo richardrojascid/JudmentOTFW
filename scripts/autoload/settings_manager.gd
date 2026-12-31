@@ -14,6 +14,8 @@ var reduce_flashes: bool = false
 var reduce_camera_shake: bool = false
 ## Quita anticipación y zoom narrativo de la cámara.
 var reduce_camera_motion: bool = false
+## Acerca los planos al plano jugable sin cambiar el arte ni la resolución.
+var reduce_parallax: bool = false
 var show_damage_numbers: bool = true
 
 ## Preferencia del jugador para la física secundaria de ALIA.
@@ -148,3 +150,14 @@ func set_show_damage_numbers(value: bool) -> void:
 
 func set_reduce_camera_motion(value: bool) -> void:
 	reduce_camera_motion = value
+
+
+func set_reduce_parallax(value: bool) -> void:
+	reduce_parallax = value
+	EventBus.graphics_profile_changed.emit(current_profile_id)
+
+
+func parallax_factor(factor: float) -> float:
+	if not reduce_parallax:
+		return factor
+	return lerpf(factor, 1.0, 0.72)

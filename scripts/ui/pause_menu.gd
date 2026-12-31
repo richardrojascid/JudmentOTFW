@@ -8,6 +8,7 @@ extends Control
 var secondary_option: OptionButton
 var numbers_toggle: CheckButton
 var motion_toggle: CheckButton
+var parallax_toggle: CheckButton
 var dev_panel: PanelContainer
 var replay_button: Button
 var new_game_button: Button
@@ -135,6 +136,13 @@ func _populate_options() -> void:
 		motion_toggle.toggled.connect(SettingsManager.set_reduce_camera_motion)
 		shake_toggle.get_parent().add_child(motion_toggle)
 		shake_toggle.get_parent().move_child(motion_toggle, shake_toggle.get_index() + 1)
+		parallax_toggle = CheckButton.new()
+		parallax_toggle.name = "ParallaxToggle"
+		parallax_toggle.text = LocalizationService.t("settings.reduce_parallax")
+		parallax_toggle.button_pressed = SettingsManager.reduce_parallax
+		parallax_toggle.toggled.connect(SettingsManager.set_reduce_parallax)
+		shake_toggle.get_parent().add_child(parallax_toggle)
+		shake_toggle.get_parent().move_child(parallax_toggle, motion_toggle.get_index() + 1)
 		var panel: Control = $Panel
 		panel.anchor_top = 0.03
 		panel.anchor_bottom = 0.97
