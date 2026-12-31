@@ -28,6 +28,10 @@ const DIVE_OVERSHOOT: float = 14.0
 var _dive_left: float = 0.0
 var _backing_off: bool = false
 var state_duration: float = 0.0
+## Tiempo que el jefe lleva buscando la distancia de su próximo patrón.
+var _boss_seek: float = 0.0
+var _boss_deferred: bool = false
+const BOSS_SEEK_LIMIT: float = 1.6
 
 
 func setup(owner_enemy: EnemyBase, owner_stats: EnemyStats) -> void:
@@ -247,6 +251,9 @@ func _can_back_off() -> bool:
 	var probe: Vector2 = host.global_position + Vector2(back * 14.0, -10.0)
 	if absf(probe.x - host.home_position.x) > stats.chase_limit or probe.x < host.movement.patrol_min_x:
 		return false
+	var bounds: Vector2 = host.combat.arena_bounds
+	if probe.x < bounds.x + 10.0 or probe.x > bounds.y - 10.0:
+		return false
 	if host.test_move(host.global_transform, Vector2(back * 6.0, 0.0)):
 		return false
 	return host.sensors.ground_below(probe) != Vector2.INF
@@ -302,6 +309,7 @@ func reset_brain() -> void:
 	_dive_direction = Vector2.ZERO
 	_dive_left = 0.0
 	_backing_off = false
+	_boss_seek = 0.0
 	if host.facing_controller != null:
 		host.facing_controller.reset()
 	if stats != null and stats.is_miniboss:
@@ -346,6 +354,9 @@ func _tick_chase(_delta: float) -> void:
 		host.movement.stop_horizontal()
 		return
 	host.combat.blocking = false
+	if stats.is_miniboss:
+		_tick_boss_choice(_delta)
+		return
 	if host.sensors.in_attack_range() and host.combat.can_attack():
 		_backing_off = false
 		var telegraph := stats.telegraph_sec
@@ -359,6 +370,61 @@ func _tick_chase(_delta: float) -> void:
 		host.combat.announce_pattern(announced_pattern, phase, host.movement.facing)
 		host.combat.begin_telegraph()
 		_change_state(BrainState.TELEGRAPH, telegraph)
+
+
+## Cada patrón del jefe tiene su propia distancia de inicio.
+func _tick_boss_choice(delta: float) -> void:
+	var target: Node2D = host.sensors.target
+	if target == null or not host.combat.can_attack():
+		return
+	if boss_profile == null:
+		boss_profile = BossFightProfile.for_id(stats.enemy_id)
+	var sequence: PackedStringArray = boss_profile.patterns_for_phase(phase)
+	if sequence.is_empty():
+		sequence = stats.patterns
+	var pattern: String = sequence[pattern_index % sequence.size()]
+	var dx: float = absf(target.global_position.x - host.global_position.x)
+	var dy: float = absf(target.global_position.y - host.global_position.y)
+	_boss_seek += delta
+	var ready_now: bool = dx <= boss_profile.engage_for(pattern, host.sensors.engage_distance())
+	if pattern != BossPatternCatalog.TENTACLES and dy > 48.0:
+		ready_now = false
+	if pattern == BossPatternCatalog.FIRE and ready_now and dx < boss_profile.fire_preferred_distance - 8.0:
+		if _boss_seek < BOSS_SEEK_LIMIT and _can_back_off():
+			# Se repliega para tomar distancia antes de exhalar.
+			host.velocity.x = -host.movement.facing * stats.chase_speed * 1.3
+			return
+		ready_now = dx >= boss_profile.fire_min_reach - 10.0
+	if not ready_now:
+		var fire_blocked: bool = pattern == BossPatternCatalog.FIRE and dy <= 48.0 and dx < boss_profile.fire_min_reach
+		if not fire_blocked and _boss_seek < BOSS_SEEK_LIMIT and not (dy > 48.0 and _boss_seek > 0.6):
+			return
+		var fallback: String = ""
+		if dy > 48.0 and sequence.has(BossPatternCatalog.TENTACLES):
+			fallback = BossPatternCatalog.TENTACLES
+		elif dy <= 48.0:
+			for i in sequence.size():
+				var option: String = sequence[(pattern_index + 1 + i) % sequence.size()]
+				if option != BossPatternCatalog.FIRE and dx <= boss_profile.engage_for(option, host.sensors.engage_distance()):
+					fallback = option
+					break
+		if fallback == "":
+			return
+		pattern = fallback
+	_boss_seek = 0.0
+	# Un patrón que no pudo usarse se reintenta en el siguiente turno.
+	if pattern == sequence[pattern_index % sequence.size()] or _boss_deferred:
+		pattern_index += 1
+		_boss_deferred = false
+	else:
+		_boss_deferred = true
+	_backing_off = false
+	announced_pattern = pattern
+	host.combat.boss_profile = boss_profile
+	_commit_facing(pattern)
+	host.combat.announce_pattern(pattern, phase, host.movement.facing)
+	host.combat.begin_telegraph()
+	_change_state(BrainState.TELEGRAPH, boss_profile.telegraph_for(pattern, phase))
 
 
 func _position_soul() -> void:
@@ -404,7 +470,7 @@ func _after_attack() -> void:
 	if stats.is_miniboss:
 		if boss_profile == null:
 			boss_profile = BossFightProfile.for_id(stats.enemy_id)
-		recovery = boss_profile.vulnerability_sec
+		recovery = boss_profile.recovery_for(host.combat._pattern)
 	_change_state(BrainState.RECOVERY, recovery)
 
 

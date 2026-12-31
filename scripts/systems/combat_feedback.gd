@@ -12,10 +12,51 @@ var _shake_remaining: float = 0.0
 var _shake_duration: float = 0.12
 var _shake_strength: float = 0.0
 var _camera_base: Vector2 = Vector2.ZERO
+var _shaking: bool = false
+## Efectos sintetizados provisionales (tools/generate_v019_sfx.py). No hay voz.
+const SFX_DIR: String = "res://assets/provisional/v019_sfx/"
+const SFX_PROVISIONAL: bool = true
+@export var sfx_volume_db: float = -8.0
+## Multiplicador global de la congelación de impacto.
+@export var hitstop_scale: float = 1.0
+var sfx_counts: Dictionary = {}
+var last_sfx: String = ""
+var _sfx_cache: Dictionary = {}
+var _sfx_players: Array[AudioStreamPlayer] = []
+var _sfx_next: int = 0
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	for i in 8:
+		var player: AudioStreamPlayer = AudioStreamPlayer.new()
+		add_child(player)
+		_sfx_players.append(player)
+
+
+func sfx_stream(id: String) -> AudioStream:
+	if not _sfx_cache.has(id):
+		var path: String = SFX_DIR + id + ".wav"
+		_sfx_cache[id] = load(path) as AudioStream if ResourceLoader.exists(path) else null
+	return _sfx_cache[id]
+
+
+func play_sfx(id: String, pitch_jitter: float = 0.06) -> void:
+	var stream: AudioStream = sfx_stream(id)
+	if stream == null:
+		return
+	last_sfx = id
+	sfx_counts[id] = int(sfx_counts.get(id, 0)) + 1
+	var player: AudioStreamPlayer = _sfx_players[_sfx_next]
+	_sfx_next = (_sfx_next + 1) % _sfx_players.size()
+	player.stream = stream
+	player.volume_db = sfx_volume_db
+	player.pitch_scale = 1.0 + randf_range(-pitch_jitter, pitch_jitter)
+	player.play()
+
+
+func sfx_count(id: String) -> int:
+	return int(sfx_counts.get(id, 0))
 
 
 func _process(delta: float) -> void:
@@ -30,6 +71,7 @@ func _process(delta: float) -> void:
 
 
 func request_hitstop(duration_sec: float) -> void:
+	duration_sec *= hitstop_scale
 	if duration_sec <= 0.0:
 		return
 	_hitstop_remaining = maxf(_hitstop_remaining, duration_sec)
@@ -44,8 +86,9 @@ func request_camera_shake(strength: float, duration_sec: float = 0.12) -> void:
 	_shake_remaining = maxf(_shake_remaining, duration_sec)
 	_shake_duration = maxf(duration_sec, 0.04)
 	var cam := _find_camera()
-	if cam != null:
+	if cam != null and not _shaking:
 		_camera_base = cam.offset
+	_shaking = true
 
 
 func is_hitstop_active() -> bool:
@@ -62,6 +105,7 @@ func _apply_camera_shake(delta: float) -> void:
 		var amp := _shake_strength * (t / _shake_duration)
 		cam.offset = _camera_base + Vector2(randf_range(-amp, amp), randf_range(-amp * 0.45, amp * 0.45))
 	else:
+		_shaking = false
 		cam.offset = _camera_base
 		_shake_strength = 0.0
 

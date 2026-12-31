@@ -24,6 +24,12 @@ var _active_timer: float = 0.0
 var _pattern: String = "melee"
 var _projectile_pool: EnemyProjectilePool
 var _boss_phase: int = 1
+## Límites horizontales de la arena. INF fuera de ella.
+var arena_bounds: Vector2 = Vector2(-INF, INF)
+var fire_reach: float = 100.0
+var fire_breath: Variant = null
+var tentacles: Array = []
+var _hazards_prepared: bool = false
 
 
 func setup(owner_body: CharacterBody2D, owner_stats: EnemyStats, owner_hitbox: HitboxComponent, owner_telegraph: ColorRect) -> void:
@@ -41,6 +47,9 @@ func tick(delta: float) -> void:
 	cooldown = maxf(cooldown - delta, 0.0)
 	if telegraph_view != null and announced_pattern != "" and telegraph != null and telegraph.visible:
 		telegraph_view.facing = facing
+		var enemy: EnemyBase = host as EnemyBase
+		if enemy != null and enemy.brain != null:
+			telegraph_view.progress = enemy.brain.progress()
 		telegraph_view.queue_redraw()
 	if _active_timer > 0.0:
 		_active_timer -= delta
@@ -68,12 +77,14 @@ func begin_telegraph() -> void:
 	if telegraph != null:
 		telegraph.visible = true
 		telegraph.modulate.a = 0.8
-		if telegraph_mark != null:
+		if telegraph_mark != null or telegraph_view != null:
 			# La marca dibujada sustituye a la barra; el nodo conserva el estado.
 			telegraph.self_modulate.a = 0.0
 	if telegraph_view != null and announced_pattern != "":
 		var reach := boss_profile.melee_reach if boss_profile != null else 72.0
 		var radius := boss_profile.area_radius if boss_profile != null else 86.0
+		if boss_profile != null:
+			telegraph_view.configure(boss_profile, fire_reach)
 		telegraph_view.show_pattern(announced_pattern, _boss_phase, facing, reach, radius)
 
 
@@ -81,6 +92,56 @@ func announce_pattern(pattern: String, phase: int, facing_sign: float) -> void:
 	announced_pattern = pattern
 	_boss_phase = phase
 	facing = facing_sign if facing_sign != 0.0 else facing
+	if boss_profile != null:
+		_prepare_boss_pattern(pattern)
+
+
+func _target() -> Node2D:
+	return host.get_tree().get_first_node_in_group("alia_marker") as Node2D if host != null and host.is_inside_tree() else null
+
+
+## Fija el objetivo del fuego y las posiciones de los tentáculos al empezar el aviso.
+func _prepare_boss_pattern(pattern: String) -> void:
+	_clear_hazards()
+	_hazards_prepared = true
+	var target: Node2D = _target()
+	match pattern:
+		BossPatternCatalog.FIRE:
+			var dx: float = absf(target.global_position.x - host.global_position.x) if target != null else boss_profile.fire_preferred_distance
+			fire_reach = clampf(dx, boss_profile.fire_min_reach, boss_profile.fire_max_reach)
+			CombatFeedback.play_sfx("fire_charge", 0.0)
+		BossPatternCatalog.TENTACLES:
+			if target == null or host.get_parent() == null:
+				return
+			var bounds: Vector2 = arena_bounds
+			if is_inf(bounds.x):
+				bounds = Vector2(host.global_position.x - 200.0, host.global_position.x + 200.0)
+			var spots: Array[Vector2] = BossTentacle.choose_positions(host.get_world_2d().direct_space_state, target.global_position, boss_profile.tentacles_for_phase(_boss_phase), boss_profile, bounds)
+			for spot: Vector2 in spots:
+				var tentacle: BossTentacle = BossTentacle.new()
+				tentacle.setup(boss_profile, boss_profile.telegraph_for(pattern, _boss_phase))
+				tentacle.audible = tentacles.is_empty()
+				tentacle.position = (host.get_parent() as Node2D).to_local(spot) if host.get_parent() is Node2D else spot
+				host.get_parent().add_child(tentacle)
+				tentacles.append(tentacle)
+
+
+func live_tentacles() -> Array[BossTentacle]:
+	var out: Array[BossTentacle] = []
+	for t: Variant in tentacles:
+		if is_instance_valid(t) and (t as BossTentacle).phase != BossTentacle.Phase.DONE:
+			out.append(t)
+	return out
+
+
+func _clear_hazards() -> void:
+	_hazards_prepared = false
+	for t: BossTentacle in live_tentacles():
+		t.cancel()
+	tentacles.clear()
+	if fire_breath != null and is_instance_valid(fire_breath):
+		fire_breath.stop()
+	fire_breath = null
 
 
 func hide_telegraph() -> void:
@@ -133,10 +194,47 @@ func start_attack(pattern: String, facing_sign: float) -> void:
 func _start_boss_attack(pattern: String) -> void:
 	var damage := stats.damage if stats != null else 16
 	cooldown = stats.attack_cooldown_sec if stats != null else 1.35
+	if boss_profile == null:
+		boss_profile = BossFightProfile.for_id(stats.enemy_id)
+	if not _hazards_prepared or announced_pattern != pattern:
+		_prepare_boss_pattern(pattern)
+	_hazards_prepared = false
+	if pattern == BossPatternCatalog.FIRE:
+		hitbox.set_active(false)
+		var breath: BossFireBreath = BossFireBreath.new()
+		breath.direction = facing
+		breath.mouth = CombatAssetCatalog.herald_mouth("offensive")
+		breath.reach = fire_reach
+		breath.spread = boss_profile.fire_spread
+		breath.duration = boss_profile.fire_duration(_boss_phase)
+		breath.tick_sec = boss_profile.fire_tick_sec
+		breath.damage = boss_profile.fire_damage
+		_active_timer = breath.duration
+		breath.position = (host.get_parent() as Node2D).to_local(host.global_position) if host.get_parent() is Node2D else host.global_position
+		host.get_parent().add_child(breath)
+		fire_breath = breath
+		return
+	if pattern == BossPatternCatalog.TENTACLES:
+		hitbox.set_active(false)
+		_active_timer = boss_profile.tentacle_active_sec + boss_profile.tentacle_retract_sec
+		for t: BossTentacle in live_tentacles():
+			if t._age + 0.1 < t.warn_sec:
+				# Nunca brota antes de cumplir su aviso.
+				t.auto_erupt = true
+				_active_timer = maxf(_active_timer, t.warn_sec - t._age + t.active_sec + t.retract_sec)
+			else:
+				t.erupt()
+		return
+	if telegraph_view != null:
+		telegraph_view.configure(boss_profile, fire_reach)
+		telegraph_view.show_strike(pattern, facing, boss_profile.melee_reach, boss_profile.area_radius)
+	CombatFeedback.play_sfx("swing" if pattern == BossPatternCatalog.MELEE else "boss_slam")
+	if pattern != BossPatternCatalog.MELEE:
+		CombatFeedback.request_camera_shake(2.5, 0.2)
 	if pattern == BossPatternCatalog.SHOCKWAVE:
 		if hitbox != null:
 			hitbox.set_active(false)
-		_active_timer = 0.78
+		_active_timer = boss_profile.shockwave_range / boss_profile.shockwave_speed_for_phase(_boss_phase)
 		call_deferred("_spawn_shockwaves", damage)
 		return
 	if hitbox != null:
@@ -149,12 +247,15 @@ func _start_boss_attack(pattern: String) -> void:
 			var rect := shape_node.shape as RectangleShape2D
 			if pattern == BossPatternCatalog.AREA:
 				var radius := boss_profile.area_radius if boss_profile != null else 86.0
-				rect.size = Vector2(radius * 2.0, 36.0)
-				hitbox.position = Vector2(0, -12)
+				rect.size = Vector2(radius * 2.0, boss_profile.area_height)
+				hitbox.position = Vector2(0, -boss_profile.area_height * 0.5)
+				var target: Node2D = _target()
+				if target != null and target.global_position.x != host.global_position.x:
+					hitbox.knockback_x = 100.0 * signf(target.global_position.x - host.global_position.x)
 			else:
 				var reach := boss_profile.melee_reach if boss_profile != null else 72.0
-				rect.size = Vector2(reach, 22.0)
-				hitbox.position = Vector2((reach * 0.5) * facing, -12.0)
+				rect.size = Vector2(reach, boss_profile.melee_height)
+				hitbox.position = Vector2((reach * 0.5) * facing, -boss_profile.melee_height * 0.5)
 		hitbox.set_active(true)
 	_active_timer = 0.28 if pattern == BossPatternCatalog.AREA else (stats.attack_active_sec if stats != null else 0.2)
 
@@ -165,17 +266,24 @@ func _spawn_shockwaves(damage: int) -> void:
 	var speed := 150.0
 	if boss_profile != null:
 		speed = boss_profile.shockwave_speed_for_phase(_boss_phase)
+	var shared: Dictionary = {}
+	var travel_range: float = boss_profile.shockwave_range if boss_profile != null else 130.0
 	for travel in [-1.0, 1.0]:
 		var wave := BossShockwave.new()
 		wave.name = "BossShockwave"
-		host.get_parent().add_child(wave)
+		wave.setup(travel, speed, damage, travel_range)
+		wave.shared = shared
+		host.get_parent().add_child(wave, true)
 		wave.global_position = host.global_position
-		wave.setup(travel, speed, damage)
 
 
 func end_attack() -> void:
 	if hitbox != null:
 		hitbox.set_active(false)
+	if fire_breath != null and is_instance_valid(fire_breath):
+		fire_breath.stop()
+	fire_breath = null
+	_hazards_prepared = false
 	hide_telegraph()
 	announced_pattern = ""
 	combo_index += 1
@@ -186,6 +294,8 @@ func end_attack() -> void:
 
 func interrupt() -> void:
 	_active_timer = 0.0
+	if _hazards_prepared or fire_breath != null or not tentacles.is_empty():
+		_clear_hazards()
 	end_attack()
 	blocking = false
 

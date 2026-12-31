@@ -61,7 +61,7 @@ extends Resource
 ## Zona muerta horizontal, en píxeles, antes de girar.
 @export var facing_tolerance: float = 6.0
 ## Patrones que no bloquean la dirección porque no dependen de un lado.
-@export var facing_free_patterns: PackedStringArray = PackedStringArray(["area", "shockwave", "bolt"])
+@export var facing_free_patterns: PackedStringArray = PackedStringArray(["area", "shockwave", "bolt", "tentacles"])
 
 
 static func for_id(enemy_id: String) -> EnemyStats:

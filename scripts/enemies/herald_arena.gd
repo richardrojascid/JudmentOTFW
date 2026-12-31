@@ -109,6 +109,7 @@ func activate() -> void:
 		_name_label.text = LocalizationService.t("bestiary.herald.name")
 	_refresh_bar()
 	CombatFeedback.request_camera_shake(2.0, 0.4)
+	CombatFeedback.play_sfx("boss_entrance", 0.0)
 	if _layer != null:
 		_layer.visible = _player_inside_arena()
 	_show_banner(LocalizationService.t(_profile.entrance_title_key), _profile.entrance_sec)
@@ -181,6 +182,7 @@ func _spawn_herald() -> void:
 	herald = EnemyFactory.spawn("abyss_herald", parent, herald_position, SPAWN_KEY)
 	if herald != null and herald.health != null:
 		herald.health.health_changed.connect(_on_herald_health)
+		herald.combat.arena_bounds = Vector2(arena_left, arena_right)
 		# La barra superior ya muestra el nombre.
 		var label: CanvasItem = herald.get_node_or_null("NameLabel") as CanvasItem
 		if label != null:
@@ -233,8 +235,9 @@ func _build_hud() -> void:
 	_name_label.text = LocalizationService.t("bestiary.herald.name")
 	_layer.add_child(_name_label)
 	_health_bar = ProgressBar.new()
+	_health_bar.add_theme_font_size_override("font_size", 1)
 	_health_bar.position = Vector2(250, 52)
-	_health_bar.size = Vector2(240, 8)
+	_health_bar.custom_minimum_size = Vector2(240, 8)
 	var fill: StyleBoxFlat = StyleBoxFlat.new()
 	fill.bg_color = Color(0.72, 0.14, 0.2)
 	var back: StyleBoxFlat = StyleBoxFlat.new()
@@ -247,6 +250,7 @@ func _build_hud() -> void:
 	_health_bar.value = 140
 	_health_bar.show_percentage = false
 	_layer.add_child(_health_bar)
+	_health_bar.set_deferred("size", Vector2(240, 8))
 	_banner = Label.new()
 	_banner.position = Vector2(170, 96)
 	_banner.size = Vector2(300, 20)

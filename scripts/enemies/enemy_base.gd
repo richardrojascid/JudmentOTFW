@@ -215,6 +215,11 @@ func _build_components() -> void:
 		combat.telegraph_mark = mark
 
 
+func _exit_tree() -> void:
+	if combat != null and combat.boss_profile != null:
+		combat._clear_hazards()
+
+
 func get_facing_sign() -> float:
 	return movement.facing if movement != null else 1.0
 
@@ -254,6 +259,8 @@ func apply_stun(duration: float) -> void:
 func apply_stun_from_hit(hitbox: HitboxComponent) -> void:
 	if hitbox == null:
 		return
+	if _boss_holds_ground(hitbox):
+		return
 	var duration := hitbox.stun_sec
 	if stats != null:
 		duration = maxf(duration, 0.0)
@@ -263,13 +270,24 @@ func apply_stun_from_hit(hitbox: HitboxComponent) -> void:
 
 
 func apply_knockback_from_hit(hitbox: HitboxComponent) -> void:
-	if hitbox == null or movement == null:
+	if hitbox == null or movement == null or _boss_holds_ground(hitbox):
 		return
 	var lift: float = hitbox.knockback_y
 	if lift == 0.0 and absf(hitbox.knockback_x) >= 100.0:
 		# Pequeño salto solo en empujes fuertes; los golpes de enlace dejan al enemigo en el suelo.
 		lift = -absf(hitbox.knockback_x) * 0.5
 	movement.start_knockback(Vector2(hitbox.knockback_x, lift))
+
+
+## Los golpes ligeros no cortan el fuego ni los tentáculos; K y el parry sí.
+func _boss_holds_ground(hitbox: HitboxComponent) -> bool:
+	if stats == null or not stats.is_miniboss or brain == null or hitbox.attack_kind not in [&"light", &"air"]:
+		return false
+	if brain.state == EnemyBrain.BrainState.TELEGRAPH:
+		return brain.announced_pattern in [BossPatternCatalog.FIRE, BossPatternCatalog.TENTACLES]
+	if brain.state == EnemyBrain.BrainState.ATTACK:
+		return combat._pattern in [BossPatternCatalog.FIRE, BossPatternCatalog.TENTACLES]
+	return false
 
 
 func receive_execute(amount: int) -> void:

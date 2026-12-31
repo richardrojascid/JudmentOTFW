@@ -7,7 +7,10 @@ const MELEE := "melee"
 const AREA := "area"
 const SHOCKWAVE := "shockwave"
 
-const KNOWN := [MELEE, AREA, SHOCKWAVE]
+const FIRE := "fire"
+const TENTACLES := "tentacles"
+
+const KNOWN := [MELEE, AREA, SHOCKWAVE, FIRE, TENTACLES]
 
 
 static func is_boss_pattern(pattern: String) -> bool:
@@ -21,6 +24,10 @@ static func telegraph_color(pattern: String, phase: int) -> Color:
 			base = Color(0.78, 0.32, 0.95, 0.8)
 		SHOCKWAVE:
 			base = Color(0.25, 0.85, 0.95, 0.85)
+		FIRE:
+			base = Color(1.0, 0.62, 0.12, 0.9)
+		TENTACLES:
+			base = Color(0.95, 0.18, 0.3, 0.9)
 		_:
 			base = Color(1.0, 0.42, 0.16, 0.88)
 	if phase >= 2:
