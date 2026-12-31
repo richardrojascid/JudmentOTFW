@@ -47,6 +47,10 @@ func _test_run_cycle_and_plant() -> void:
 	_alia_ref.scripted_input_enabled = true
 	_put(280.0, 318.0)
 	_alia_ref.scripted_axis = 1.0
+	# La carrera anterior puede dejar escala o ticks alterados. El apoyo se mide a 60 fps.
+	Engine.time_scale = 1.0
+	Engine.physics_ticks_per_second = 60
+	CombatFeedback.base_time_scale = 1.0
 	var seen: PackedStringArray = PackedStringArray()
 	var last_pose := ""
 	var plant_ok := true

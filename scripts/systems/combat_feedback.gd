@@ -67,6 +67,14 @@ func sfx_count(id: String) -> int:
 	return int(sfx_counts.get(id, 0))
 
 
+func _exit_tree() -> void:
+	for player: AudioStreamPlayer in _sfx_players:
+		if player != null:
+			player.stop()
+			player.stream = null
+	_sfx_cache.clear()
+
+
 func _process(delta: float) -> void:
 	if _hitstop_remaining > 0.0:
 		# El delta de _process ya viene escalado. El hitstop se mide en tiempo real para no alargar el ataque.

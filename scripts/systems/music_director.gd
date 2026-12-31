@@ -23,6 +23,31 @@ func _ready() -> void:
 	call_deferred("play_coast")
 
 
+func _exit_tree() -> void:
+	_release_music()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE or what == NOTIFICATION_EXIT_TREE:
+		_release_music()
+
+
+func _release_music() -> void:
+	if _player == null:
+		current_track = ""
+		return
+	_player.stop()
+	_player.stream = null
+	if is_instance_valid(_player) and _player.get_parent() == self:
+		remove_child(_player)
+	if is_instance_valid(_player):
+		_player.free()
+	_player = null
+	current_track = ""
+	# El hilo de audio suelta el WAV un instante después de stop.
+	OS.delay_msec(80)
+
+
 func play_coast() -> void:
 	_play("coast", COAST_PATH)
 	coast_starts += 1
