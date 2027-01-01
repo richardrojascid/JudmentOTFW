@@ -19,7 +19,7 @@ const CLIPS: Dictionary = {
 	"idle_alt": ["Reposo alterno", ["idle_1", "idle_2", "idle_3", "idle_0"], 5.5, true, Source.PROCEDURAL, "idle_alt"],
 	"start": ["Inicio de movimiento", ["run_0"], 10.0, false, Source.PROCEDURAL, "walk"],
 	"walk": ["Caminar", ["run_0", "run_1", "run_2", "run_3"], 7.0, true, Source.PROCEDURAL, "walk"],
-	"run": ["Correr", ["run_0", "run_1", "run_2", "run_3"], 11.0, true, Source.FRAMES, "run"],
+	"run": ["Correr", ["run_cycle_0", "run_cycle_1", "run_cycle_2", "run_cycle_3", "run_cycle_4", "run_cycle_5", "run_cycle_6", "run_cycle_7", "run_cycle_8", "run_cycle_9", "run_cycle_10", "run_cycle_11"], 20.0, true, Source.FRAMES, "run"],
 	"brake": ["Frenado", ["run_3"], 10.0, false, Source.PROCEDURAL, "walk"],
 	"turn": ["Cambio de dirección", ["land"], 10.0, false, Source.PROCEDURAL, "walk"],
 	"jump_anticipation": ["Anticipación del salto", ["land"], 12.0, false, Source.PROCEDURAL, "jump"],
@@ -74,7 +74,22 @@ const CLEAN_POSES: Dictionary = {
 	"attack_slam": ["attack_heavy", "res://assets/characters/alia/derived_v017/poses/attack_slam.png"],
 }
 
+## Atlas de carrera: 4 columnas × 3 filas, 12 fotogramas de 362×362, orden por filas.
+const RUN_CYCLE_ATLAS: String = "res://assets/characters/alia/run_v018/alia_run_cycle_12.png"
+const RUN_CYCLE_CELL: int = 362
+const RUN_CYCLE_COLS: int = 4
+const RUN_CYCLE_COUNT: int = 12
+## Misma altura lógica que la carrera anterior (~61 px) sobre el contenido de 327 px.
+const RUN_CYCLE_SCALE: float = 61.0 / 327.0
+## Pivote local de cada celda: centro del contenido y el pie más bajo.
+const RUN_CYCLE_PIVOTS: Array = [
+	[190.5, 338.0], [179.5, 337.0], [177.5, 337.0], [184.5, 338.0],
+	[182.0, 319.0], [194.5, 328.0], [185.5, 331.0], [181.5, 336.0],
+	[176.5, 339.0], [177.5, 338.0], [194.0, 325.0], [191.0, 338.0],
+]
+
 static var _texture_cache: Dictionary = {}
+static var _run_atlas_image: Image = null
 
 
 static func loadout_stamp() -> String:
@@ -106,9 +121,87 @@ static func clear_texture_cache() -> void:
 
 
 static func pose_data(pose_name: String) -> Dictionary:
+	if is_run_cycle_pose(pose_name):
+		return run_cycle_pose(pose_name)
 	if CLEAN_POSES.has(pose_name):
 		return VisualRecoveryCatalog.alia_pose(str(CLEAN_POSES[pose_name][0]))
 	return VisualRecoveryCatalog.alia_pose(pose_name)
+
+
+static func is_run_cycle_pose(pose_name: String) -> bool:
+	return pose_name.begins_with("run_cycle_")
+
+
+static func run_cycle_index(pose_name: String) -> int:
+	if not is_run_cycle_pose(pose_name):
+		return -1
+	return clampi(int(pose_name.trim_prefix("run_cycle_")), 0, RUN_CYCLE_COUNT - 1)
+
+
+static func run_cycle_pose(pose_name: String) -> Dictionary:
+	var index: int = run_cycle_index(pose_name)
+	if index < 0:
+		return {}
+	var col: int = index % RUN_CYCLE_COLS
+	var row: int = int(index / RUN_CYCLE_COLS)
+	var origin_x: float = float(col * RUN_CYCLE_CELL)
+	var origin_y: float = float(row * RUN_CYCLE_CELL)
+	var pivot_local: Array = RUN_CYCLE_PIVOTS[index]
+	return {
+		"region": [origin_x, origin_y, float(RUN_CYCLE_CELL), float(RUN_CYCLE_CELL)],
+		"pivot": [origin_x + float(pivot_local[0]), origin_y + float(pivot_local[1])],
+		"feet_x": origin_x + float(pivot_local[0]),
+		"scale": RUN_CYCLE_SCALE,
+	}
+
+
+static func _load_run_atlas_image() -> Image:
+	if _run_atlas_image != null:
+		return _run_atlas_image
+	if ResourceLoader.exists(RUN_CYCLE_ATLAS):
+		var loaded: Texture2D = load(RUN_CYCLE_ATLAS) as Texture2D
+		if loaded != null:
+			_run_atlas_image = loaded.get_image()
+	if _run_atlas_image == null:
+		var fallback := Image.new()
+		if fallback.load(RUN_CYCLE_ATLAS) == OK:
+			_run_atlas_image = fallback
+	if _run_atlas_image != null and _run_atlas_image.is_compressed():
+		_run_atlas_image.decompress()
+	return _run_atlas_image
+
+
+static func run_cycle_texture(pose_name: String) -> Texture2D:
+	var index: int = run_cycle_index(pose_name)
+	var atlas_image: Image = _load_run_atlas_image()
+	if index < 0 or atlas_image == null:
+		return null
+	var col: int = index % RUN_CYCLE_COLS
+	var row: int = int(index / RUN_CYCLE_COLS)
+	var frame: Image = atlas_image.get_region(Rect2i(col * RUN_CYCLE_CELL, row * RUN_CYCLE_CELL, RUN_CYCLE_CELL, RUN_CYCLE_CELL))
+	if frame == null:
+		return null
+	frame.convert(Image.FORMAT_RGBA8)
+	frame.generate_mipmaps()
+	return ImageTexture.create_from_image(frame)
+
+
+static func _set_run_cycle_visible(sprite: Sprite2D, run_cycle: bool) -> void:
+	var renderer: CanvasItem = sprite.get_node_or_null("BodyRenderer") as CanvasItem
+	if run_cycle:
+		# La presentación vuelve a encender el renderer después de aplicar la pose.
+		# El atlas nuevo se ve en el sprite; el dibujo anterior queda transparente.
+		sprite.self_modulate.a = 1.0
+		if renderer != null:
+			renderer.visible = false
+			renderer.self_modulate.a = 0.0
+			renderer.set_deferred("visible", false)
+		return
+	if renderer != null:
+		renderer.self_modulate.a = 1.0
+		if bool(renderer.get("active")):
+			renderer.visible = true
+			sprite.self_modulate.a = 0.0
 
 
 ## Textura propia de una variante limpia, o null si se usa el atlas.
@@ -218,16 +311,23 @@ static func apply_pose(sprite: Sprite2D, atlas: Texture2D, pose_name: String, fa
 	var region: Array = pose.get("region", [])
 	if sprite == null or atlas == null or region.size() < 4:
 		return
-	var cache_key := "%s:%s" % [loadout_stamp(), pose_name]
+	var run_cycle: bool = is_run_cycle_pose(pose_name)
+	var cache_key := "%s:%s" % ["run_cycle" if run_cycle else loadout_stamp(), pose_name]
 	var texture: Texture2D = _texture_cache.get(cache_key) as Texture2D
 	if texture == null:
-		texture = variant_texture(pose_name)
+		if run_cycle:
+			texture = run_cycle_texture(pose_name)
+		else:
+			texture = variant_texture(pose_name)
+			if texture == null:
+				texture = clean_texture(pose_name)
+			if texture == null:
+				texture = VisualRecoveryCatalog.make_atlas_texture(atlas, region)
 		if texture == null:
-			texture = clean_texture(pose_name)
-		if texture == null:
-			texture = VisualRecoveryCatalog.make_atlas_texture(atlas, region)
+			return
 		_texture_cache[cache_key] = texture
-	var scale_value: float = VisualRecoveryCatalog.alia_scale()
+	_set_run_cycle_visible(sprite, run_cycle)
+	var scale_value: float = RUN_CYCLE_SCALE if run_cycle else VisualRecoveryCatalog.alia_scale()
 	var pivot: Array = pose.get("pivot", [float(region[0]) + float(region[2]) * 0.5, float(region[1]) + float(region[3])])
 	var offset_x: float = float(region[2]) * 0.5 - (float(pivot[0]) - float(region[0]))
 	var offset_y: float = float(region[3]) * 0.5 - (float(pivot[1]) - float(region[1]))
