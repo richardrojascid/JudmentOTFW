@@ -51,6 +51,8 @@ const EVENTS: Dictionary = {
 	"attack": [-24.0, 12.0, 0.5],
 	"attack_heavy": [-36.0, 20.0, 0.9],
 	"hurt": [-30.0, 14.0, -0.5],
+	"knockdown": [-46.0, 28.0, -0.8],
+	"knockdown_land": [0.0, 48.0, 0.5],
 }
 
 ## evento: impulso propio del pecho [x hacia delante, y].
@@ -65,6 +67,8 @@ const CHEST_EVENTS: Dictionary = {
 	"attack": [-20.0, 18.0],
 	"attack_heavy": [-26.0, 26.0],
 	"hurt": [-22.0, 16.0],
+	"knockdown": [-30.0, 24.0],
+	"knockdown_land": [0.0, 38.0],
 }
 
 var enabled: bool = true
@@ -156,7 +160,7 @@ func impulse(amount: Vector2) -> void:
 
 ## Respuesta a un evento de locomoción o combate.
 func notify(event: String, strength: float = 1.0) -> void:
-	if event in ["attack", "attack_heavy", "hurt"]:
+	if event in ["attack", "attack_heavy", "hurt", "knockdown", "knockdown_land"]:
 		breathing.notify_combat()
 	if not EVENTS.has(event) or not is_active():
 		return
@@ -315,8 +319,31 @@ func update(delta: float, velocity: Vector2, state: String) -> void:
 			chest_bias = Vector2(-0.5 * facing, 0.1)
 			open = -0.8
 		"hurt":
-			bias = Vector2(0.0, 0.6)
-			torso_bias = Vector2(-0.8 * facing, 0.4)
+			# El atlas ya trae el gesto. Aquí solo queda la inercia de cabello, alas, tela y pecho.
+			bias = Vector2(-0.35 * facing, 0.25)
+			torso_bias = Vector2(-0.35 * facing, 0.15)
+			chest_bias = Vector2(-0.25 * facing, 0.2)
+			open = -0.25
+		"knockback":
+			bias = Vector2(-0.8 * facing, -0.7)
+			torso_bias = Vector2(-0.4 * facing, -0.2)
+			chest_bias = Vector2(-0.3 * facing, -0.15)
+			open = 0.35
+		"knockdown_fall":
+			bias = Vector2(-0.4 * facing, -1.0)
+			torso_bias = Vector2(-0.2 * facing, -0.25)
+			chest_bias = Vector2(0.0, -clampf(0.3 + velocity.y * 0.0012, 0.3, 0.7))
+			open = 0.45
+		"knockdown":
+			bias = Vector2(0.0, 0.9)
+			torso_bias = Vector2(0.0, 0.45)
+			chest_bias = Vector2(0.0, 0.35)
+			open = -0.4
+		"getup":
+			bias = Vector2(0.2 * facing, 0.3)
+			torso_bias = Vector2(0.15 * facing, 0.2)
+			chest_bias = Vector2(0.1 * facing, 0.15)
+			open = -0.1
 		"light_1", "light_2", "light_3", "heavy", "air", "down", "counter", "execute":
 			torso_bias = Vector2(0.5 * facing, 0.3)
 			chest_bias = Vector2(0.3 * facing, 0.2)

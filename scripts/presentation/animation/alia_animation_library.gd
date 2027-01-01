@@ -41,11 +41,11 @@ const CLIPS: Dictionary = {
 	"block": ["Bloqueo", ["idle_0"], 8.0, true, Source.PROCEDURAL, "block"],
 	"parry": ["Parry", ["idle_1"], 12.0, false, Source.PROCEDURAL, "parry"],
 	"counter": ["Contraataque", ["attack_3"], 12.0, false, Source.PROCEDURAL, "counter"],
-	"hurt": ["Daño", ["idle_3"], 10.0, false, Source.PROCEDURAL, "hurt"],
-	"knockback": ["Retroceso pesado", ["fall"], 10.0, false, Source.PROCEDURAL, "hurt"],
-	"knockdown_fall": ["Caída por derribo", ["fall"], 10.0, false, Source.PROCEDURAL, "hurt"],
-	"knockdown": ["Derribada", ["idle_3"], 10.0, false, Source.PROCEDURAL, "hurt"],
-	"getup": ["Levantarse", ["land", "idle_0"], 5.0, false, Source.PROCEDURAL, "hurt"],
+	"hurt": ["Daño", ["hit_0", "hit_1", "hit_2", "hit_3"], 12.0, false, Source.FRAMES, "hurt"],
+	"knockback": ["Retroceso pesado", ["hit_4", "hit_5"], 8.0, false, Source.FRAMES, "hurt"],
+	"knockdown_fall": ["Caída por derribo", ["hit_5", "hit_6"], 8.0, false, Source.FRAMES, "hurt"],
+	"knockdown": ["Derribada", ["hit_7", "hit_8"], 8.0, false, Source.FRAMES, "hurt"],
+	"getup": ["Levantarse", ["hit_9", "hit_10", "hit_11"], 8.0, false, Source.FRAMES, "hurt"],
 	"death": ["Muerte", ["land"], 8.0, false, Source.PROCEDURAL, "death"],
 	"execute": ["Ejecución", ["attack_heavy"], 10.0, false, Source.PROCEDURAL, "execute"],
 	"transform": ["Transformación", ["idle_2"], 8.0, false, Source.PROCEDURAL, "transform"],
@@ -88,8 +88,22 @@ const RUN_CYCLE_PIVOTS: Array = [
 	[176.5, 339.0], [177.5, 338.0], [194.0, 325.0], [191.0, 338.0],
 ]
 
+## Atlas de reacciones: 4 columnas × 3 filas, 12 fotogramas de 362×362, orden por filas.
+const HIT_ATLAS: String = "res://assets/characters/alia/combat_v019/alia_hit_knockdown_12.png"
+const HIT_CELL: int = 362
+const HIT_COLS: int = 4
+const HIT_COUNT: int = 12
+## Misma altura lógica de reposo (~64 px) sobre el contenido de pie de 339 px.
+const HIT_SCALE: float = 64.0 / 339.0
+## Pivote estable de la celda: apoyo de las botas de pie. No se recentra por fotograma.
+const HIT_PIVOT: Vector2 = Vector2(211.0, 344.0)
+const HIT_CLIPS: PackedStringArray = ["hurt", "knockback", "knockdown_fall", "knockdown", "getup"]
+
 static var _texture_cache: Dictionary = {}
 static var _run_atlas_image: Image = null
+static var _hit_atlas_image: Image = null
+## Pose impuesta por la física de la reacción. Vacía cuando manda el reloj del clip.
+static var forced_hit_pose: String = ""
 
 
 static func loadout_stamp() -> String:
@@ -118,11 +132,14 @@ static func variant_texture(pose_name: String) -> Texture2D:
 
 static func clear_texture_cache() -> void:
 	_texture_cache.clear()
+	_hit_atlas_image = null
 
 
 static func pose_data(pose_name: String) -> Dictionary:
 	if is_run_cycle_pose(pose_name):
 		return run_cycle_pose(pose_name)
+	if is_hit_pose(pose_name):
+		return hit_pose(pose_name)
 	if CLEAN_POSES.has(pose_name):
 		return VisualRecoveryCatalog.alia_pose(str(CLEAN_POSES[pose_name][0]))
 	return VisualRecoveryCatalog.alia_pose(pose_name)
@@ -130,6 +147,86 @@ static func pose_data(pose_name: String) -> Dictionary:
 
 static func is_run_cycle_pose(pose_name: String) -> bool:
 	return pose_name.begins_with("run_cycle_")
+
+
+static func is_hit_pose(pose_name: String) -> bool:
+	return pose_name.begins_with("hit_")
+
+
+static func is_hit_clip(id: String) -> bool:
+	return HIT_CLIPS.has(id)
+
+
+static func hit_atlas_ready() -> bool:
+	return ResourceLoader.exists(HIT_ATLAS) or FileAccess.file_exists(HIT_ATLAS)
+
+
+static func hit_index(pose_name: String) -> int:
+	if not is_hit_pose(pose_name):
+		return -1
+	return clampi(int(pose_name.trim_prefix("hit_")), 0, HIT_COUNT - 1)
+
+
+static func hit_pose(pose_name: String) -> Dictionary:
+	var index: int = hit_index(pose_name)
+	if index < 0:
+		return {}
+	var col: int = index % HIT_COLS
+	var row: int = int(index / HIT_COLS)
+	var origin_x: float = float(col * HIT_CELL)
+	var origin_y: float = float(row * HIT_CELL)
+	return {
+		"region": [origin_x, origin_y, float(HIT_CELL), float(HIT_CELL)],
+		"pivot": [origin_x + HIT_PIVOT.x, origin_y + HIT_PIVOT.y],
+		"feet_x": origin_x + HIT_PIVOT.x,
+		"scale": HIT_SCALE,
+	}
+
+
+static func pose_scale(pose_name: String) -> float:
+	if is_run_cycle_pose(pose_name):
+		return RUN_CYCLE_SCALE
+	if is_hit_pose(pose_name):
+		return HIT_SCALE
+	return VisualRecoveryCatalog.alia_scale()
+
+
+static func _load_hit_atlas_image() -> Image:
+	if _hit_atlas_image != null:
+		return _hit_atlas_image
+	if ResourceLoader.exists(HIT_ATLAS):
+		var loaded: Texture2D = load(HIT_ATLAS) as Texture2D
+		if loaded != null:
+			_hit_atlas_image = loaded.get_image()
+	if _hit_atlas_image == null:
+		var fallback := Image.new()
+		if fallback.load(HIT_ATLAS) == OK:
+			_hit_atlas_image = fallback
+	if _hit_atlas_image != null and _hit_atlas_image.is_compressed():
+		_hit_atlas_image.decompress()
+	return _hit_atlas_image
+
+
+static func hit_frame_image(pose_name: String) -> Image:
+	var index: int = hit_index(pose_name)
+	var atlas_image: Image = _load_hit_atlas_image()
+	if index < 0 or atlas_image == null:
+		return null
+	var col: int = index % HIT_COLS
+	var row: int = int(index / HIT_COLS)
+	var frame: Image = atlas_image.get_region(Rect2i(col * HIT_CELL, row * HIT_CELL, HIT_CELL, HIT_CELL))
+	if frame == null:
+		return null
+	frame.convert(Image.FORMAT_RGBA8)
+	return frame
+
+
+static func hit_texture(pose_name: String) -> Texture2D:
+	var frame: Image = hit_frame_image(pose_name)
+	if frame == null:
+		return null
+	frame.generate_mipmaps()
+	return ImageTexture.create_from_image(frame)
 
 
 static func run_cycle_index(pose_name: String) -> int:
@@ -301,6 +398,8 @@ static func frame_at(id: String, time: float, loop_override: bool = false) -> in
 
 
 static func pose_at(id: String, frame: int) -> String:
+	if forced_hit_pose != "" and is_hit_clip(id) and hit_atlas_ready():
+		return forced_hit_pose
 	var list: PackedStringArray = poses(id)
 	return list[posmod(frame, list.size())]
 
@@ -312,11 +411,14 @@ static func apply_pose(sprite: Sprite2D, atlas: Texture2D, pose_name: String, fa
 	if sprite == null or atlas == null or region.size() < 4:
 		return
 	var run_cycle: bool = is_run_cycle_pose(pose_name)
-	var cache_key := "%s:%s" % ["run_cycle" if run_cycle else loadout_stamp(), pose_name]
+	var hit_pose_on: bool = is_hit_pose(pose_name)
+	var cache_key := "%s:%s" % ["run_cycle" if run_cycle else ("hit_atlas" if hit_pose_on else loadout_stamp()), pose_name]
 	var texture: Texture2D = _texture_cache.get(cache_key) as Texture2D
 	if texture == null:
 		if run_cycle:
 			texture = run_cycle_texture(pose_name)
+		elif hit_pose_on:
+			texture = hit_texture(pose_name)
 		else:
 			texture = variant_texture(pose_name)
 			if texture == null:
@@ -327,7 +429,7 @@ static func apply_pose(sprite: Sprite2D, atlas: Texture2D, pose_name: String, fa
 			return
 		_texture_cache[cache_key] = texture
 	_set_run_cycle_visible(sprite, run_cycle)
-	var scale_value: float = RUN_CYCLE_SCALE if run_cycle else VisualRecoveryCatalog.alia_scale()
+	var scale_value: float = pose_scale(pose_name)
 	var pivot: Array = pose.get("pivot", [float(region[0]) + float(region[2]) * 0.5, float(region[1]) + float(region[3])])
 	var offset_x: float = float(region[2]) * 0.5 - (float(pivot[0]) - float(region[0]))
 	var offset_y: float = float(region[3]) * 0.5 - (float(pivot[1]) - float(region[1]))

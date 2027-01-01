@@ -147,6 +147,108 @@ static func pose_textures(pose_name: String) -> Array:
 	return pair
 
 
+## Máscara provisional del atlas de reacciones: R cabello, G alas, B tela.
+## El PNG original no se toca; la máscara se genera en memoria.
+static func hit_pose_textures(pose_name: String) -> Array:
+	var cache_key := "hit_atlas:%s" % pose_name
+	if _textures.has(cache_key):
+		return _textures[cache_key]
+	var image: Image = AliaAnimationLibrary.hit_frame_image(pose_name)
+	if image == null:
+		return []
+	image.fix_alpha_edges()
+	var built: Array = _build_hit_mask_and_anchors(image)
+	var mask: Image = built[0]
+	image.generate_mipmaps()
+	var pair: Array = [ImageTexture.create_from_image(image), ImageTexture.create_from_image(mask), Vector2(image.get_size())]
+	_textures[cache_key] = pair
+	_hit_anchor_cache[pose_name] = built[1]
+	return pair
+
+
+static var _hit_anchor_cache: Dictionary = {}
+
+
+static func hit_anchors(pose_name: String) -> Dictionary:
+	if _hit_anchor_cache.has(pose_name):
+		return _hit_anchor_cache[pose_name]
+	hit_pose_textures(pose_name)
+	return _hit_anchor_cache.get(pose_name, {
+		"head": [200.0, 100.0],
+		"wing": [120.0, 100.0],
+		"hip": [190.0, 200.0],
+		"chest": Vector4(190.0, 150.0, 28.0, 26.0),
+	})
+
+
+static func _build_hit_mask_and_anchors(image: Image) -> Array:
+	var pad: int = 32
+	var w: int = image.get_width()
+	var h: int = image.get_height()
+	var mask := Image.create(w + pad * 2, h + pad * 2, false, Image.FORMAT_RGB8)
+	mask.fill(Color.BLACK)
+	var src: PackedByteArray = image.get_data()
+	var dst: PackedByteArray = mask.get_data()
+	var mask_w: int = w + pad * 2
+	var hair_sum := Vector2.ZERO
+	var wing_sum := Vector2.ZERO
+	var cloth_sum := Vector2.ZERO
+	var body_sum := Vector2.ZERO
+	var head_sum := Vector2.ZERO
+	var hair_n := 0
+	var wing_n := 0
+	var cloth_n := 0
+	var body_n := 0
+	var head_n := 0
+	for y in h:
+		for x in w:
+			var i: int = (y * w + x) * 4
+			var a: int = src[i + 3]
+			if a < 30:
+				continue
+			var r: float = float(src[i]) / 255.0
+			var g: float = float(src[i + 1]) / 255.0
+			var b: float = float(src[i + 2]) / 255.0
+			var p := Vector2(float(x), float(y))
+			body_sum += p
+			body_n += 1
+			var lum: float = (r + g + b) / 3.0
+			var sat: float = maxf(r, maxf(g, b)) - minf(r, minf(g, b))
+			var hair: float = 0.0
+			var wing: float = 0.0
+			var cloth: float = 0.0
+			if b > r + 0.07 and b > g + 0.03 and b > 0.28:
+				wing = clampf((b - r) * 2.4, 0.35, 1.0)
+				wing_sum += p
+				wing_n += 1
+			elif lum > 0.56 and sat < 0.28 and r > 0.50 and g > 0.46:
+				hair = clampf((lum - 0.5) * 2.2, 0.4, 1.0)
+				hair_sum += p
+				hair_n += 1
+			elif r > g + 0.05 and r > b + 0.03 and r > 0.22 and lum < 0.62:
+				cloth = clampf((r - g) * 2.6, 0.35, 1.0)
+				cloth_sum += p
+				cloth_n += 1
+			elif lum > 0.38 and lum < 0.78 and r > g and y < 160:
+				head_sum += p
+				head_n += 1
+			if hair + wing + cloth <= 0.0:
+				continue
+			var m: int = ((y + pad) * mask_w + (x + pad)) * 3
+			dst[m] = int(round(hair * 255.0))
+			dst[m + 1] = int(round(wing * 255.0))
+			dst[m + 2] = int(round(cloth * 255.0))
+	mask.set_data(mask_w, h + pad * 2, false, Image.FORMAT_RGB8, dst)
+	var body: Vector2 = body_sum / float(maxi(body_n, 1))
+	var wing_at: Vector2 = wing_sum / float(wing_n) if wing_n > 0 else body + Vector2(-40.0, -20.0)
+	var hair_at: Vector2 = hair_sum / float(hair_n) if hair_n > 0 else body + Vector2(-10.0, -40.0)
+	var cloth_at: Vector2 = cloth_sum / float(cloth_n) if cloth_n > 0 else body + Vector2(0.0, 30.0)
+	var head: Vector2 = head_sum / float(head_n) if head_n > 0 else hair_at + Vector2(24.0, -8.0)
+	var hip := Vector2(body.x, lerpf(body.y, cloth_at.y, 0.35))
+	var chest := Vector4(lerpf(head.x, hip.x, 0.45), lerpf(head.y, hip.y, 0.45), 28.0, 26.0)
+	return [mask, {"head": [head.x, head.y], "wing": [wing_at.x, wing_at.y], "hip": [hip.x, hip.y], "chest": chest}]
+
+
 static var _classic: Dictionary = {}
 
 
@@ -155,12 +257,12 @@ static func classic_texture(pose_name: String) -> Texture2D:
 	var cache_key := "%s:%s" % [AliaAnimationLibrary.loadout_stamp(), pose_name]
 	if _classic.has(cache_key):
 		return _classic[cache_key]
-	var pair: Array = pose_textures(pose_name)
+	var pair: Array = hit_pose_textures(pose_name) if is_hit_pose(pose_name) else pose_textures(pose_name)
 	if pair.is_empty():
 		return null
 	var image: Image = (pair[0] as Texture2D).get_image()
 	image.clear_mipmaps()
-	var s: float = VisualRecoveryCatalog.alia_scale()
+	var s: float = AliaAnimationLibrary.pose_scale(pose_name)
 	image.resize(maxi(1, roundi(image.get_width() * s)), maxi(1, roundi(image.get_height() * s)), Image.INTERPOLATE_NEAREST)
 	_classic[cache_key] = ImageTexture.create_from_image(image)
 	return _classic[cache_key]
@@ -207,6 +309,10 @@ static func is_locomotion_pose(pose_name: String) -> bool:
 	return pose_name in ["run_0", "run_1", "run_2", "run_3"] or AliaAnimationLibrary.is_run_cycle_pose(pose_name)
 
 
+static func is_hit_pose(pose_name: String) -> bool:
+	return AliaAnimationLibrary.is_hit_pose(pose_name)
+
+
 static func stable_pivot_local(pose_name: String) -> Vector2:
 	var pose: Dictionary = AliaAnimationLibrary.pose_data(pose_name)
 	var region: Array = pose.get("region", [])
@@ -214,6 +320,8 @@ static func stable_pivot_local(pose_name: String) -> Vector2:
 		return Vector2.ZERO
 	if AliaAnimationLibrary.is_run_cycle_pose(pose_name):
 		return RUN_CYCLE_PIVOT
+	if is_hit_pose(pose_name):
+		return AliaAnimationLibrary.HIT_PIVOT
 	var pivot: Array = pose.get("pivot", [float(region[0]) + float(region[2]) * 0.5, float(region[1]) + float(region[3])])
 	return Vector2(float(pivot[0]) - float(region[0]), float(pivot[1]) - float(region[1]))
 
@@ -242,29 +350,38 @@ func show_pose(pose_name: String, side: float) -> void:
 		pose = pose_name
 		pose_stamp = "%s:%s" % ["run_cycle", pose_name]
 		return
-	var stamp := "%s:%s" % [AliaAnimationLibrary.loadout_stamp(), pose_name]
+	var hit: bool = is_hit_pose(pose_name)
+	var stamp := "%s:%s" % ["hit_atlas" if hit else AliaAnimationLibrary.loadout_stamp(), pose_name]
 	if stamp != pose_stamp:
-		var pair: Array = pose_textures(pose_name)
+		var pair: Array = hit_pose_textures(pose_name) if hit else pose_textures(pose_name)
 		if pair.is_empty():
 			return
 		pose = pose_name
 		pose_stamp = stamp
 		_size = pair[2]
-		var info: Dictionary = entry(pose_name)
+		var info: Dictionary = hit_anchors(pose_name) if hit else entry(pose_name)
 		_mat.set_shader_parameter("body_tex", pair[0])
 		_mat.set_shader_parameter("mask_tex", pair[1])
 		_mat.set_shader_parameter("size", _size)
 		_mat.set_shader_parameter("head_at", _vec(info["head"]))
 		_mat.set_shader_parameter("wing_at", _vec(info["wing"]))
 		_mat.set_shader_parameter("hip_at", _vec(info["hip"]))
-		_chest_region = chest_region(pose_name)
-		_chest_gain = float(extra(pose_name).get("chest_gain", 0.0))
+		if hit:
+			_chest_region = info.get("chest", Vector4(180.0, 150.0, 28.0, 26.0))
+			_chest_gain = 1.0
+		else:
+			_chest_region = chest_region(pose_name)
+			_chest_gain = float(extra(pose_name).get("chest_gain", 0.0))
 		_mat.set_shader_parameter("chest_region", _chest_region)
 		queue_redraw()
 	if _body != null:
-		if is_locomotion_pose(pose_name):
+		if is_locomotion_pose(pose_name) or hit:
 			_body.offset = stable_sprite_offset(pose_name, facing)
+			_body.scale = Vector2(AliaAnimationLibrary.pose_scale(pose_name), AliaAnimationLibrary.pose_scale(pose_name))
 		position = _body.offset
+		if hit and active:
+			visible = true
+			_body.self_modulate.a = 0.0
 
 
 func _vec(a: Array) -> Vector2:
@@ -274,13 +391,14 @@ func _vec(a: Array) -> Vector2:
 ## Pasa un desplazamiento de mundo a texels de la pose sin reflejar.
 func to_texels(world: Vector2, limit: float = MAX_SHIFT) -> Vector2:
 	var v: Vector2 = world.limit_length(limit)
-	return Vector2(v.x * facing, v.y) / VisualRecoveryCatalog.alia_scale()
+	var pose_scale: float = AliaAnimationLibrary.pose_scale(pose) if pose != "" else VisualRecoveryCatalog.alia_scale()
+	return Vector2(v.x * facing, v.y) / maxf(pose_scale, 0.001)
 
 
 func apply_motion(motion: AliaSecondaryMotion, damping_scale: float = 1.0) -> void:
 	var on: bool = motion.is_active()
 	var k: float = damping_scale if on else 0.0
-	var texel: float = 1.0 / VisualRecoveryCatalog.alia_scale()
+	var texel: float = 1.0 / maxf(AliaAnimationLibrary.pose_scale(pose) if pose != "" else VisualRecoveryCatalog.alia_scale(), 0.001)
 	var wing_gain: float = minf(motion.effective_gain() * float(motion.group_gain["wings"]), 1.5)
 	var open: float = (motion.wing_open + extra_spread + turn_wings) * wing_gain
 	# En combate el pecho conserva más recorrido que el resto: su región no toca la hoja.
