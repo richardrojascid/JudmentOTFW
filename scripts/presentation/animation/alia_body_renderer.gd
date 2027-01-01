@@ -198,9 +198,8 @@ func set_active(value: bool) -> void:
 		_body.self_modulate.a = 0.0 if value else 1.0
 
 
-## Pivote estable del ciclo: misma línea de suelo y eje del cuerpo en todos los fotogramas.
-## No usa el centro ni el borde de la caja opaca de cada dibujo.
-const WALK_GROUND_Y: float = 582.0
+## Pivote estable: la carrera usa el mismo ancla de celda en los 12 fotogramas.
+## El caminar conserva el pivote de cada pose. Ninguno recentra por la caja opaca.
 const RUN_CYCLE_PIVOT: Vector2 = Vector2(181.0, 338.0)
 
 
@@ -215,9 +214,8 @@ static func stable_pivot_local(pose_name: String) -> Vector2:
 		return Vector2.ZERO
 	if AliaAnimationLibrary.is_run_cycle_pose(pose_name):
 		return RUN_CYCLE_PIVOT
-	var pivot: Array = pose.get("pivot", [float(region[0]) + float(region[2]) * 0.5, WALK_GROUND_Y])
-	# Conserva el eje horizontal del cuerpo y fija el suelo, sin recentrar por la caja.
-	return Vector2(float(pivot[0]) - float(region[0]), WALK_GROUND_Y - float(region[1]))
+	var pivot: Array = pose.get("pivot", [float(region[0]) + float(region[2]) * 0.5, float(region[1]) + float(region[3])])
+	return Vector2(float(pivot[0]) - float(region[0]), float(pivot[1]) - float(region[1]))
 
 
 static func stable_sprite_offset(pose_name: String, side: float) -> Vector2:
