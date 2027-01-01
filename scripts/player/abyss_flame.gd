@@ -2,6 +2,7 @@ class_name AbyssFlame
 extends Node
 
 ## Poder Llama del Abismo. No sustituye el Juicio ni los ataques J/K.
+## El coste de energía se mantiene. El proyectil anima el vuelo y el impacto.
 
 const COST: float = 12.0
 const COOLDOWN: float = 0.85
@@ -22,6 +23,9 @@ func try_fire(alia: AliaMarker) -> bool:
 	if alia == null or cooldown_left > 0.0:
 		return false
 	if not _really_unlocked():
+		return false
+	if not ResourceLoader.exists(AbyssFlameBolt.IMPACT_ATLAS_PATH):
+		push_error("Falta el atlas de impacto de la Llama del Abismo: %s" % AbyssFlameBolt.IMPACT_ATLAS_PATH)
 		return false
 	if alia.energy != null and not alia.energy.try_spend(COST):
 		return false
