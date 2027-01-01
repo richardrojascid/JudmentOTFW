@@ -161,12 +161,11 @@ func _resolve(velocity: Vector2, on_floor: bool, wants_move: bool, move_state: S
 
 
 ## Desplazamiento provisional en píxeles enteros. x positivo = hacia delante.
+## Caminar y correr no suman balanceo: el ciclo ya trae el paso y el pivote queda fijo.
 func body_offset(facing: float) -> Vector2:
-	var t: float = phase_time
-	if (phase == "walk" or phase == "run") and gait != null:
-		# El balanceo sigue el mismo fotograma que muestra el ciclo.
-		t = (gait.frames + 0.001) / AliaAnimationLibrary.fps(phase)
-	var offset: Vector2 = sample_offset(phase, t, land_strength)
+	if phase == "walk" or phase == "run":
+		return Vector2.ZERO
+	var offset: Vector2 = sample_offset(phase, phase_time, land_strength)
 	offset.x += roundf(_inertia * facing)
 	return Vector2(roundf(offset.x) * facing, roundf(offset.y))
 
@@ -177,9 +176,9 @@ static func sample_offset(clip: String, t: float, strength: float = 1.0) -> Vect
 		"start":
 			return Vector2(2.0, 0.0)
 		"walk":
-			return Vector2(0.0, -1.0 if int(t * 7.0) % 4 == 2 else 0.0)
+			return Vector2.ZERO
 		"run":
-			return Vector2(1.0, -1.0 if int(t * 20.0) % 12 == 3 else 0.0)
+			return Vector2.ZERO
 		"brake":
 			return Vector2(-2.0 if t < 0.1 else -1.0, 0.0)
 		"turn":

@@ -198,7 +198,52 @@ func set_active(value: bool) -> void:
 		_body.self_modulate.a = 0.0 if value else 1.0
 
 
+## Pivote estable del ciclo: misma línea de suelo y eje del cuerpo en todos los fotogramas.
+## No usa el centro ni el borde de la caja opaca de cada dibujo.
+const WALK_GROUND_Y: float = 582.0
+const RUN_CYCLE_PIVOT: Vector2 = Vector2(181.0, 338.0)
+
+
+static func is_locomotion_pose(pose_name: String) -> bool:
+	return pose_name in ["run_0", "run_1", "run_2", "run_3"] or AliaAnimationLibrary.is_run_cycle_pose(pose_name)
+
+
+static func stable_pivot_local(pose_name: String) -> Vector2:
+	var pose: Dictionary = AliaAnimationLibrary.pose_data(pose_name)
+	var region: Array = pose.get("region", [])
+	if region.size() < 4:
+		return Vector2.ZERO
+	if AliaAnimationLibrary.is_run_cycle_pose(pose_name):
+		return RUN_CYCLE_PIVOT
+	var pivot: Array = pose.get("pivot", [float(region[0]) + float(region[2]) * 0.5, WALK_GROUND_Y])
+	# Conserva el eje horizontal del cuerpo y fija el suelo, sin recentrar por la caja.
+	return Vector2(float(pivot[0]) - float(region[0]), WALK_GROUND_Y - float(region[1]))
+
+
+static func stable_sprite_offset(pose_name: String, side: float) -> Vector2:
+	var pose: Dictionary = AliaAnimationLibrary.pose_data(pose_name)
+	var region: Array = pose.get("region", [])
+	if region.size() < 4:
+		return Vector2.ZERO
+	var pivot_local: Vector2 = stable_pivot_local(pose_name)
+	var offset_x: float = float(region[2]) * 0.5 - pivot_local.x
+	var offset_y: float = float(region[3]) * 0.5 - pivot_local.y
+	return Vector2(-offset_x if side < 0.0 else offset_x, offset_y)
+
+
 func show_pose(pose_name: String, side: float) -> void:
+	facing = -1.0 if side < 0.0 else 1.0
+	scale = Vector2(facing, 1.0)
+	if AliaAnimationLibrary.is_run_cycle_pose(pose_name):
+		# La carrera se ve en el sprite, con filtro y escala intactos. El renderer
+		# no superpone la pose anterior ni recentra el dibujo.
+		visible = false
+		if _body != null:
+			_body.offset = stable_sprite_offset(pose_name, facing)
+			_body.self_modulate.a = 1.0
+		pose = pose_name
+		pose_stamp = "%s:%s" % ["run_cycle", pose_name]
+		return
 	var stamp := "%s:%s" % [AliaAnimationLibrary.loadout_stamp(), pose_name]
 	if stamp != pose_stamp:
 		var pair: Array = pose_textures(pose_name)
@@ -218,9 +263,9 @@ func show_pose(pose_name: String, side: float) -> void:
 		_chest_gain = float(extra(pose_name).get("chest_gain", 0.0))
 		_mat.set_shader_parameter("chest_region", _chest_region)
 		queue_redraw()
-	facing = -1.0 if side < 0.0 else 1.0
-	scale = Vector2(facing, 1.0)
 	if _body != null:
+		if is_locomotion_pose(pose_name):
+			_body.offset = stable_sprite_offset(pose_name, facing)
 		position = _body.offset
 
 

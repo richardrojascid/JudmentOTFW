@@ -1,8 +1,8 @@
 class_name AliaGait
 extends RefCounted
 
-## Ciclo de pasos gobernado por la distancia recorrida. La cadencia es proporcional
-## a la velocidad real y cada pisada cae en el mismo fotograma del ciclo.
+## Ciclo de pasos gobernado por la distancia recorrida. La cadencia sigue la
+## velocidad real, sin saltos bruscos de fotogramas por segundo.
 
 signal stepped(foot: int, strength: float)
 
@@ -19,6 +19,8 @@ const RUN_ENTER_RATIO: float = 118.0 / 148.0
 const RUN_EXIT_RATIO: float = 100.0 / 148.0
 const MIN_RATE: float = 0.25
 const MAX_RATE: float = 1.6
+## Seguimiento de la cadencia, en 1/s. Evita cambios secos de fps al acelerar.
+const RATE_FOLLOW: float = 10.0
 
 ## Avance acumulado en fotogramas del ciclo. No se reinicia al cambiar la velocidad.
 var frames: float = 0.0
@@ -27,20 +29,26 @@ var foot: int = 0
 var distance: float = 0.0
 var run_cycle: bool = false
 
+var _smooth_rate: float = 0.0
+
 
 func reset() -> void:
 	frames = 0.0
 	distance = 0.0
 	foot = 0
 	run_cycle = false
+	_smooth_rate = 0.0
 
 
 ## Fotogramas del ciclo por segundo para una velocidad dada.
 static func rate(speed: float, reference: float = 148.0) -> float:
-	var s: float = clampf(absf(speed), reference * MIN_RATE, reference * MAX_RATE)
-	if absf(speed) >= reference * RUN_ENTER_RATIO:
-		return s / RUN_STRIDE * float(RUN_FRAMES)
-	return s / STRIDE * float(FRAMES)
+	var s: float = minf(absf(speed), reference * MAX_RATE)
+	if s <= 0.0:
+		return 0.0
+	var walk_rate: float = s / STRIDE * float(FRAMES)
+	var run_rate: float = s / RUN_STRIDE * float(RUN_FRAMES)
+	var blend: float = smoothstep(reference * RUN_EXIT_RATIO, reference * RUN_ENTER_RATIO, s)
+	return lerpf(walk_rate, run_rate, blend)
 
 
 func _cycle_frames() -> int:
@@ -51,20 +59,36 @@ func _cycle_contacts() -> Array[int]:
 	return RUN_CONTACTS if run_cycle else CONTACTS
 
 
+func _stride() -> float:
+	return RUN_STRIDE if run_cycle else STRIDE
+
+
+func _set_run_cycle(want_run: bool) -> void:
+	if want_run == run_cycle:
+		return
+	var old_frames: int = _cycle_frames()
+	run_cycle = want_run
+	var new_frames: int = _cycle_frames()
+	var phase: float = fposmod(frames, float(old_frames)) / float(old_frames)
+	frames = phase * float(new_frames)
+
+
 func advance(delta: float, speed: float, reference: float = 148.0) -> void:
 	if delta <= 0.0:
 		return
 	var abs_speed: float = absf(speed)
 	if abs_speed >= reference * RUN_ENTER_RATIO:
-		run_cycle = true
+		_set_run_cycle(true)
 	elif abs_speed < reference * RUN_EXIT_RATIO:
-		run_cycle = false
-	var before: int = int(floor(frames))
+		_set_run_cycle(false)
 	var cycle_frames: int = _cycle_frames()
-	var stride: float = RUN_STRIDE if run_cycle else STRIDE
-	var clamped: float = clampf(abs_speed, reference * MIN_RATE, reference * MAX_RATE)
-	var moved: float = (clamped / stride * float(cycle_frames)) * minf(delta, 0.1)
-	frames += moved
+	var stride: float = _stride()
+	var capped_speed: float = minf(abs_speed, reference * MAX_RATE)
+	var target_rate: float = 0.0 if capped_speed <= 0.0 else capped_speed / stride * float(cycle_frames)
+	var follow: float = 1.0 - exp(-RATE_FOLLOW * minf(delta, 0.1))
+	_smooth_rate = lerpf(_smooth_rate, target_rate, follow)
+	var before: int = int(floor(frames))
+	frames += _smooth_rate * minf(delta, 0.1)
 	distance += abs_speed * delta
 	var after: int = int(floor(frames))
 	var contacts: Array[int] = _cycle_contacts()
