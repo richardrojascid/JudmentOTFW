@@ -149,6 +149,46 @@ static func pose_textures(pose_name: String) -> Array:
 
 ## Máscara provisional del atlas de reacciones: R cabello, G alas, B tela.
 ## El PNG original no se toca; la máscara se genera en memoria.
+static var _run_anchor_cache: Dictionary = {}
+
+
+## Recorte del atlas de carrera y máscara provisional en memoria. El PNG no se toca.
+static func run_cycle_pose_textures(pose_name: String) -> Array:
+	var cache_key := "run_cycle:%s" % pose_name
+	if _textures.has(cache_key):
+		return _textures[cache_key]
+	var texture: Texture2D = AliaAnimationLibrary.run_cycle_texture(pose_name)
+	if texture == null:
+		return []
+	var image: Image = texture.get_image()
+	if image == null:
+		return []
+	if image.is_compressed():
+		image.decompress()
+	image.convert(Image.FORMAT_RGBA8)
+	image.fix_alpha_edges()
+	var built: Array = _build_run_mask_and_anchors(image)
+	var mask: Image = built[0]
+	if image.get_mipmap_count() == 0:
+		image.generate_mipmaps()
+	var pair: Array = [ImageTexture.create_from_image(image), ImageTexture.create_from_image(mask), Vector2(image.get_size())]
+	_textures[cache_key] = pair
+	_run_anchor_cache[pose_name] = built[1]
+	return pair
+
+
+static func run_cycle_anchors(pose_name: String) -> Dictionary:
+	if _run_anchor_cache.has(pose_name):
+		return _run_anchor_cache[pose_name]
+	run_cycle_pose_textures(pose_name)
+	return _run_anchor_cache.get(pose_name, {
+		"head": [200.0, 100.0],
+		"wing": [120.0, 100.0],
+		"hip": [190.0, 200.0],
+		"chest": Vector4(190.0, 150.0, 28.0, 26.0),
+	})
+
+
 static func hit_pose_textures(pose_name: String) -> Array:
 	var cache_key := "hit_atlas:%s" % pose_name
 	if _textures.has(cache_key):
@@ -179,6 +219,76 @@ static func hit_anchors(pose_name: String) -> Dictionary:
 		"hip": [190.0, 200.0],
 		"chest": Vector4(190.0, 150.0, 28.0, 26.0),
 	})
+
+
+## Máscara de carrera: pelo, alas y falda. Cara, hoja, piernas y botas quedan fijas.
+static func _build_run_mask_and_anchors(image: Image) -> Array:
+	var pad: int = 32
+	var w: int = image.get_width()
+	var h: int = image.get_height()
+	var mask := Image.create(w + pad * 2, h + pad * 2, false, Image.FORMAT_RGB8)
+	mask.fill(Color.BLACK)
+	var src: PackedByteArray = image.get_data()
+	var dst: PackedByteArray = mask.get_data()
+	var mask_w: int = w + pad * 2
+	var hair_sum := Vector2.ZERO
+	var wing_sum := Vector2.ZERO
+	var cloth_sum := Vector2.ZERO
+	var body_sum := Vector2.ZERO
+	var head_sum := Vector2.ZERO
+	var hair_n := 0
+	var wing_n := 0
+	var cloth_n := 0
+	var body_n := 0
+	var head_n := 0
+	for y in h:
+		for x in w:
+			var i: int = (y * w + x) * 4
+			var a: int = src[i + 3]
+			if a < 30:
+				continue
+			var r: float = float(src[i]) / 255.0
+			var g: float = float(src[i + 1]) / 255.0
+			var b: float = float(src[i + 2]) / 255.0
+			var p := Vector2(float(x), float(y))
+			body_sum += p
+			body_n += 1
+			var lum: float = (r + g + b) / 3.0
+			var sat: float = maxf(r, maxf(g, b)) - minf(r, minf(g, b))
+			var hair: float = 0.0
+			var wing: float = 0.0
+			var cloth: float = 0.0
+			# Las alas son plumas altas. La hoja azul de la espada no entra.
+			if y < 175 and x < 250 and b > r + 0.04 and b > g and b > 0.38 and lum > 0.32 and sat > 0.08:
+				wing = clampf((b - r) * 2.2, 0.35, 1.0)
+				wing_sum += p
+				wing_n += 1
+			elif y < 230 and lum > 0.58 and sat < 0.20 and absf(r - g) < 0.07 and absf(g - b) < 0.10 and r > 0.55:
+				hair = clampf((lum - 0.52) * 2.0, 0.4, 1.0)
+				hair_sum += p
+				hair_n += 1
+			elif y > 145 and y < 285 and r > g + 0.06 and r > b + 0.04 and lum > 0.16 and lum < 0.52 and sat > 0.12:
+				cloth = clampf((r - g) * 2.4, 0.35, 1.0)
+				cloth_sum += p
+				cloth_n += 1
+			elif lum > 0.42 and lum < 0.78 and r > g + 0.04 and y < 160 and x > 180:
+				head_sum += p
+				head_n += 1
+			if hair + wing + cloth <= 0.0:
+				continue
+			var m: int = ((y + pad) * mask_w + (x + pad)) * 3
+			dst[m] = int(round(hair * 255.0))
+			dst[m + 1] = int(round(wing * 255.0))
+			dst[m + 2] = int(round(cloth * 255.0))
+	mask.set_data(mask_w, h + pad * 2, false, Image.FORMAT_RGB8, dst)
+	var body: Vector2 = body_sum / float(maxi(body_n, 1))
+	var wing_at: Vector2 = wing_sum / float(wing_n) if wing_n > 0 else body + Vector2(-40.0, -20.0)
+	var hair_at: Vector2 = hair_sum / float(hair_n) if hair_n > 0 else body + Vector2(-10.0, -40.0)
+	var cloth_at: Vector2 = cloth_sum / float(cloth_n) if cloth_n > 0 else body + Vector2(0.0, 30.0)
+	var head: Vector2 = head_sum / float(head_n) if head_n > 0 else hair_at + Vector2(24.0, -8.0)
+	var hip := Vector2(body.x, lerpf(body.y, cloth_at.y, 0.35))
+	var chest := Vector4(lerpf(head.x, hip.x, 0.45), lerpf(head.y, hip.y, 0.45), 28.0, 26.0)
+	return [mask, {"head": [head.x, head.y], "wing": [wing_at.x, wing_at.y], "hip": [hip.x, hip.y], "chest": chest}]
 
 
 static func _build_hit_mask_and_anchors(image: Image) -> Array:
@@ -341,14 +451,7 @@ func show_pose(pose_name: String, side: float) -> void:
 	facing = -1.0 if side < 0.0 else 1.0
 	scale = Vector2(facing, 1.0)
 	if AliaAnimationLibrary.is_run_cycle_pose(pose_name):
-		# La carrera se ve en el sprite, con filtro y escala intactos. El renderer
-		# no superpone la pose anterior ni recentra el dibujo.
-		visible = false
-		if _body != null:
-			_body.offset = stable_sprite_offset(pose_name, facing)
-			_body.self_modulate.a = 1.0
-		pose = pose_name
-		pose_stamp = "%s:%s" % ["run_cycle", pose_name]
+		_show_run_cycle(pose_name)
 		return
 	var hit: bool = is_hit_pose(pose_name)
 	var stamp := "%s:%s" % ["hit_atlas" if hit else AliaAnimationLibrary.loadout_stamp(), pose_name]
@@ -384,6 +487,49 @@ func show_pose(pose_name: String, side: float) -> void:
 			_body.self_modulate.a = 0.0
 
 
+## Carrera: mismo pivote y escala en los 12 fotogramas. El shader mueve pelo, ropa y alas.
+## El vuelo suelta el plantado para que el sprite viaje con el cuerpo.
+func _show_run_cycle(pose_name: String) -> void:
+	var pair: Array = run_cycle_pose_textures(pose_name)
+	var pose_scale: float = AliaAnimationLibrary.pose_scale(pose_name)
+	if _body != null:
+		_body.offset = stable_sprite_offset(pose_name, facing)
+		_body.scale = Vector2(pose_scale, pose_scale)
+	if pair.is_empty():
+		visible = false
+		if _body != null:
+			_body.self_modulate.a = 1.0
+		pose = pose_name
+		pose_stamp = "run_cycle:%s" % pose_name
+		return
+	var stamp := "run_cycle:%s" % pose_name
+	if stamp != pose_stamp:
+		pose = pose_name
+		pose_stamp = stamp
+		_size = pair[2]
+		var info: Dictionary = run_cycle_anchors(pose_name)
+		_mat.set_shader_parameter("body_tex", pair[0])
+		_mat.set_shader_parameter("mask_tex", pair[1])
+		_mat.set_shader_parameter("size", _size)
+		_mat.set_shader_parameter("head_at", _vec(info["head"]))
+		_mat.set_shader_parameter("wing_at", _vec(info["wing"]))
+		_mat.set_shader_parameter("hip_at", _vec(info["hip"]))
+		_chest_region = info.get("chest", Vector4(180.0, 150.0, 28.0, 26.0))
+		# El pecho no desplaza el dibujo completo de la carrera.
+		_chest_gain = 0.0
+		_mat.set_shader_parameter("chest_region", _chest_region)
+		queue_redraw()
+	if _body != null:
+		_body.self_modulate.a = 0.0
+		position = _body.offset
+		if AliaGait.RUN_FLIGHT.has(AliaAnimationLibrary.run_cycle_index(pose_name)):
+			_body.position.x = 0.0
+	# apply_pose oculta este nodo al terminar el fotograma. Se vuelve a mostrar después.
+	self_modulate.a = 1.0
+	visible = active
+	set_deferred("visible", active)
+
+
 func _vec(a: Array) -> Vector2:
 	return Vector2(float(a[0]), float(a[1]))
 
@@ -408,17 +554,22 @@ func apply_motion(motion: AliaSecondaryMotion, damping_scale: float = 1.0) -> vo
 	var angle: float = clampf(open * 0.11 + wing_world.y * -0.015 * k, -0.18, 0.18)
 	var spread: float = clampf(open * 0.08, -0.1, 0.12)
 	var flutter: float = (motion.offset("feathers").length() * 0.12 + 0.12) * minf(motion.effective_gain(), 1.5) * k
+	var run_cycle: bool = AliaAnimationLibrary.is_run_cycle_pose(pose)
+	# En carrera el torso, la cabeza y el pecho no desplazan el sprite entero.
+	var torso_shift: Vector2 = Vector2.ZERO if run_cycle else to_texels(motion.torso_offset() * k, 1.8) + ((posture + turn_torso) * texel if on else Vector2.ZERO)
+	var head_shift: Vector2 = Vector2.ZERO if run_cycle else ((head_offset + turn_head) * texel if on else Vector2.ZERO)
+	var chest_shift: Vector2 = Vector2.ZERO if run_cycle else to_texels(motion.chest_offset() * chest_k, AliaSecondaryMotion.CHEST_HARD_LIMIT)
 	last_params = {
 		"hair_root": to_texels(motion.offset("hair") * k),
 		"hair_mid": to_texels(motion.offset("hair_mid") * k),
 		"hair_tip": to_texels(motion.offset("hair_tip") * k),
 		"cloth": to_texels(motion.offset("cloth") * k, 3.5),
 		"wing": to_texels(wing_world * 0.5 * k, 2.0),
-		"torso": to_texels(motion.torso_offset() * k, 1.8) + ((posture + turn_torso) * texel if on else Vector2.ZERO),
-		"head": (head_offset + turn_head) * texel if on else Vector2.ZERO,
-		"chest": to_texels(motion.chest_offset() * chest_k, AliaSecondaryMotion.CHEST_HARD_LIMIT),
-		"wing_angle": angle,
-		"wing_spread": spread,
+		"torso": torso_shift,
+		"head": head_shift,
+		"chest": chest_shift,
+		"wing_angle": 0.0 if run_cycle else angle,
+		"wing_spread": 0.0 if run_cycle else spread,
 		"flutter": minf(flutter, 0.6) * texel,
 		"clock": fmod(motion.time, 600.0),
 	}

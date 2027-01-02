@@ -15,12 +15,15 @@ const CONTACTS: Array[int] = [1, 3]
 const RUN_FRAMES: int = 12
 const RUN_STRIDE: float = 88.8
 const RUN_CONTACTS: Array[int] = [0, 6]
+## Fases de cada zancada: apoyo, cruce, impulso y vuelo. La segunda mitad cambia de pierna.
+const RUN_SUPPORT: Array[int] = [0, 1, 6, 7, 11]
+const RUN_CROSS: Array[int] = [2, 8]
+const RUN_IMPULSE: Array[int] = [3, 9]
+const RUN_FLIGHT: Array[int] = [4, 5, 10]
 const RUN_ENTER_RATIO: float = 118.0 / 148.0
 const RUN_EXIT_RATIO: float = 100.0 / 148.0
 const MIN_RATE: float = 0.25
 const MAX_RATE: float = 1.6
-## Seguimiento de la cadencia, en 1/s. Evita cambios secos de fps al acelerar.
-const RATE_FOLLOW: float = 10.0
 
 ## Avance acumulado en fotogramas del ciclo. No se reinicia al cambiar la velocidad.
 var frames: float = 0.0
@@ -29,15 +32,12 @@ var foot: int = 0
 var distance: float = 0.0
 var run_cycle: bool = false
 
-var _smooth_rate: float = 0.0
-
 
 func reset() -> void:
 	frames = 0.0
 	distance = 0.0
 	foot = 0
 	run_cycle = false
-	_smooth_rate = 0.0
 
 
 ## Fotogramas del ciclo por segundo para una velocidad dada.
@@ -84,11 +84,10 @@ func advance(delta: float, speed: float, reference: float = 148.0) -> void:
 	var cycle_frames: int = _cycle_frames()
 	var stride: float = _stride()
 	var capped_speed: float = minf(abs_speed, reference * MAX_RATE)
-	var target_rate: float = 0.0 if capped_speed <= 0.0 else capped_speed / stride * float(cycle_frames)
-	var follow: float = 1.0 - exp(-RATE_FOLLOW * minf(delta, 0.1))
-	_smooth_rate = lerpf(_smooth_rate, target_rate, follow)
 	var before: int = int(floor(frames))
-	frames += _smooth_rate * minf(delta, 0.1)
+	## La fase sigue la distancia real. Un tick no reinicia el ciclo.
+	if capped_speed > 0.0 and stride > 0.0:
+		frames += capped_speed * delta / stride * float(cycle_frames)
 	distance += abs_speed * delta
 	var after: int = int(floor(frames))
 	var contacts: Array[int] = _cycle_contacts()
@@ -104,6 +103,37 @@ func advance(delta: float, speed: float, reference: float = 148.0) -> void:
 
 func frame() -> int:
 	return posmod(int(floor(frames)), _cycle_frames())
+
+
+## apoyo, cruce, impulso o vuelo del fotograma actual. Vacío fuera de carrera.
+func stride_phase() -> String:
+	if not run_cycle:
+		return ""
+	var index: int = frame()
+	if RUN_FLIGHT.has(index):
+		return "flight"
+	if RUN_CROSS.has(index):
+		return "cross"
+	if RUN_IMPULSE.has(index):
+		return "impulse"
+	if RUN_SUPPORT.has(index):
+		return "support"
+	return "support"
+
+
+## 0 = primera pierna, 1 = pierna opuesta. En vuelo conserva la pierna que impulsó.
+func support_foot() -> int:
+	if not run_cycle:
+		return foot
+	return 0 if frame() < 6 else 1
+
+
+func is_flight() -> bool:
+	return run_cycle and RUN_FLIGHT.has(frame())
+
+
+func is_planted() -> bool:
+	return run_cycle and not is_flight()
 
 
 ## Fase en radianes: una vuelta por paso, con cero en cada apoyo.

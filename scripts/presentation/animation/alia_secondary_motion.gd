@@ -280,7 +280,8 @@ func update(delta: float, velocity: Vector2, state: String) -> void:
 		_hold_left = maxf(_hold_left - frame, 0.0)
 	match state:
 		"walk", "run":
-			var amp: float = 1.0 if state == "run" else 0.6
+			# El ciclo dibujado ya trae el paso. Aquí solo queda la inercia de resortes
+			# y la pisada real; no se suma otro balanceo, escala ni seno de zancada.
 			if gait_phase >= 0.0:
 				_gait = gait_phase
 			else:
@@ -289,10 +290,11 @@ func update(delta: float, velocity: Vector2, state: String) -> void:
 				_stride += frame * rate * 0.5
 				if _stride >= 1.0:
 					_stride -= 1.0
-					footstep(amp)
-			gait_swing = sin(_gait * 0.5) * amp
-			torso_bias = Vector2(0.3 * facing, cos(_gait) * 0.5 * amp)
-			bias.y = sin(_gait) * 0.6
+					footstep(1.0 if state == "run" else 0.6)
+			gait_swing = 0.0
+			# El torso se inclina con la marcha. No hay seno vertical ni escala del sprite.
+			torso_bias = Vector2(0.28 * facing, 0.0)
+			bias = Vector2.ZERO
 			open = -0.35 if state == "run" else -0.1
 		"brake":
 			torso_bias = Vector2(0.5 * facing, 0.3)
