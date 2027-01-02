@@ -1,0 +1,84 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/catedral_almas_sala01.gd" id="1"]
+[ext_resource type="TileSet" path="res://assets/provisional/tiles/costa_tileset_provisional.tres" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/player/alia_marker.tscn" id="3"]
+[ext_resource type="Script" path="res://scripts/camera/follow_camera.gd" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/ui/game_hud.tscn" id="5"]
+[ext_resource type="Script" path="res://scripts/world/room_save_controller.gd" id="6"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_Wall"]
+size = Vector2(16, 360)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_Floor"]
+size = Vector2(1280, 32)
+
+[node name="CatedralAlmasSala01" type="Node2D"]
+script = ExtResource("1")
+
+[node name="World" type="Node2D" parent="."]
+
+[node name="CanvasModulate" type="CanvasModulate" parent="World"]
+color = Color(0.55, 0.52, 0.68, 1)
+
+[node name="FloorLayer" type="TileMapLayer" parent="World"]
+tile_set = ExtResource("2")
+
+[node name="PlatformLayer" type="TileMapLayer" parent="World"]
+tile_set = ExtResource("2")
+
+[node name="FloorBody" type="StaticBody2D" parent="World"]
+position = Vector2(640, 336)
+collision_layer = 1
+collision_mask = 0
+
+[node name="FloorShape" type="CollisionShape2D" parent="World/FloorBody"]
+shape = SubResource("RectangleShape2D_Floor")
+
+[node name="LeftWall" type="StaticBody2D" parent="World"]
+position = Vector2(-8, 180)
+collision_layer = 1
+collision_mask = 0
+
+[node name="LeftWallShape" type="CollisionShape2D" parent="World/LeftWall"]
+shape = SubResource("RectangleShape2D_Wall")
+
+[node name="RightWall" type="StaticBody2D" parent="World"]
+position = Vector2(1288, 180)
+collision_layer = 1
+collision_mask = 0
+
+[node name="RightWallShape" type="CollisionShape2D" parent="World/RightWall"]
+shape = SubResource("RectangleShape2D_Wall")
+
+[node name="SpawnPoint" type="Marker2D" parent="World"]
+position = Vector2(80, 304)
+
+[node name="AliaMarker" parent="World" instance=ExtResource("3")]
+position = Vector2(80, 304)
+
+[node name="FollowCamera" type="Camera2D" parent="World"]
+position = Vector2(80, 280)
+script = ExtResource("4")
+target_path = NodePath("../AliaMarker")
+look_ahead_distance = 32.0
+world_limit_right = 1280
+world_limit_bottom = 360
+
+[node name="RoomSaveController" type="Node" parent="."]
+script = ExtResource("6")
+player_path = NodePath("../World/AliaMarker")
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="TitleLabel" type="Label" parent="UI"]
+offset_left = 240.0
+offset_top = 6.0
+offset_right = 520.0
+offset_bottom = 22.0
+theme_override_colors/font_color = Color(0.92, 0.84, 0.7, 1)
+theme_override_font_sizes/font_size = 10
+text = "Catedral de las Almas"
+horizontal_alignment = 1
+
+[node name="GameHud" parent="UI" instance=ExtResource("5")]
