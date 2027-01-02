@@ -22,11 +22,27 @@ const SPAWN: Vector2 = Vector2(80, 304)
 func _ready() -> void:
 	_ensure_tileset()
 	_paint_room()
-	if spawn_point != null and alia != null:
-		alia.global_position = spawn_point.global_position
+	_place_alia_at_entrance()
 	if follow_camera != null:
 		follow_camera.set_world_limits(0, 0, ROOM_WIDTH_TILES * 16, 360)
 		follow_camera.default_zoom = 1.0
+		follow_camera.snap_to_target()
+	# El guardado de sala corre en diferido y podría reponer una posición anterior.
+	call_deferred("_place_alia_at_entrance")
+
+
+## La entrada de la Zona 2 es el punto de aparición, no el inicio de la Costa.
+func _place_alia_at_entrance() -> void:
+	var entrance: Vector2 = SPAWN
+	if spawn_point != null:
+		entrance = spawn_point.global_position
+	if alia != null:
+		alia.global_position = entrance
+		if alia is CharacterBody2D:
+			(alia as CharacterBody2D).velocity = Vector2.ZERO
+	if SceneRouter != null:
+		SceneRouter.arrive_at_cathedral_entrance = false
+	if follow_camera != null:
 		follow_camera.snap_to_target()
 
 

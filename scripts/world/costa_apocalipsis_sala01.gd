@@ -10,6 +10,8 @@ const ACCENT_ATLAS: Vector2i = Vector2i(2, 0)
 const ROOM_WIDTH_TILES: int = 128
 const FLOOR_ROW: int = 20
 const SCENE_PATH: String = "res://scenes/world/costa_apocalipsis_sala01.tscn"
+## Pasado el sello, antes del límite que devolvería a ALIA al inicio de la Costa.
+const CATHEDRAL_EXIT_X: float = 2024.0
 
 @onready var floor_layer: TileMapLayer = $World/FloorLayer
 @onready var platform_layer: TileMapLayer = $World/PlatformLayer
@@ -23,6 +25,7 @@ const SCENE_PATH: String = "res://scenes/world/costa_apocalipsis_sala01.tscn"
 @onready var weather: WeatherController = $World/WeatherRig
 
 var _encounters_started: bool = false
+var _cathedral_exit_started: bool = false
 var director: EncounterDirector
 var herald_arena: HeraldArena
 
@@ -301,6 +304,40 @@ func _process(delta: float) -> void:
 		pass
 	elif canvas_modulate != null and SettingsManager.is_postprocess_enabled():
 		canvas_modulate.color = canvas_modulate.color.lerp(Color(0.64, 0.7, 0.84, 1.0), delta * 0.4)
+	_update_cathedral_exit()
+
+
+## Tras el Heraldo y el cristal, el sello abierto deja pasar a la Catedral.
+func _cathedral_exit_ready() -> bool:
+	var save: SaveGameData = SaveManager.read_save(0)
+	return save.herald_defeated and save.crystal_collected and save.seal_opened
+
+
+func _update_cathedral_exit() -> void:
+	if _cathedral_exit_started or not _cathedral_exit_ready():
+		return
+	_release_zone2_guard()
+	var alia: Node2D = get_node_or_null("World/AliaMarker") as Node2D
+	if alia == null or alia.global_position.x < CATHEDRAL_EXIT_X:
+		return
+	_cathedral_exit_started = true
+	# Evita que el guardado de salida reescriba la Costa como destino.
+	for node: Node in get_tree().get_nodes_in_group("room_save_controller"):
+		node.set("saving_enabled", false)
+	SceneRouter.enter_cathedral()
+
+
+func _release_zone2_guard() -> void:
+	if world_root == null:
+		return
+	var guard: StaticBody2D = world_root.get_node_or_null("Zone2Guard") as StaticBody2D
+	if guard == null:
+		return
+	guard.collision_layer = 0
+	guard.collision_mask = 0
+	for child: Node in guard.get_children():
+		if child is CollisionShape2D:
+			(child as CollisionShape2D).set_deferred("disabled", true)
 
 
 func _on_graphics_profile_changed(_profile_id: String) -> void:
