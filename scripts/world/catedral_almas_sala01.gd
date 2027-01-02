@@ -11,6 +11,7 @@ const ROOM_WIDTH_TILES: int = 80
 const FLOOR_ROW: int = 20
 const SCENE_PATH: String = "res://scenes/world/catedral_almas_sala01.tscn"
 const SPAWN: Vector2 = Vector2(80, 304)
+const PARALLAX_SCRIPT: Script = preload("res://scripts/presentation/cathedral_parallax.gd")
 
 @onready var floor_layer: TileMapLayer = $World/FloorLayer
 @onready var platform_layer: TileMapLayer = $World/PlatformLayer
@@ -22,6 +23,7 @@ const SPAWN: Vector2 = Vector2(80, 304)
 func _ready() -> void:
 	_ensure_tileset()
 	_paint_room()
+	_ensure_parallax()
 	_place_alia_at_entrance()
 	if follow_camera != null:
 		follow_camera.set_world_limits(0, 0, ROOM_WIDTH_TILES * 16, 360)
@@ -44,6 +46,17 @@ func _place_alia_at_entrance() -> void:
 		SceneRouter.arrive_at_cathedral_entrance = false
 	if follow_camera != null:
 		follow_camera.snap_to_target()
+
+
+func _ensure_parallax() -> void:
+	var world: Node2D = get_node_or_null("World") as Node2D
+	if world == null or world.get_node_or_null("CathedralParallax") != null:
+		return
+	var parallax: Node2D = PARALLAX_SCRIPT.new() as Node2D
+	parallax.name = "CathedralParallax"
+	world.add_child(parallax)
+	world.move_child(parallax, 0)
+	parallax.call("bind_camera", follow_camera)
 
 
 func _ensure_tileset() -> void:
